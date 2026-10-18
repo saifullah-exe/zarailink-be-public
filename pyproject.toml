@@ -42,6 +42,10 @@ dependencies = [
     # Geohash
     "python-geohash==0.8.5",
 
+    # LLM (disease context-text wording). Was only in requirements.txt, so Vercel never installed it
+    # and /disease/context-text silently fell back to template text in production.
+    "groq>=0.9",
+
     # Utilities
     "pydantic[email]==2.7.1",
 
