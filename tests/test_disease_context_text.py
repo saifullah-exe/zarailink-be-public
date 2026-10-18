@@ -136,3 +136,15 @@ def test_cache_hit_skips_groq():
 def test_validate_reply_rejects_non_dict():
     assert validate_reply("[1,2]", req("disease")) is None
     assert validate_reply(None, req("disease")) is None
+
+
+def test_groq_call_settings():
+    """gpt-oss needs room for its reasoning tokens and low reasoning effort to stay inside 6 s."""
+    r = req("disease")
+    fake = FakeGroq(reply=rewrite(r))
+    asyncio.run(build_context_text(r, client=fake))
+    kw = fake.calls[0]
+    assert kw["max_tokens"] >= 2000
+    assert kw["extra_body"] == {"reasoning_effort": "low"}
+    assert kw["response_format"] == {"type": "json_object"}
+

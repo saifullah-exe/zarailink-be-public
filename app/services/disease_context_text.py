@@ -127,7 +127,9 @@ async def build_context_text(
         try:
             from groq import AsyncGroq  # imported lazily so tests do not need it
 
-            client = AsyncGroq(api_key=get_settings().groq_api_key or "")
+            # max_retries=0: a 429 (free-plan limit) goes straight to templates instead of
+            # burning the 6 s budget on the SDK's default 2 retries
+            client = AsyncGroq(api_key=get_settings().groq_api_key or "", max_retries=0)
         except Exception:
             log.exception("context-text: no Groq client")
             return _templates(req)
@@ -141,8 +143,9 @@ async def build_context_text(
                     {"role": "user", "content": json.dumps(_llm_input(req), ensure_ascii=False)},
                 ],
                 temperature=0.2,
-                max_tokens=700,
+                max_tokens=2000,  # gpt-oss reasoning tokens count toward this; 700 cut the 8 EN/UR texts off
                 response_format={"type": "json_object"},
+                extra_body={"reasoning_effort": "low"},  # via extra_body so any groq SDK version passes it
             ),
             timeout=LLM_TIMEOUT_S,
         )

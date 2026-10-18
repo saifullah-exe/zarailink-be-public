@@ -27,7 +27,7 @@ class Settings(BaseSettings):
 
     # Groq (disease context-text LLM wording; optional — endpoint falls back to templates)
     groq_api_key: Optional[str] = None
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"  # llama-3.3-70b-versatile now 404s (model_not_found) for our key
 
     # Firebase Cloud Messaging (optional — push is a no-op when unset). The whole service-account
     # JSON (Firebase console -> Project settings -> Service accounts -> Generate new private key) on one line.
