@@ -4,10 +4,14 @@ from app.core.config import get_settings
 
 settings = get_settings()
 
+_dev = settings.app_env == "development"
 app = FastAPI(
     title="ZaraiLink API",
     version="1.0.0",
-    docs_url="/docs" if settings.app_env == "development" else None,
+    # API explorer + schema only outside production (docs_url alone left /redoc and /openapi.json public)
+    docs_url="/docs" if _dev else None,
+    redoc_url="/redoc" if _dev else None,
+    openapi_url="/openapi.json" if _dev else None,
 )
 
 app.add_middleware(
