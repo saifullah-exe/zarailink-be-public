@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     # JSON (Firebase console -> Project settings -> Service accounts -> Generate new private key) on one line.
     firebase_service_account_json: Optional[str] = None
 
+    # Vercel Cron bearer secret for /market-insights/cron/* (optional — those routes return 503 when unset)
+    cron_secret: Optional[str] = None
+
     # App
     app_env: str = "development"
     secret_key: str

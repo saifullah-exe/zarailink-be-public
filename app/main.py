@@ -76,7 +76,8 @@ async def health_connections():
 # Routers
 from app.api.v1 import (
     auth, users, farms, crops, crop_actions, disease, soil, market,
-    listings, negotiations, deals, chat, notifications, reels, admin, disease_context
+    listings, negotiations, deals, chat, notifications, reels, admin, disease_context,
+    market_insights
 )
 
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["Auth"])
@@ -88,6 +89,7 @@ app.include_router(disease.router, prefix="/api/v1/disease", tags=["Disease Dete
 app.include_router(disease_context.router, prefix="/api/v1/disease", tags=["Disease Detections"])
 app.include_router(soil.router, prefix="/api/v1/soil", tags=["Soil Analysis"])
 app.include_router(market.router, prefix="/api/v1/market", tags=["Market"])
+app.include_router(market_insights.router, prefix="/api/v1/market-insights", tags=["Market Insights"])
 app.include_router(listings.router, prefix="/api/v1/listings", tags=["Listings"])
 app.include_router(negotiations.router, prefix="/api/v1/negotiations", tags=["Negotiations"])
 app.include_router(deals.router, prefix="/api/v1/deals", tags=["Deals"])

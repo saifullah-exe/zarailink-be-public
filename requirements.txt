@@ -32,5 +32,8 @@ cloudinary>=1.39.1
 # LLM (disease context-text wording)
 groq>=0.9
 
+# Market price forecasting (ETS / Holt-Winters with prediction intervals; pulls numpy, scipy, pandas)
+statsmodels>=0.14
+
 # Utilities
 pydantic[email]>=2.7.1

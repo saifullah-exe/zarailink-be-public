@@ -12,7 +12,8 @@ settings = get_settings()
 
 # Redis key naming conventions
 WEATHER_KEY = "weather:{geohash}"
-MARKET_KEY = "market:{crop_type}:{district}"
+MARKET_KEY = "market:{crop_type}:{district}:{period}"
+MARKET_FORECAST_KEY = "market:forecast:{crop_type}"
 LISTINGS_KEY = "listings:active:{province}:{crop_type}"
 USER_KEY = "user:{user_id}"
 BOT_CONTEXT_KEY = "bot_context:{user_id}:{crop_id}"
