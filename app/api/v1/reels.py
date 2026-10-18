@@ -102,11 +102,6 @@ async def cleanup_orphans(_: User = Depends(get_current_admin), db: AsyncSession
     return await svc.cleanup_orphans(db)
 
 
-@router.post("/moderation/{reel_id}/approve", response_model=ReelOwnerView)
-async def approve(reel_id: uuid.UUID, admin: User = Depends(get_current_admin), db: AsyncSession = Depends(get_db)):
-    return await svc.approve(db, admin, reel_id)
-
-
 @router.post("/moderation/{reel_id}/reject", response_model=ReelOwnerView)
 async def reject(reel_id: uuid.UUID, data: RejectIn = RejectIn(), admin: User = Depends(get_current_admin),
                  db: AsyncSession = Depends(get_db)):

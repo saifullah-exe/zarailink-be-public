@@ -40,7 +40,6 @@ log = logging.getLogger(__name__)
 
 PUBLIC_ID_RE_TEMPLATE = r"^zarailink/reels/{user_id}/[0-9a-f]{{32}}\Z"
 PKT = timezone(timedelta(hours=5))  # Pakistan has no DST, so a fixed offset is exact (no tzdata dependency)
-MAX_PENDING_PER_CONTRIBUTOR = 5
 SUSPEND_AFTER_REJECTIONS = 3
 
 
@@ -572,10 +571,6 @@ async def _check_eligibility(db: AsyncSession, user: User) -> None:
     if len(recent) >= SUSPEND_AFTER_REJECTIONS:
         until = recent[SUSPEND_AFTER_REJECTIONS - 1] + timedelta(days=30)  # the 3rd-newest rolls off first
         raise HTTPException(status_code=403, detail=f"Uploads suspended until {until.date().isoformat()}")
-    pending = (await db.execute(select(func.count()).where(
-        Reel.contributor_id == user.id, Reel.status == "pending_review"))).scalar()
-    if pending >= MAX_PENDING_PER_CONTRIBUTOR:
-        raise HTTPException(status_code=409, detail="Too many videos awaiting review")
 
 
 async def upload_signature(db: AsyncSession, user: User) -> dict:
@@ -620,7 +615,7 @@ async def create_reel(db: AsyncSession, user: User, data: ReelCreate) -> ReelOwn
 
     reel = Reel(contributor_id=user.id, title=data.title, description=data.description,
                 video_url=res["secure_url"], thumbnail_url=storage.build_thumbnail_url(pid),
-                duration_sec=round(float(duration)), status="pending_review",
+                duration_sec=round(float(duration)), status="active",  # live at once; admins remove via reject
                 crop_tags=data.crop_tags, topic_tags=data.topic_tags, cloudinary_public_id=pid)
     db.add(reel)
     try:
@@ -647,8 +642,8 @@ async def my_reels(db: AsyncSession, user: User, status: Optional[str], cursor: 
 async def update_reel(db: AsyncSession, user: User, reel_id, data: ReelUpdate) -> ReelOwnerView:
     reel = await _get_reel(db, reel_id)
     _owned(reel, user, allow_admin=False)
-    if reel.status != "pending_review":
-        raise HTTPException(status_code=409, detail="Only videos awaiting review can be edited")
+    if reel.status == "rejected":
+        raise HTTPException(status_code=409, detail="Removed videos can't be edited")
     for f in data.model_fields_set:
         setattr(reel, f, getattr(data, f))
     if not reel.crop_tags and not reel.topic_tags:
@@ -671,20 +666,9 @@ async def delete_reel(db: AsyncSession, user: User, reel_id) -> None:
 # --- moderation --------------------------------------------------------------
 
 async def moderation_queue(db: AsyncSession, user: User, cursor: Optional[str], limit: int) -> CursorPage:
-    q = _reel_sel().where(Reel.status == "pending_review")
-    return await _keyset_page(db, user, q, limit, cursor, asc=True, owner=True)
-
-
-async def approve(db: AsyncSession, admin: User, reel_id) -> ReelOwnerView:
-    reel = await _get_reel(db, reel_id, lock=True)
-    if reel.status != "pending_review":
-        raise HTTPException(status_code=409, detail="Reel is not awaiting review")
-    reel.status, reel.reviewed_at, reel.reviewed_by = "active", func.now(), admin.id
-    _notify(db, reel.contributor_id, "reel_approved", "Your video is live",
-            f'"{reel.title}" was approved and is now visible to farmers.', {"reel_id": str(reel.id)})
-    await db.flush()
-    await _invalidate_trending()
-    return await _one(db, admin, reel_id, owner=True)
+    """Newest live reels first, for admins to spot-check and remove (reels publish without review)."""
+    q = _reel_sel().where(Reel.status == "active")
+    return await _keyset_page(db, user, q, limit, cursor, owner=True)
 
 
 async def reject(db: AsyncSession, admin: User, reel_id, reason: Optional[str]) -> ReelOwnerView:
@@ -693,8 +677,8 @@ async def reject(db: AsyncSession, admin: User, reel_id, reason: Optional[str]) 
         raise HTTPException(status_code=409, detail="Reel is already rejected")
     reel.status, reel.rejection_reason, reel.reviewed_at, reel.reviewed_by = "rejected", reason, func.now(), admin.id
     contributor_id, pid = reel.contributor_id, reel.cloudinary_public_id
-    _notify(db, contributor_id, "reel_rejected", "Your video was not approved",
-            f'"{reel.title}" was rejected: {reason}' if reason else f'"{reel.title}" did not meet our guidelines.',
+    _notify(db, contributor_id, "reel_rejected", "Your video was removed",
+            f'"{reel.title}" was removed: {reason}' if reason else f'"{reel.title}" did not meet our guidelines.',
             {"reel_id": str(reel.id)})
     await db.flush()
     n = (await db.execute(select(func.count()).where(
@@ -702,7 +686,7 @@ async def reject(db: AsyncSession, admin: User, reel_id, reason: Optional[str]) 
         Reel.reviewed_at >= func.now() - text("interval '30 days'")))).scalar()
     if n == SUSPEND_AFTER_REJECTIONS:  # exactly, so rejections 4, 5... don't repeat the message
         _notify(db, contributor_id, "contributor_suspended", "Uploads paused",
-                "Uploads paused for 30 days after 3 rejected videos.", {})
+                "Uploads paused for 30 days after 3 removed videos.", {})
     await db.commit()  # commit first, then destroy the asset
     if pid:
         await _discard(pid)
