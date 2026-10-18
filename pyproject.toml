@@ -1,0 +1,61 @@
+[project]
+name = "zarailink-backend"
+version = "1.0.0"
+description = "ZaraiLink — AI-powered agricultural platform backend"
+requires-python = ">=3.11"
+authors = [
+    { name = "ZaraiLink Team" },
+]
+
+dependencies = [
+    # Web framework
+    "fastapi==0.111.0",
+    "uvicorn[standard]==0.29.0",
+
+    # Database
+    "sqlalchemy[asyncio]==2.0.30",
+    "asyncpg==0.29.0",
+    "alembic==1.13.1",
+
+    # Supabase
+    "supabase==2.4.6",
+
+    # Redis
+    "redis==5.0.4",
+    "upstash-redis>=1.2.2",
+
+    # Config
+    "pydantic-settings==2.2.1",
+    "python-dotenv==1.0.1",
+
+    # Auth
+    "python-jose[cryptography]==3.3.0",
+    "PyJWT==2.8.0",
+
+    # HTTP client
+    "httpx==0.27.0",
+
+    # File uploads
+    "python-multipart==0.0.9",
+    "cloudinary==1.39.1",
+
+    # Geohash
+    "python-geohash==0.8.5",
+
+    # Utilities
+    "pydantic[email]==2.7.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.2.0",
+    "pytest-asyncio==0.23.6",
+    "httpx==0.27.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]

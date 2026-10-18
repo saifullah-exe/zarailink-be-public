@@ -1,0 +1,97 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.core.config import get_settings
+
+settings = get_settings()
+
+app = FastAPI(
+    title="ZaraiLink API",
+    version="1.0.0",
+    docs_url="/docs" if settings.app_env == "development" else None,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/health")
+async def health_check():
+    return {"status": "ok", "env": settings.app_env}
+
+
+@app.get("/health/connections")
+async def health_connections():
+    """Test all external service connections."""
+    results = {}
+
+    # Test Redis (Upstash REST — HTTPS port 443)
+    try:
+        from upstash_redis.asyncio import Redis as UpstashRedis
+        client = UpstashRedis(
+            url=settings.upstash_redis_rest_url,
+            token=settings.upstash_redis_rest_token,
+        )
+        await client.set("zarailink:health_check", "ok", ex=60)
+        val = await client.get("zarailink:health_check")
+        results["redis"] = {"status": "connected", "test_value": val}
+    except Exception as e:
+        results["redis"] = {"status": "error", "error": str(e)}
+
+    # Test Database (Supabase PostgreSQL)
+    try:
+        from sqlalchemy.ext.asyncio import create_async_engine
+        from sqlalchemy import text
+        engine = create_async_engine(settings.database_url, pool_pre_ping=True)
+        async with engine.connect() as conn:
+            result = await conn.execute(text("SELECT 1"))
+            result.fetchone()
+        await engine.dispose()
+        results["database"] = {"status": "connected"}
+    except Exception as e:
+        results["database"] = {"status": "error", "error": str(e)}
+
+    # Test Cloudinary
+    try:
+        import cloudinary
+        import cloudinary.api
+        cloudinary.config(
+            cloud_name=settings.cloudinary_cloud_name,
+            api_key=settings.cloudinary_api_key,
+            api_secret=settings.cloudinary_api_secret,
+        )
+        ping = cloudinary.api.ping()
+        results["cloudinary"] = {"status": "connected", "response": ping.get("status", "ok")}
+    except Exception as e:
+        results["cloudinary"] = {"status": "error", "error": str(e)}
+
+    all_ok = all(r["status"] == "connected" for r in results.values())
+    return {"status": "all_connected" if all_ok else "partial_failure", "services": results}
+
+
+# Routers
+from app.api.v1 import (
+    auth, users, farms, crops, crop_actions, disease, soil, market,
+    listings, negotiations, deals, chat, notifications, reels, admin, disease_context
+)
+
+app.include_router(auth.router, prefix="/api/v1/auth", tags=["Auth"])
+app.include_router(users.router, prefix="/api/v1/users", tags=["Users"])
+app.include_router(farms.router, prefix="/api/v1/farms", tags=["Farms"])
+app.include_router(crops.router, prefix="/api/v1/crops", tags=["Crops"])
+app.include_router(crop_actions.router, prefix="/api/v1/crop-actions", tags=["Crop Actions"])
+app.include_router(disease.router, prefix="/api/v1/disease", tags=["Disease Detections"])
+app.include_router(disease_context.router, prefix="/api/v1/disease", tags=["Disease Detections"])
+app.include_router(soil.router, prefix="/api/v1/soil", tags=["Soil Analysis"])
+app.include_router(market.router, prefix="/api/v1/market", tags=["Market"])
+app.include_router(listings.router, prefix="/api/v1/listings", tags=["Listings"])
+app.include_router(negotiations.router, prefix="/api/v1/negotiations", tags=["Negotiations"])
+app.include_router(deals.router, prefix="/api/v1/deals", tags=["Deals"])
+app.include_router(chat.router, prefix="/api/v1/chat", tags=["ZaraiBot Chat"])
+app.include_router(notifications.router, prefix="/api/v1/notifications", tags=["Notifications"])
+app.include_router(reels.router, prefix="/api/v1/reels", tags=["ZaraiReels"])
+app.include_router(admin.router, prefix="/api/v1/admin", tags=["Admin"])

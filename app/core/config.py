@@ -1,0 +1,47 @@
+from typing import Optional
+from pydantic_settings import BaseSettings
+from functools import lru_cache
+
+
+class Settings(BaseSettings):
+    # Supabase
+    supabase_url: str
+    supabase_anon_key: str
+    supabase_service_role_key: str
+
+    # Database
+    database_url: str
+
+    # Redis (Upstash) — REST SDK (used)
+    upstash_redis_rest_url: str
+    upstash_redis_rest_token: str
+
+    # Redis (Upstash) — Legacy TCP (unused, kept optional for backward compat)
+    redis_url: Optional[str] = None
+    redis_password: Optional[str] = None
+
+    # Cloudinary
+    cloudinary_cloud_name: str
+    cloudinary_api_key: str
+    cloudinary_api_secret: str
+
+    # Groq (disease context-text LLM wording; optional — endpoint falls back to templates)
+    groq_api_key: Optional[str] = None
+    groq_model: str = "llama-3.3-70b-versatile"
+
+    # Firebase Cloud Messaging (optional — push is a no-op when unset). The whole service-account
+    # JSON (Firebase console -> Project settings -> Service accounts -> Generate new private key) on one line.
+    firebase_service_account_json: Optional[str] = None
+
+    # App
+    app_env: str = "development"
+    secret_key: str
+
+    class Config:
+        env_file = ".env"
+        case_sensitive = False
+
+
+@lru_cache()
+def get_settings() -> Settings:
+    return Settings()

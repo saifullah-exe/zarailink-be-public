@@ -1,0 +1,159 @@
+from typing import Optional, List
+import uuid
+from datetime import date, datetime
+from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.core.database import get_db
+from app.core.auth import get_current_farmer
+from app.models.user import User
+from app.schemas.listing import (
+    ListingCreateRequest, ListingResponse, MandateCreateRequest, 
+    MandateResponse, BidSummaryResponse
+)
+from app.schemas.negotiation import UpdateListingPartitionsRequest
+from app.services import listing_service
+
+router = APIRouter()
+
+@router.post("", response_model=ListingResponse, status_code=status.HTTP_201_CREATED)
+async def create_listing(
+    crop_type: str = Form(...),
+    variety: Optional[str] = Form(None),
+    category: str = Form(...),
+    quantity_maund: float = Form(...),
+    min_partition_size_maund: float = Form(...),
+    unit_price_pkr: float = Form(...),
+    quality_grade: str = Form(...),
+    description: Optional[str] = Form(None),
+    expected_harvest_dt: Optional[date] = Form(None),
+    pickup_location: Optional[str] = Form(None),
+    payment_methods_accepted: Optional[List[str]] = Form(None),
+    expires_at: Optional[datetime] = Form(None),
+    agent_auto_negotiate: bool = Form(False),
+    image: Optional[UploadFile] = File(None),
+    current_farmer: User = Depends(get_current_farmer),
+    db: AsyncSession = Depends(get_db)
+):
+    try:
+        data = ListingCreateRequest(
+            crop_type=crop_type,
+            variety=variety,
+            category=category,
+            quantity_maund=quantity_maund,
+            min_partition_size_maund=min_partition_size_maund,
+            unit_price_pkr=unit_price_pkr,
+            quality_grade=quality_grade,
+            description=description,
+            expected_harvest_dt=expected_harvest_dt,
+            pickup_location=pickup_location,
+            payment_methods_accepted=payment_methods_accepted,
+            expires_at=expires_at
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+        
+    if image:
+        if image.content_type not in ["image/jpeg", "image/png", "image/webp"]:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Only JPEG, PNG, or WebP images accepted.")
+        if image.size and image.size > 10 * 1024 * 1024:
+            raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="Image size exceeds 10MB.")
+
+    try:
+        listing = await listing_service.create_listing(current_farmer.id, data, agent_auto_negotiate, image, db)
+        return ListingResponse.model_validate(listing)
+    except RuntimeError as e:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@router.get("/my", response_model=List[ListingResponse])
+async def get_my_listings(
+    status: Optional[str] = None,
+    current_farmer: User = Depends(get_current_farmer),
+    db: AsyncSession = Depends(get_db)
+):
+    listings = await listing_service.get_farmer_listings(current_farmer.id, status, db)
+    return [ListingResponse.model_validate(l) for l in listings]
+
+@router.patch("/{listing_id}/partition-size", response_model=ListingResponse)
+async def update_partition_size(
+    listing_id: uuid.UUID,
+    body: UpdateListingPartitionsRequest,
+    current_farmer: User = Depends(get_current_farmer),
+    db: AsyncSession = Depends(get_db)
+):
+    try:
+        listing = await listing_service.update_listing_partition_size(
+            listing_id, current_farmer.id, body.min_partition_size_maund, db
+        )
+        return ListingResponse.model_validate(listing)
+    except ValueError as e:
+        if str(e) == "Not found":
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        if str(e) == "Forbidden":
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+@router.post("/{listing_id}/mandate", response_model=MandateResponse, status_code=status.HTTP_201_CREATED)
+async def configure_mandate(
+    listing_id: uuid.UUID,
+    body: MandateCreateRequest,
+    current_farmer: User = Depends(get_current_farmer),
+    db: AsyncSession = Depends(get_db)
+):
+    try:
+        mandate = await listing_service.configure_mandate(listing_id, current_farmer.id, body, db)
+        return MandateResponse.model_validate(mandate)
+    except ValueError as e:
+        if str(e) == "Not found":
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        elif str(e) == "Forbidden":
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
+        else:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+
+@router.post("/{listing_id}/activate", response_model=ListingResponse)
+async def activate_listing(
+    listing_id: uuid.UUID,
+    current_farmer: User = Depends(get_current_farmer),
+    db: AsyncSession = Depends(get_db)
+):
+    try:
+        listing = await listing_service.activate_listing(listing_id, current_farmer.id, db)
+        return ListingResponse.model_validate(listing)
+    except ValueError as e:
+        if str(e) in ["Not found", "Forbidden"]:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND if str(e)=="Not found" else status.HTTP_403_FORBIDDEN, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+@router.get("/{listing_id}/bids", response_model=List[BidSummaryResponse])
+async def get_listing_bids(
+    listing_id: uuid.UUID,
+    current_farmer: User = Depends(get_current_farmer),
+    db: AsyncSession = Depends(get_db)
+):
+    try:
+        bids = await listing_service.get_bids_for_listing(listing_id, current_farmer.id, db)
+        return [BidSummaryResponse.model_validate(b) for b in bids]
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND if "Not found" in str(e) else status.HTTP_403_FORBIDDEN, detail=str(e))
+
+@router.post("/bids/{bid_id}/respond", response_model=BidSummaryResponse)
+async def respond_to_bid(
+    bid_id: uuid.UUID,
+    action: str,
+    current_farmer: User = Depends(get_current_farmer),
+    db: AsyncSession = Depends(get_db)
+):
+    if action not in ['accept', 'reject']:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="action must be 'accept' or 'reject'")
+        
+    try:
+        bid = await listing_service.respond_to_bid(bid_id, current_farmer.id, action, db)
+        return BidSummaryResponse.model_validate(bid)
+    except ValueError as e:
+        if str(e) == "Bid not found":
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        if str(e) == "Forbidden":
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
