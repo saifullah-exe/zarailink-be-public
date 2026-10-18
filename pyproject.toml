@@ -44,6 +44,10 @@ dependencies = [
 
     # Utilities
     "pydantic[email]==2.7.1",
+
+    # Market price forecasting (ETS / Holt-Winters; pulls numpy, scipy, pandas).
+    # Vercel installs from THIS file, not requirements.txt — keep both in sync.
+    "statsmodels>=0.14",
 ]
 
 [project.optional-dependencies]
