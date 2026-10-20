@@ -138,6 +138,31 @@ def test_validate_reply_rejects_non_dict():
     assert validate_reply(None, req("disease")) is None
 
 
+def test_templates_need_both_languages():
+    from pydantic import ValidationError
+
+    body = dict(SAMPLES["disease"])
+    body["templates"] = {"en": body["templates"]["en"]}
+    with pytest.raises(ValidationError):  # -> 422 at the route, not a 500 from the service
+        ContextTextRequest.model_validate(body)
+
+
+def test_cache_key_depends_on_forbidden_names():
+    from app.services.disease_context_text import _cache_key
+
+    a = req("disease")
+    b = a.model_copy(update={"forbidden_names": {"en": ["Something else"], "ur": []}})
+    assert _cache_key(a) != _cache_key(b)
+
+
+def test_no_api_key_falls_back_without_calling_groq(monkeypatch):
+    import app.services.disease_context_text as svc
+
+    monkeypatch.setattr(svc, "get_settings", lambda: SimpleNamespace(groq_api_key=None))
+    res = asyncio.run(build_context_text(req("disease")))
+    assert res.source == "template"
+
+
 def test_groq_call_settings():
     """gpt-oss needs room for its reasoning tokens and low reasoning effort to stay inside 6 s."""
     r = req("disease")

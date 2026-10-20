@@ -68,14 +68,17 @@ def validate_reply(raw: Optional[str], req: ContextTextRequest) -> Optional[dict
     try:
         data = json.loads(raw)
     except (TypeError, ValueError):
+        log.warning("context-text: LLM reply is not JSON: %.200r", raw)
         return None
     if not isinstance(data, dict):
+        log.warning("context-text: LLM reply is not a JSON object: %.200r", raw)
         return None
     out: dict[str, Texts] = {}
     for lang in ("en", "ur"):
         tpl = req.templates.get(lang)
         got = data.get(lang)
         if tpl is None or not isinstance(got, dict):
+            log.warning("context-text: LLM reply has no %r object: %.200r", lang, raw)
             return None
         fields: dict[str, Optional[str]] = {}
         for f in FIELDS:
@@ -98,7 +101,9 @@ def validate_reply(raw: Optional[str], req: ContextTextRequest) -> Optional[dict
 
 
 def _cache_key(req: ContextTextRequest) -> str:
-    blob = json.dumps(_llm_input(req), sort_keys=True, ensure_ascii=False)
+    # forbidden_names is not sent to the LLM but decides whether a reply is safe,
+    # so a reply checked against one list must not be served for another
+    blob = json.dumps({**_llm_input(req), "forbidden_names": req.forbidden_names}, sort_keys=True, ensure_ascii=False)
     return "ctxtext:" + hashlib.sha1(blob.encode("utf-8")).hexdigest()
 
 
@@ -123,13 +128,17 @@ async def build_context_text(
         except Exception:  # cache problems must never break the endpoint
             log.exception("context-text: cache read failed")
 
-    if client is None:
+    own_client = client is None
+    if own_client:
+        if not get_settings().groq_api_key:
+            log.warning("context-text: GROQ_API_KEY not set, using templates")
+            return _templates(req)
         try:
             from groq import AsyncGroq  # imported lazily so tests do not need it
 
             # max_retries=0: a 429 (free-plan limit) goes straight to templates instead of
             # burning the 6 s budget on the SDK's default 2 retries
-            client = AsyncGroq(api_key=get_settings().groq_api_key or "", max_retries=0)
+            client = AsyncGroq(api_key=get_settings().groq_api_key, max_retries=0)
         except Exception:
             log.exception("context-text: no Groq client")
             return _templates(req)
@@ -150,9 +159,18 @@ async def build_context_text(
             timeout=LLM_TIMEOUT_S,
         )
         raw = resp.choices[0].message.content
+    except asyncio.TimeoutError:
+        log.warning("context-text: Groq call timed out after %.1f s", LLM_TIMEOUT_S)
+        return _templates(req)
     except Exception:
         log.exception("context-text: Groq call failed")
         return _templates(req)
+    finally:
+        if own_client:  # one client per request: close its connection pool so warm instances don't leak sockets
+            try:
+                await client.close()
+            except Exception:
+                log.exception("context-text: closing Groq client failed")
 
     texts = validate_reply(raw, req)
     if texts is None:

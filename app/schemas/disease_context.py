@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class Texts(BaseModel):
@@ -73,6 +73,13 @@ class ContextTextRequest(BaseModel):
     templates: dict[Literal["en", "ur"], Texts]
     forbidden_names: dict[Literal["en", "ur"], list[str]] = Field(default_factory=dict)
     rules_version: str = ""
+
+    @field_validator("templates")
+    @classmethod
+    def _both_languages(cls, v: dict[str, Texts]) -> dict[str, Texts]:
+        if set(v) != {"en", "ur"}:
+            raise ValueError("templates must contain both 'en' and 'ur'")
+        return v
 
 
 class ContextTextResponse(BaseModel):
