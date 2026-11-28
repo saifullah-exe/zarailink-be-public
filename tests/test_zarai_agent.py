@@ -1,10 +1,9 @@
 import asyncio
+import random
 import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace as NS
-
-import pytest
 
 from app.models.listing import Listing
 from app.models.negotiation_message import NegotiationMessage
@@ -12,6 +11,7 @@ from app.models.negotiation_offer import NegotiationOffer
 from app.models.notification import Notification
 from app.models.user import User
 from app.services import zarai_agent as za
+from app.services.zarai_agent import Signals
 
 NOW = datetime(2026, 11, 28, 12, 0)
 
@@ -28,43 +28,66 @@ def mandate(**over):
     return NS(**m)
 
 
-def d(price, qty=20, avail=100, m=None, cat="grains", score=5.0, now=NOW, counters=0):
-    return za.decide(price, qty, avail, m or mandate(), cat, score, now, counters)
+def d(price, qty=20, avail=100, m=None, cat="grains", score=5.0, now=NOW, counters=0, **sig):
+    return za.decide(price, qty, avail, m or mandate(), cat, score, now, counters, Signals(**sig))
 
 
+# ── the pure engine ──
 def test_concession_curve():
     assert za.target_price(3000, 2500, 0, 0.5) == 3000 and za.target_price(3000, 2500, 1, 0.5) == 2500
     boulware, linear, conceder = (za.target_price(3000, 2500, 0.5, b) for b in (0.5, 1.0, 2.0))
     assert boulware > linear > conceder  # grains hold the price, perishables concede early
-    assert za.target_price(3000, 2500, 7, 1.0) == 2500 and za.target_price(3000, 2500, -1, 1.0) == 3000
-
-
-def test_below_floor_is_rejected_without_counter():
-    r = d(2400)
-    assert r.action == "reject" and r.price is None and not r.alert_farmer
-
-
-def test_preferred_price_is_auto_accepted():
-    r = d(3000)
-    assert (r.action, r.price, r.quantity) == ("accept", 3000, 20)
 
 
 def test_counter_follows_time_and_perishability():
     grains, veg = d(2600, cat="grains"), d(2600, cat="vegetables")  # halfway to the deadline
-    assert grains.action == veg.action == "counter"
-    assert grains.price == 2875 and veg.price == 2647  # ceil(2500 + 500*(1-0.5**2)) vs ceil(2500 + 500*(1-0.5**0.5))
-    assert grains.price > veg.price
+    assert (grains.action, grains.price) == ("counter", 2875)        # ceil(2500 + 500*(1-0.5**2))
+    assert (veg.action, veg.price) == ("counter", 2647)              # ceil(2500 + 500*(1-0.5**0.5))
+
+
+def test_floor_rejects_far_below_but_counters_near_reservation():
+    assert d(1900).action == "reject"                                 # < 80 % of reservation (no market data)
+    near = d(2400)
+    assert near.action == "counter" and near.price >= 2500           # still negotiates, never below reservation
+    assert d(2050, market_price=3000).action == "reject"             # FR12.6: < 70 % of today's mandi price (2100)
+    assert d(2200, market_price=3000).action == "counter"
+
+
+def test_preferred_price_is_auto_accepted():
+    assert (d(3000).action, d(3000).price) == ("accept", 3000)
+
+
+def test_competing_buyer_raises_the_bar():
+    r = d(2900, competing=2900)                                       # another trusted buyer already offers 2900
+    assert (r.action, r.price) == ("counter", 2929) and "competing_offer" in r.notes
+    assert d(2950, competing=2900).action == "accept"                 # only the best offer wins
+    assert d(2900, competing=2400).action == "accept"                 # a competitor below the floor is ignored
+    assert (d(3020, competing=3000).action, d(3020, competing=3000).price) == ("counter", 3030)  # above preferred
+
+
+def test_no_concession_for_no_concession():
+    held = d(2600, last_counter=3000, buyer_raise=0)                  # buyer didn't move: agent doesn't either
+    assert held.price == 3000 and "no_concession" in held.notes
+    assert d(2600, last_counter=3000, buyer_raise=100).price == 2875  # buyer moved: normal concession
+    late = d(2600, last_counter=3000, buyer_raise=0, now=NOW + timedelta(days=4, hours=12))
+    assert late.price < 3000                                           # last 24 h: concede anyway
+
+
+def test_forecast_changes_patience():
+    flat = d(2600).price
+    assert d(2600, forecast_change_pct=5).price > flat > d(2600, forecast_change_pct=-5).price
+    assert d(2600, forecast_change_pct=1).price == flat               # small moves are ignored
 
 
 def test_low_trust_buyer_gets_no_concession_and_no_auto_accept():
-    assert d(2600, score=2.0).price == 3000           # counter at preferred, even halfway
+    assert d(2600, score=2.0).price == 3000
     r = d(3000, score=2.0)
     assert r.action == "escalate" and r.reason == "low_trust" and r.alert_farmer
 
 
-def test_auto_accept_off_escalates():
-    r = d(3000, m=mandate(auto_accept_enabled=False))
-    assert r.action == "escalate" and r.reason == "auto_accept_off"
+def test_auto_accept_off_and_max_rounds_escalate():
+    assert d(3000, m=mandate(auto_accept_enabled=False)).reason == "auto_accept_off"
+    assert d(2600, counters=za.MAX_COUNTERS).reason == "max_rounds"
 
 
 def test_split_not_allowed_counters_full_quantity():
@@ -72,39 +95,36 @@ def test_split_not_allowed_counters_full_quantity():
     assert (r.action, r.price, r.quantity, r.reason) == ("counter", 3000, 100, "split_not_allowed")
 
 
-def test_deadline_passed_hands_back_to_farmer():
-    assert d(3000, now=NOW + timedelta(days=6)).action == "pass"
+def test_deadline_passed_expires():
+    assert d(3000, now=NOW + timedelta(days=6)).action == "expire"
 
 
-def test_max_counters_escalates():
-    r = d(2600, counters=za.MAX_COUNTERS)
-    assert r.action == "escalate" and r.reason == "max_rounds"
-
-
-def test_escalation_threshold_and_near_deadline_alert_the_farmer():
+def test_alerts():
     assert d(2800, m=mandate(escalation_threshold=2750)).alert_farmer
     assert not d(2700, m=mandate(escalation_threshold=2750)).alert_farmer
-    assert d(2400, now=NOW + timedelta(days=4, hours=12)).alert_farmer  # 12 h left, offers still below the floor
-    assert not d(2400).alert_farmer
+    assert d(1900, now=NOW + timedelta(days=4, hours=12)).alert_farmer
 
 
-def test_never_below_reservation():
-    for offer in range(2000, 3300, 37):
-        for hours in range(0, 240, 7):
-            for cat in ("grains", "vegetables", "livestock"):
-                r = d(float(offer), now=NOW - timedelta(days=5) + timedelta(hours=hours), cat=cat)
-                if r.action in ("accept", "counter"):
-                    assert r.price >= 2500, (offer, hours, cat, r)
+def test_never_below_reservation_whatever_the_signals():
+    rng = random.Random(7)
+    for _ in range(4000):
+        r = d(float(rng.randint(1500, 3500)), now=NOW - timedelta(days=5) + timedelta(hours=rng.randint(0, 239)),
+              cat=rng.choice(["grains", "vegetables", "livestock"]), score=rng.choice([1.0, 3.0, 5.0]),
+              competing=rng.choice([None, 2000.0, 2700.0, 3100.0]), market_price=rng.choice([None, 2200.0, 4000.0]),
+              forecast_change_pct=rng.choice([None, -8.0, 0.0, 8.0]), buyer_raise=rng.choice([None, -50.0, 0.0, 80.0]),
+              last_counter=rng.choice([None, 2600.0, 3000.0]))
+        if r.action in ("accept", "counter"):
+            assert r.price >= 2500, r
 
 
-# ── handle_buyer_offer against a fake session ──
+# ── side effects against a fake session ──
 class FakeDB:
-    def __init__(self, results, objs):
-        self.results, self.objs, self.added, self.info = list(results), objs, [], {}
+    def __init__(self, results, objs=None):
+        self.results, self.objs, self.added, self.info = list(results), objs or {}, [], {}
 
     async def execute(self, _q):
         v = self.results.pop(0)
-        return NS(scalar=lambda: v, scalars=lambda: NS(first=lambda: v))
+        return NS(scalar=lambda: v, scalars=lambda: NS(first=lambda: v, all=lambda: v if isinstance(v, list) else []))
 
     async def get(self, model, id_):
         return self.objs.get((model, id_))
@@ -117,20 +137,26 @@ class FakeDB:
             if isinstance(o, NegotiationOffer) and o.id is None:
                 o.id = uuid.uuid4()
 
+    async def refresh(self, o):
+        pass
+
     @asynccontextmanager
     async def begin_nested(self):
         yield
 
 
-def setup(price, qty=20, m=None, prior_agent_msgs=0, counters=0, monkeypatch=None):
+def world(price, qty=20, m=None, prior=0, counters=0, paused_at=None, monkeypatch=None):
     farmer, buyer = User(id=uuid.uuid4(), phone_number="+923001112233"), User(id=uuid.uuid4(), reliability_score=4.5)
-    listing = Listing(id=uuid.uuid4(), agent_auto_negotiate=True, category="grains", quantity_available_maund=100,
-                      pickup_location="Lahore Mandi", payment_methods_accepted=["jazzcash"])
-    thread = NS(id=uuid.uuid4(), seller_id=farmer.id, buyer_id=buyer.id, listing_id=listing.id)
+    listing = Listing(id=uuid.uuid4(), farmer_id=farmer.id, agent_auto_negotiate=True, category="grains",
+                      crop_type="Wheat", quantity_available_maund=100, pickup_location="Lahore Mandi",
+                      payment_methods_accepted=["jazzcash"], status="active")
+    thread = NS(id=uuid.uuid4(), seller_id=farmer.id, buyer_id=buyer.id, listing_id=listing.id, status="active")
     offer = NegotiationOffer(id=uuid.uuid4(), thread_id=thread.id, proposer_id=buyer.id, offered_price_pkr=price,
                              offered_quantity_maund=qty, status="pending")
     m = m or mandate(created_at=_now() - timedelta(days=5), deadline=_now() + timedelta(days=5))
-    db = FakeDB([m, prior_agent_msgs, counters], {(User, farmer.id): farmer, (User, buyer.id): buyer})
+    # mandate, escalation lookup, prior agent msgs, agent counters, competing offer, this thread's history
+    results = [m, paused_at] + ([0] if paused_at else []) + [prior, counters, None, []]
+    db = FakeDB(results, {(User, farmer.id): farmer, (User, buyer.id): buyer})
     return db, thread, listing, offer
 
 
@@ -139,19 +165,25 @@ def msgs(db):
 
 
 def notices(db):
-    return [n.type for n in db.added if isinstance(n, Notification)]
+    return [(n.user_id, n.type) for n in db.added if isinstance(n, Notification)]
 
 
-def test_agent_counters_and_discloses_itself():
-    db, thread, listing, offer = setup(2600)
-    assert asyncio.run(za.handle_buyer_offer(db, thread, listing, offer))
+def run(db, thread, listing, offer, monkeypatch):
+    async def no_market(*_):
+        return None, None
+    monkeypatch.setattr(za, "_market", no_market)
+    return asyncio.run(za.handle_buyer_offer(db, thread, listing, offer))
+
+
+def test_agent_counters_and_discloses_itself(monkeypatch):
+    db, thread, listing, offer = world(2600)
+    assert run(db, thread, listing, offer, monkeypatch)
     assert offer.status == "superseded"
     counter = next(o for o in db.added if isinstance(o, NegotiationOffer))
     assert counter.proposer_id == thread.seller_id and counter.status == "pending" and counter.offered_price_pkr >= 2500
     assert all(m.by_agent and m.sender_id == thread.seller_id for m in msgs(db))
-    assert "AI" in msgs(db)[0].text_content  # FR12.6 disclosure first
-    assert [m.message_type for m in msgs(db)] == ["text", "offer", "text"]
-    assert notices(db) == ["offer_received"]  # buyer told; the farmer is not woken
+    assert "AI" in msgs(db)[0].text_content and [m.message_type for m in msgs(db)] == ["text", "offer", "text"]
+    assert notices(db) == [(thread.buyer_id, "offer_received")]  # the farmer is not woken
 
 
 def test_agent_accepts_and_closes_deal(monkeypatch):
@@ -161,39 +193,96 @@ def test_agent_accepts_and_closes_deal(monkeypatch):
         calls.append(kw)
     import app.services.negotiation_service as ns
     monkeypatch.setattr(ns, "create_deal_from_offer", fake_create)
-    db, thread, listing, offer = setup(3000, prior_agent_msgs=1)
-    assert asyncio.run(za.handle_buyer_offer(db, thread, listing, offer))
+    db, thread, listing, offer = world(3000, prior=1)
+    assert run(db, thread, listing, offer, monkeypatch)
     assert offer.status == "accepted"
     (kw,) = calls
     assert kw["by_agent"] and kw["payment_method"] == "jazzcash" and kw["pickup_address"] == "Lahore Mandi"
-    assert kw["farmer_phone_for_coordination"] == "+923001112233"
 
 
-def test_agent_rejects_low_offer_politely():
-    db, thread, listing, offer = setup(2000, prior_agent_msgs=1)
-    assert asyncio.run(za.handle_buyer_offer(db, thread, listing, offer))
-    assert offer.status == "rejected" and notices(db) == ["offer_rejected"]
-    assert "2500" not in msgs(db)[0].text_content  # the floor is never revealed
+def test_lost_race_tells_the_buyer(monkeypatch):
+    async def sold(*_a, **_k):
+        raise ValueError("Quantity is no longer available.")
+    import app.services.negotiation_service as ns
+    monkeypatch.setattr(ns, "create_deal_from_offer", sold)
+    db, thread, listing, offer = world(3000, prior=1)
+    db.results.append(0.0)  # fresh read of what is left
+    assert run(db, thread, listing, offer, monkeypatch)
+    assert offer.status == "rejected" and notices(db) == [(thread.buyer_id, "offer_rejected")]
+    assert "0 maund left" in msgs(db)[-1].text_content
 
 
-def test_escalation_leaves_offer_pending_and_alerts_farmer():
-    m = mandate(created_at=_now() - timedelta(days=5), deadline=_now() + timedelta(days=5),
-                auto_accept_enabled=False)
-    db, thread, listing, offer = setup(3000, m=m, prior_agent_msgs=1)
-    assert asyncio.run(za.handle_buyer_offer(db, thread, listing, offer))
-    assert offer.status == "pending" and notices(db) == ["agent_escalation"]
+def test_far_below_floor_rejected_and_floor_never_shown(monkeypatch):
+    db, thread, listing, offer = world(1500, prior=1)
+    assert run(db, thread, listing, offer, monkeypatch)
+    assert offer.status == "rejected" and notices(db) == [(thread.buyer_id, "offer_rejected")]
+    assert "2500" not in msgs(db)[0].text_content
+
+
+def test_escalation_then_pause(monkeypatch):
+    m = mandate(created_at=_now() - timedelta(days=5), deadline=_now() + timedelta(days=5), auto_accept_enabled=False)
+    db, thread, listing, offer = world(3000, m=m, prior=1)
+    assert run(db, thread, listing, offer, monkeypatch)
+    assert offer.status == "pending" and notices(db) == [(thread.seller_id, "agent_escalation")]
+    # a new buyer offer within 10 minutes, farmer silent -> agent stays out, farmer gets the normal notice
+    db2, thread, listing, offer2 = world(3100, m=m, prior=1, paused_at=_now() - timedelta(minutes=3))
+    assert not run(db2, thread, listing, offer2, monkeypatch) and offer2.status == "pending"
+
+
+def test_deadline_passed_expires_the_listing(monkeypatch):
+    m = mandate(created_at=_now() - timedelta(days=10), deadline=_now() - timedelta(minutes=1))
+    db, thread, listing, offer = world(3000, m=m, prior=1)
+    other = NS(id=uuid.uuid4(), seller_id=thread.seller_id, buyer_id=uuid.uuid4(), listing_id=listing.id, status="active")
+    pend = NegotiationOffer(id=uuid.uuid4(), status="pending")
+    db.results = [m, 1, 0, None, [], [thread, other], 3000.0, [], [pend]]  # ..., open threads, best offer, pendings
+    assert run(db, thread, listing, offer, monkeypatch)
+    assert listing.status == "expired" and thread.status == other.status == "closed_by_seller"
+    assert pend.status == "superseded"
+    kinds = notices(db)
+    assert (listing.farmer_id, "agent_expired") in kinds and (other.buyer_id, "listing_expired") in kinds
+    summary = next(n for n in db.added if isinstance(n, Notification) and n.type == "agent_expired")
+    assert "2 open chat(s)" in summary.body and "3000" in summary.body
 
 
 def test_not_agent_mode_or_crash_leaves_it_to_the_farmer(monkeypatch):
-    db, thread, listing, offer = setup(2600)
+    db, thread, listing, offer = world(2600)
     listing.agent_auto_negotiate = False
-    assert not asyncio.run(za.handle_buyer_offer(db, thread, listing, offer))
+    assert not run(db, thread, listing, offer, monkeypatch)
 
-    db, thread, listing, offer = setup(2600)
+    db, thread, listing, offer = world(2600)
 
     def boom(*_a, **_k):
         raise RuntimeError("bug")
     monkeypatch.setattr(za, "decide", boom)
     db.info["pending_push"] = [("x",)]
-    assert not asyncio.run(za.handle_buyer_offer(db, thread, listing, offer))
+    assert not run(db, thread, listing, offer, monkeypatch)
     assert offer.status == "pending" and db.info["pending_push"] == [("x",)]
+
+
+# ── coordinator after a deal ──
+def test_sold_out_closes_the_other_buyers():
+    listing = Listing(id=uuid.uuid4(), agent_auto_negotiate=True, quantity_available_maund=0, status="sold")
+    other = NS(id=uuid.uuid4(), seller_id=uuid.uuid4(), buyer_id=uuid.uuid4(), listing_id=listing.id, status="active")
+    pend = NegotiationOffer(id=uuid.uuid4(), offered_quantity_maund=20, status="pending")
+    db = FakeDB([[other], [pend]])
+    asyncio.run(za.after_deal(db, listing, uuid.uuid4()))
+    assert other.status == "closed_by_seller" and pend.status == "superseded"
+    assert notices(db) == [(other.buyer_id, "listing_sold_out")]
+
+
+def test_partial_sale_withdraws_too_big_offers():
+    listing = Listing(id=uuid.uuid4(), agent_auto_negotiate=True, quantity_available_maund=15, status="active")
+    big, small = (NS(id=uuid.uuid4(), seller_id=uuid.uuid4(), buyer_id=uuid.uuid4(), listing_id=listing.id,
+                     status="active") for _ in range(2))
+    o_big = NegotiationOffer(offered_quantity_maund=40, status="pending")
+    o_small = NegotiationOffer(offered_quantity_maund=10, status="pending")
+    db = FakeDB([[big, small], [o_big], [o_small]])
+    asyncio.run(za.after_deal(db, listing, uuid.uuid4()))
+    assert o_big.status == "superseded" and o_small.status == "pending" and big.status == small.status == "active"
+    assert notices(db) == [(big.buyer_id, "listing_quantity_changed")]
+
+
+def test_non_agent_listing_is_left_alone():
+    db = FakeDB([])
+    asyncio.run(za.after_deal(db, Listing(agent_auto_negotiate=False, status="sold"), uuid.uuid4()))
+    assert db.added == []

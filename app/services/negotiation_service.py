@@ -503,4 +503,5 @@ async def create_deal_from_offer(db: AsyncSession, thread: NegotiationThread, ac
     deal.id = deal.id or uuid.uuid4()  # the column default only fires at flush; the notification needs it now
     for uid in (thread.buyer_id, thread.seller_id):
         notify(db, uid, "deal_confirmed", "Deal confirmed", summary, {"deal_id": deal.id, "thread_id": thread.id})
+    await zarai_agent.after_deal(db, listing, thread.id)  # Module 12 coordinator: tell the other buyers
     return deal
