@@ -67,7 +67,8 @@ def format_thread_detail(thread):
             "audio_url": msg.audio_url,
             "audio_duration_sec": msg.audio_duration_sec,
             "offer": offer_data,
-            "created_at": msg.created_at
+            "created_at": msg.created_at,
+            "by_agent": bool(msg.by_agent),
         })
         
     active_offer_obj = next((o for o in thread.offers if o.status == "pending"), None)

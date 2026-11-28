@@ -11,7 +11,7 @@ from app.schemas.listing import (
     MandateResponse, BidSummaryResponse
 )
 from app.schemas.negotiation import UpdateListingPartitionsRequest
-from app.services import listing_service
+from app.services import listing_service, zarai_agent
 
 router = APIRouter()
 
@@ -157,3 +157,16 @@ async def respond_to_bid(
         if str(e) == "Forbidden":
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+
+@router.get("/{listing_id}/agent-log")
+async def get_agent_log(listing_id: uuid.UUID, current_farmer: User = Depends(get_current_farmer),
+                        db: AsyncSession = Depends(get_db)):
+    """Module 12 FR12.9: every offer, counter, acceptance and rejection on this listing, oldest first,
+    with `actor` = buyer | farmer | agent. Owner only."""
+    try:
+        return await zarai_agent.agent_log(db, listing_id, current_farmer.id)
+    except LookupError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    except PermissionError as e:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))

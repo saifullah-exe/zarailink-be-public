@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import ForeignKey, String, Text
+from sqlalchemy import Boolean, ForeignKey, String, Text, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -19,6 +19,8 @@ class NegotiationMessage(Base):
     audio_duration_sec: Mapped[Optional[float]]
     offer_id: Mapped[Optional[uuid.UUID]] = mapped_column(ForeignKey("negotiation_offers.id", ondelete="SET NULL"))
     original_language: Mapped[Optional[str]] = mapped_column(String(10))
+    # Module 12: written by ZaraiAgent on the farmer's behalf (sender_id is still the farmer)
+    by_agent: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("false"))
     created_at: Mapped[datetime] = mapped_column(nullable=False, default=datetime.utcnow)
 
     # Relationships

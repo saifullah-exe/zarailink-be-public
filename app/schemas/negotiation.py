@@ -56,6 +56,7 @@ class MessageResponse(BaseModel):
     audio_duration_sec: Optional[float]
     offer: Optional[OfferResponse]
     created_at: datetime
+    by_agent: bool = False  # Module 12: ZaraiAgent wrote it for the farmer
     model_config = ConfigDict(from_attributes=True)
 
 class ThreadSummaryResponse(BaseModel):
