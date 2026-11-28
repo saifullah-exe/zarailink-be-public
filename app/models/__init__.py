@@ -13,6 +13,7 @@ from app.models.negotiation_offer import NegotiationOffer
 from app.models.soil_analysis import SoilAnalysis
 from app.models.crop import Crop
 from app.models.crop_action import CropAction
+from app.models.crop_alert import CropAlert, NotificationLog
 from app.models.chat_session import ChatSession
 from app.models.chat_message import ChatMessage
 from app.models.weather_alert import WeatherAlert

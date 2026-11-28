@@ -79,16 +79,16 @@ async def health_connections():
 
 # Routers
 from app.api.v1 import (
-    auth, users, farms, crops, crop_actions, disease, soil, market,
-    listings, negotiations, deals, chat, notifications, reels, admin, disease_context,
-    market_insights
+    auth, users, farms, crops, alerts, disease, soil, market,
+    listings, negotiations, deals, notifications, reels, admin, disease_context,
+    market_insights, advisory
 )
 
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["Auth"])
 app.include_router(users.router, prefix="/api/v1/users", tags=["Users"])
 app.include_router(farms.router, prefix="/api/v1/farms", tags=["Farms"])
-app.include_router(crops.router, prefix="/api/v1/crops", tags=["Crops"])
-app.include_router(crop_actions.router, prefix="/api/v1/crop-actions", tags=["Crop Actions"])
+app.include_router(crops.router, prefix="/api/v1/crops", tags=["Crop Advisory"])
+app.include_router(alerts.router, prefix="/api/v1/alerts", tags=["Crop Advisory"])
 app.include_router(disease.router, prefix="/api/v1/disease", tags=["Disease Detections"])
 app.include_router(disease_context.router, prefix="/api/v1/disease", tags=["Disease Detections"])
 app.include_router(soil.router, prefix="/api/v1/soil", tags=["Soil Analysis"])
@@ -97,7 +97,7 @@ app.include_router(market_insights.router, prefix="/api/v1/market-insights", tag
 app.include_router(listings.router, prefix="/api/v1/listings", tags=["Listings"])
 app.include_router(negotiations.router, prefix="/api/v1/negotiations", tags=["Negotiations"])
 app.include_router(deals.router, prefix="/api/v1/deals", tags=["Deals"])
-app.include_router(chat.router, prefix="/api/v1/chat", tags=["ZaraiBot Chat"])
+app.include_router(advisory.router, prefix="/api/v1/advisory", tags=["Crop Advisory"])
 app.include_router(notifications.router, prefix="/api/v1/notifications", tags=["Notifications"])
 app.include_router(reels.router, prefix="/api/v1/reels", tags=["ZaraiReels"])
 app.include_router(admin.router, prefix="/api/v1/admin", tags=["Admin"])

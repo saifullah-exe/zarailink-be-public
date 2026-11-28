@@ -1,0 +1,325 @@
+{
+  "version": "2026-10-15",
+  "note": "Weather rules for the disease-scan context card. Thresholds come from the extension/research sources listed per rule (read via search summaries on 2026-10-15; re-check the numbers before quoting them in the report). A 'wet hour' = relative humidity >= 90% or rain >= 0.1 mm in that hour (stand-in for leaf wetness). Hourly features use the last 168 h; daily features use the last 7 complete local days. Rules only say whether the weather fits a diagnosis; they never change it.",
+  "spray": {
+    "rain_free_hours": 6,
+    "wind_max_kmh": 20,
+    "temp_max_c": 30,
+    "day_start_hour": 6,
+    "day_end_hour": 18,
+    "source": [
+      "https://www.health.vic.gov.au/environmental-health/beaufort-wind-scale-for-pesticide-spraying",
+      "Rain-free time and heat limit: general label guidance; the product label's rainfast time and temperature limit come first"
+    ]
+  },
+  "crops": {
+    "potato": {
+      "Healthy": {"kind": "healthy", "name": {"en": "Healthy", "ur": "صحت مند"}},
+      "Late_Blight": {
+        "kind": "disease", "name": {"en": "Late blight", "ur": "پچھیتا جھلساؤ"},
+        "supports": {"all": [{"f": "hutton_days_7d", "op": ">=", "v": 2}, {"f": "temp_mean_7d", "op": "<=", "v": 25}]},
+        "against": {"any": [{"f": "rh90_hours_7d", "op": "<", "v": 6}, {"f": "temp_mean_7d", "op": ">", "v": 28}]},
+        "why_supports": {"en": "Two or more days in a row were cool (min >= 10°C) and very humid for 6+ hours (Hutton criteria) - late blight weather.", "ur": "لگاتار دو یا زیادہ دن ٹھنڈے (کم از کم 10°C) اور 6 گھنٹے سے زیادہ بہت مرطوب رہے - یہ پچھیتے جھلساؤ کا موسم ہے۔"},
+        "why_against": {"en": "The last week was too dry or too hot for late blight to spread much.", "ur": "پچھلا ہفتہ پچھیتے جھلساؤ کے پھیلنے کے لیے بہت خشک یا بہت گرم تھا۔"},
+        "source": ["https://archive.ahdb.org.uk/development-and-implementation-of-a-new-national-warning-system-for-potato-late-blight-in-great-britain-hutton-criteria"],
+        "note": "Hutton is a UK rule. Checked on Open-Meteo data: Okara Jan 2025 (74 h RH>=90 but nights < 10 °C) never fires it; Lahore Oct 2026 (mean 25 °C) fires it. The 'temp_mean_7d <= 25' upper limit is our assumption; calibrate with a Pakistani source (PARC/AARI) before release."
+      },
+      "Early_Blight": {
+        "kind": "disease", "name": {"en": "Early blight", "ur": "اگیتا جھلساؤ"},
+        "supports": {"wet_hours": [18, 29], "op": ">=", "v": 12},
+        "against": {"any": [{"f": "temp_mean_7d", "op": "<", "v": 13}, {"f": "wet_hours_7d", "op": "<", "v": 3}]},
+        "why_supports": {"en": "Warm days (18-29°C) with many wet or dewy hours - good conditions for early blight.", "ur": "گرم دن (18 سے 29°C) اور کئی گھنٹے نمی یا اوس - اگیتے جھلساؤ کے لیے موزوں حالات۔"},
+        "why_against": {"en": "The last week was too cool or too dry for early blight to spread much.", "ur": "پچھلا ہفتہ اگیتے جھلساؤ کے پھیلنے کے لیے بہت ٹھنڈا یا بہت خشک تھا۔"},
+        "source": ["https://ipm.cahnr.uconn.edu/early-blight-management-in-fresh-market-tomatoes/", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8451811"]
+      }
+    },
+    "tomato": {
+      "Healthy": {"kind": "healthy", "name": {"en": "Healthy", "ur": "صحت مند"}},
+      "Late_blight": {"same_as": "potato/Late_Blight"},
+      "Early_blight": {"same_as": "potato/Early_Blight"},
+      "Septoria_leaf_spot": {
+        "kind": "disease", "name": {"en": "Septoria leaf spot", "ur": "سیپٹوریا پتوں کے دھبے"},
+        "supports": {"wet_hours": [20, 25], "op": ">=", "v": 12},
+        "against": {"f": "wet_hours_7d", "op": "<", "v": 3},
+        "why_supports": {"en": "Mild (20-25°C), wet weather - Septoria spreads fast in these conditions.", "ur": "معتدل (20 سے 25°C) اور گیلا موسم - ان حالات میں سیپٹوریا تیزی سے پھیلتا ہے۔"},
+        "why_against": {"en": "Leaves stayed mostly dry last week, which slows Septoria.", "ur": "پچھلے ہفتے پتے زیادہ تر خشک رہے، جس سے سیپٹوریا سست پڑتا ہے۔"},
+        "source": ["https://vegpath.plantpath.wisc.edu/diseases/tomato-septoria-leaf-spot", "https://fieldreport.caes.uga.edu/publications/B1285/common-tomato-diseases-in-georgia/"]
+      },
+      "Leaf_Mold": {
+        "kind": "disease", "name": {"en": "Leaf mold", "ur": "پتوں کی پھپھوندی (لیف مولڈ)"},
+        "supports": {"all": [{"f": "rh85_hours_7d", "op": ">=", "v": 48}, {"f": "temp_mean_7d", "op": "between", "v": [15, 30]}]},
+        "against": {"f": "rh85_hours_7d", "op": "<", "v": 6},
+        "why_supports": {"en": "Humidity was above 85% for many hours - leaf mold needs exactly this.", "ur": "کئی گھنٹے نمی 85% سے زیادہ رہی - لیف مولڈ کو یہی حالات چاہییں۔"},
+        "why_against": {"en": "Humidity rarely went above 85%; leaf mold does not develop below that.", "ur": "نمی شاذ و نادر ہی 85% سے اوپر گئی؛ اس سے کم نمی میں لیف مولڈ نہیں بڑھتا۔"},
+        "source": ["https://extension.umn.edu/diseases/leaf-mold-tomato", "https://www.umass.edu/agriculture-food-environment/vegetable/fact-sheets/tomato-leaf-mold"]
+      },
+      "Bacterial_spot": {
+        "kind": "disease", "name": {"en": "Bacterial spot", "ur": "بیکٹیریائی دھبے"},
+        "supports": {"all": [{"f": "rain_days_7d", "op": ">=", "v": 2}, {"f": "temp_mean_7d", "op": ">=", "v": 22}]},
+        "against": {"all": [{"f": "rain_mm_7d", "op": "<", "v": 1}, {"f": "rh90_hours_7d", "op": "<", "v": 6}]},
+        "why_supports": {"en": "Warm weather with rain on several days - rain splash spreads bacterial spot.", "ur": "گرم موسم اور کئی دن بارش - بارش کے چھینٹے بیکٹیریائی دھبے پھیلاتے ہیں۔"},
+        "why_against": {"en": "No rain and little humidity last week; bacterial spot spreads mainly with rain.", "ur": "پچھلے ہفتے نہ بارش ہوئی نہ زیادہ نمی رہی؛ بیکٹیریائی دھبے زیادہ تر بارش سے پھیلتے ہیں۔"},
+        "source": ["https://edis.ifas.ufl.edu/pdffiles/PP/PP35100.pdf", "https://apps.extension.umn.edu/garden/diagnose/plant/vegetable/pepper/fruitspots.html"]
+      },
+      "Target_Spot": {
+        "kind": "disease", "name": {"en": "Target spot", "ur": "ٹارگٹ اسپاٹ"},
+        "supports": {"wet_spell": [20, 30], "op": ">=", "v": 16},
+        "against": {"f": "wet_hours_7d", "op": "<", "v": 6},
+        "why_supports": {"en": "Leaves stayed wet for 16+ hours in a row at 20-30°C - target spot needs long wet spells.", "ur": "20 سے 30°C پر پتے لگاتار 16 گھنٹے سے زیادہ گیلے رہے - ٹارگٹ اسپاٹ کو لمبی نمی چاہیے۔"},
+        "why_against": {"en": "Leaves were rarely wet last week, which limits target spot.", "ur": "پچھلے ہفتے پتے کم ہی گیلے رہے، جس سے ٹارگٹ اسپاٹ محدود رہتا ہے۔"},
+        "source": ["https://plantpathology.mgcafe.uky.edu/sites/plantpathology.ca.uky.edu/files/PPFS-VG-25.pdf", "https://vegcropshotline.org/article/new-disease-report-target-spot-of-tomato/"]
+      },
+      "Powdery_mildew": {"same_as": "chilli/Powdery_Mildew"},
+      "Spider_mites": {"same_as": "sugarcane/Mites", "name": {"en": "Spider mites", "ur": "سرخ مکڑی (جوئیں)"}},
+      "Tomato_Yellow_Leaf_Curl_Virus": {"same_as": "chilli/Leaf_Curl", "name": {"en": "Yellow leaf curl virus", "ur": "پتا مروڑ وائرس"}},
+      "Tomato_mosaic_virus": {"kind": "virus", "name": {"en": "Mosaic virus", "ur": "موزیک وائرس"}, "fit": "no_link"}
+    },
+    "chilli": {
+      "Healthy": {"kind": "healthy", "name": {"en": "Healthy", "ur": "صحت مند"}},
+      "Leaf_Spot": {
+        "kind": "disease", "name": {"en": "Leaf spot", "ur": "پتوں کے دھبے"},
+        "supports": {"all": [{"f": "temp_mean_7d", "op": "between", "v": [22, 32]}, {"any": [{"f": "rain_days_7d", "op": ">=", "v": 2}, {"f": "rh90_hours_7d", "op": ">=", "v": 24}]}]},
+        "against": {"all": [{"f": "rain_mm_7d", "op": "<", "v": 1}, {"f": "rh90_hours_7d", "op": "<", "v": 6}]},
+        "why_supports": {"en": "Warm and wet or dewy weather - Cercospora and bacterial leaf spot both spread in it.", "ur": "گرم اور گیلا یا اوس والا موسم - سرکوسپورا اور بیکٹیریائی دونوں دھبے اس میں پھیلتے ہیں۔"},
+        "why_against": {"en": "Dry week without rain or dew; leaf spots spread slowly in dry weather.", "ur": "بغیر بارش یا اوس کے خشک ہفتہ؛ خشک موسم میں پتوں کے دھبے آہستہ پھیلتے ہیں۔"},
+        "source": ["https://content.ces.ncsu.edu/cercospora-leaf-spot-frogeye-leaf-spot-on-pepper", "https://edis.ifas.ufl.edu/publication/VH054/pdf", "https://apps.extension.umn.edu/garden/diagnose/plant/vegetable/pepper/fruitspots.html"]
+      },
+      "Powdery_Mildew": {
+        "kind": "disease", "name": {"en": "Powdery mildew", "ur": "سفوفی پھپھوندی"},
+        "supports": {"all": [{"f": "temp_mean_7d", "op": "between", "v": [20, 30]}, {"f": "rh_mean_7d", "op": "between", "v": [50, 90]}]},
+        "against": {"any": [{"f": "temp_mean_7d", "op": "<", "v": 10}, {"f": "temp_mean_7d", "op": ">", "v": 33}]},
+        "why_supports": {"en": "Warm days (20-30°C) with moderate humidity - powdery mildew does not need rain, just this.", "ur": "گرم دن (20 سے 30°C) اور درمیانی نمی - سفوفی پھپھوندی کو بارش نہیں، یہی حالات چاہییں۔"},
+        "why_against": {"en": "It was too cold or too hot last week for powdery mildew to grow well.", "ur": "پچھلے ہفتے سفوفی پھپھوندی کے بڑھنے کے لیے بہت ٹھنڈ یا بہت گرمی تھی۔"},
+        "source": ["https://ephytia.inrae.fr/en/C/26940/Aubergine-Oidium-interne", "https://krishikosh.egranth.ac.in/handle/1/5810204989"]
+      },
+      "Leaf_Curl": {
+        "kind": "virus", "name": {"en": "Leaf curl", "ur": "پتا مروڑ"},
+        "supports": {"all": [{"f": "temp_mean_7d", "op": ">=", "v": 25}, {"f": "rain_mm_7d", "op": "<", "v": 2}]},
+        "why_supports": {"en": "Hot, dry weather - whiteflies (which carry the leaf curl virus) and mites multiply fast in it.", "ur": "گرم اور خشک موسم - سفید مکھی (جو پتا مروڑ وائرس پھیلاتی ہے) اور جوئیں اس میں تیزی سے بڑھتی ہیں۔"},
+        "source": ["https://site.caes.uga.edu/vegpath/?p=352", "https://basicandappliedzoology.springeropen.com/articles/10.1186/s41936-022-00320-8"],
+        "note": "Evidence on whitefly vs temperature is mixed between regions; no 'against' rule."
+      },
+      "Nutrient_Deficiency": {"kind": "other", "name": {"en": "Nutrient deficiency", "ur": "غذائی کمی"}, "fit": "no_link"}
+    },
+    "wheat": {
+      "Healthy": {"kind": "healthy", "name": {"en": "Healthy", "ur": "صحت مند"}},
+      "Yellow Rust": {
+        "kind": "disease", "name": {"en": "Yellow (stripe) rust", "ur": "پیلی کنگی"},
+        "supports": {"all": [{"f": "temp_mean_7d", "op": "between", "v": [7, 18]}, {"f": "rh90_hours_7d", "op": ">=", "v": 8}]},
+        "against": {"f": "temp_mean_7d", "op": ">", "v": 23},
+        "why_supports": {"en": "Cool weather (about 7-18°C) with dew or high humidity - ideal for yellow rust.", "ur": "ٹھنڈا موسم (تقریباً 7 سے 18°C) اور اوس یا زیادہ نمی - پیلی کنگی کے لیے بہترین حالات۔"},
+        "why_against": {"en": "The last week was warm; yellow rust slows down or stops above about 23°C.", "ur": "پچھلا ہفتہ گرم تھا؛ تقریباً 23°C سے اوپر پیلی کنگی رک جاتی ہے۔"},
+        "source": ["https://openscholar.uga.edu/record/23715/files/C960.pdf", "https://extension.sdstate.edu/stripe-rust-starting-develop-winter-wheat", "https://cropwatch.unl.edu/unl-cropwatch-may-28-2010-stripe-and-leaf-rust-and-fusarium-head-blight-wheat"]
+      },
+      "Brown Rust": {
+        "kind": "disease", "name": {"en": "Brown (leaf) rust", "ur": "بھوری کنگی"},
+        "supports": {"wet_spell": [15, 25], "op": ">=", "v": 6},
+        "against": {"any": [{"f": "temp_mean_7d", "op": "<", "v": 10}, {"f": "wet_hours_7d", "op": "<", "v": 3}]},
+        "why_supports": {"en": "Mild days (15-25°C) with 6+ hours of dew in a row - brown rust infects in exactly this.", "ur": "معتدل دن (15 سے 25°C) اور لگاتار 6 گھنٹے سے زیادہ اوس - بھوری کنگی انہی حالات میں لگتی ہے۔"},
+        "why_against": {"en": "Too cold or too dry last week for brown rust to infect much.", "ur": "پچھلا ہفتہ بھوری کنگی کے لیے بہت ٹھنڈا یا بہت خشک تھا۔"},
+        "source": ["https://www.ars.usda.gov/Main/docs.htm?docid=9915", "https://ndsu.edu/agriculture/sites/default/files/2024-08/pp1361.pdf"]
+      },
+      "Black Rust": {"kind": "disease", "name": {"en": "Black (stem) rust", "ur": "کالی کنگی"}, "fit": "no_link", "note": "No rule yet: source still to find."},
+      "Mildew": {
+        "kind": "disease", "name": {"en": "Powdery mildew", "ur": "سفوفی پھپھوندی"},
+        "supports": {"all": [{"f": "temp_mean_7d", "op": "between", "v": [10, 20]}, {"f": "rh_mean_7d", "op": ">=", "v": 75}]},
+        "against": {"f": "temp_mean_7d", "op": ">", "v": 25},
+        "why_supports": {"en": "Cool, humid weather - wheat powdery mildew grows best in it.", "ur": "ٹھنڈا اور مرطوب موسم - گندم کی سفوفی پھپھوندی اسی میں سب سے زیادہ بڑھتی ہے۔"},
+        "why_against": {"en": "The last week was warm; powdery mildew on wheat slows in warm weather.", "ur": "پچھلا ہفتہ گرم تھا؛ گرم موسم میں گندم کی سفوفی پھپھوندی سست پڑ جاتی ہے۔"},
+        "source": ["https://agcrops.osu.edu/newsletter/corn-newsletter/2020-12/early-season-wheat-diseases"]
+      },
+      "Septoria": {
+        "kind": "disease", "name": {"en": "Septoria leaf blotch", "ur": "سیپٹوریا"},
+        "supports": {"all": [{"f": "rain_days_7d", "op": ">=", "v": 2}, {"f": "temp_mean_7d", "op": "between", "v": [10, 25]}]},
+        "against": {"all": [{"f": "rain_mm_7d", "op": "<", "v": 1}, {"f": "rh90_hours_7d", "op": "<", "v": 6}]},
+        "why_supports": {"en": "Cool to mild weather with rain on several days - rain splash carries Septoria up the plant.", "ur": "ٹھنڈا یا معتدل موسم اور کئی دن بارش - بارش کے چھینٹے سیپٹوریا کو اوپر کے پتوں تک لے جاتے ہیں۔"},
+        "why_against": {"en": "No rain and little humidity last week; Septoria needs rain splash to spread.", "ur": "پچھلے ہفتے نہ بارش ہوئی نہ زیادہ نمی؛ سیپٹوریا کو پھیلنے کے لیے بارش کے چھینٹے چاہییں۔"},
+        "source": ["https://agcrops.osu.edu/newsletter/corn-newsletter/2020-12/early-season-wheat-diseases", "https://plantix.net/en/library/plant-diseases/100092/septoria-tritici-blotch/"]
+      },
+      "Tan spot": {
+        "kind": "disease", "name": {"en": "Tan spot", "ur": "ٹین اسپاٹ"},
+        "supports": {"wet_spell": [10, 30], "op": ">=", "v": 6},
+        "against": {"f": "wet_hours_7d", "op": "<", "v": 3},
+        "why_supports": {"en": "Leaves stayed wet 6+ hours in a row above 10°C - enough for tan spot to infect.", "ur": "10°C سے اوپر پتے لگاتار 6 گھنٹے سے زیادہ گیلے رہے - ٹین اسپاٹ لگنے کے لیے کافی ہے۔"},
+        "why_against": {"en": "Leaves were rarely wet last week; tan spot needs 6+ wet hours.", "ur": "پچھلے ہفتے پتے کم ہی گیلے رہے؛ ٹین اسپاٹ کو 6 گھنٹے سے زیادہ نمی چاہیے۔"},
+        "source": ["https://extension.sdstate.edu/sites/default/files/2018-12/03-2000-2018.pdf", "https://plantix.net/en/library/plant-diseases/100097/tan-spot/"]
+      },
+      "Blast": {
+        "kind": "disease", "name": {"en": "Wheat blast", "ur": "گندم کا بلاسٹ"},
+        "supports": {"wet_hours": [24, 32], "op": ">=", "v": 12},
+        "against": {"f": "temp_mean_7d", "op": "<", "v": 18},
+        "why_supports": {"en": "Warm (24-32°C) and wet weather - wheat blast needs heat plus long wet periods.", "ur": "گرم (24 سے 32°C) اور گیلا موسم - گندم کے بلاسٹ کو گرمی اور لمبی نمی چاہیے۔"},
+        "why_against": {"en": "The last week was too cool for wheat blast.", "ur": "پچھلا ہفتہ گندم کے بلاسٹ کے لیے بہت ٹھنڈا تھا۔"},
+        "source": ["https://pmc.ncbi.nlm.nih.gov/articles/7505438"]
+      },
+      "Fusarium Head Blight": {
+        "kind": "disease", "name": {"en": "Head blight (scab)", "ur": "سٹے کا جھلساؤ"},
+        "supports": {"all": [{"f": "humid_days_7d", "op": ">=", "v": 3}, {"f": "temp_mean_7d", "op": "between", "v": [18, 27]}]},
+        "against": {"f": "humid_days_7d", "op": "<", "v": 1},
+        "why_supports": {"en": "Three or more humid days at 18-27°C - head blight risk is high, especially at flowering.", "ur": "18 سے 27°C پر تین یا زیادہ مرطوب دن - خاص طور پر پھول آنے کے وقت سٹے کے جھلساؤ کا خطرہ زیادہ ہے۔"},
+        "why_against": {"en": "No humid days last week; head blight needs humid weather at flowering.", "ur": "پچھلے ہفتے کوئی مرطوب دن نہیں تھا؛ سٹے کے جھلساؤ کو پھول آنے پر نمی چاہیے۔"},
+        "source": ["https://www.extension.purdue.edu/news/fieldcroppathology/2020/05/foliar-diseases-of-wheat-and-fusarium-head-blight-scab-management.html"]
+      },
+      "Leaf Blight": {"kind": "disease", "name": {"en": "Leaf blight", "ur": "پتوں کا جھلساؤ"}, "fit": "no_link", "note": "No rule yet: source still to find."},
+      "Smut": {"kind": "disease", "name": {"en": "Smut", "ur": "کانگیاری"}, "fit": "no_link", "note": "Seed-borne."},
+      "Common Root Rot": {"kind": "disease", "name": {"en": "Root rot", "ur": "جڑ کا گلاؤ"}, "fit": "no_link", "note": "Soil-borne."},
+      "Aphid": {"kind": "pest", "name": {"en": "Aphids", "ur": "سست تیلا"}, "fit": "no_link"},
+      "Mite": {"kind": "pest", "name": {"en": "Mites", "ur": "جوئیں"}, "fit": "no_link"},
+      "Stem fly": {"kind": "pest", "name": {"en": "Stem fly", "ur": "تنے کی مکھی"}, "fit": "no_link"}
+    },
+    "maize": {
+      "Healthy": {"kind": "healthy", "name": {"en": "Healthy", "ur": "صحت مند"}},
+      "Common_Rust": {
+        "kind": "disease", "name": {"en": "Common rust", "ur": "کنگی"},
+        "supports": {"all": [{"f": "temp_mean_7d", "op": "between", "v": [16, 25]}, {"f": "rh90_hours_7d", "op": ">=", "v": 12}]},
+        "against": {"all": [{"f": "temp_mean_7d", "op": ">", "v": 28}, {"f": "rh90_hours_7d", "op": "<", "v": 6}]},
+        "why_supports": {"en": "Mild (16-25°C) and very humid weather - common rust spreads in it.", "ur": "معتدل (16 سے 25°C) اور بہت مرطوب موسم - کنگی اس میں پھیلتی ہے۔"},
+        "why_against": {"en": "Hot, dry weather last week; it slows or stops common rust.", "ur": "پچھلے ہفتے گرم اور خشک موسم تھا؛ اس سے کنگی سست یا بند ہو جاتی ہے۔"},
+        "source": ["https://ipm.missouri.edu/cropPest/2015/7/Corn-foliage-diseases", "https://corn.agronomy.wisc.edu/Management/pdfs/A3879-02.pdf"]
+      },
+      "Gray_Leaf_Spot": {
+        "kind": "disease", "name": {"en": "Gray leaf spot", "ur": "سرمئی دھبے"},
+        "supports": {"wet_spell": [21, 32], "op": ">=", "v": 11},
+        "against": {"f": "wet_hours_7d", "op": "<", "v": 6},
+        "why_supports": {"en": "Warm (21-32°C) with 11+ humid hours in a row - gray leaf spot weather.", "ur": "گرم (21 سے 32°C) اور لگاتار 11 گھنٹے سے زیادہ نمی - سرمئی دھبوں کا موسم۔"},
+        "why_against": {"en": "Few humid hours last week; gray leaf spot needs long humid periods.", "ur": "پچھلے ہفتے نمی کے گھنٹے کم تھے؛ سرمئی دھبوں کو لمبی نمی چاہیے۔"},
+        "source": ["https://extensionpubs.unl.edu/publication/ec1909/pdf/view/ec1909-2016.pdf"]
+      },
+      "Northern_Leaf_Blight": {
+        "kind": "disease", "name": {"en": "Northern leaf blight", "ur": "پتوں کا جھلساؤ (این ایل بی)"},
+        "supports": {"wet_spell": [18, 27], "op": ">=", "v": 6},
+        "against": {"f": "wet_hours_7d", "op": "<", "v": 3},
+        "why_supports": {"en": "Moderate temperatures (18-27°C) with long dew periods - northern leaf blight weather.", "ur": "درمیانہ درجہ حرارت (18 سے 27°C) اور لمبی اوس - پتوں کے جھلساؤ کا موسم۔"},
+        "why_against": {"en": "Leaves were rarely wet last week, which slows northern leaf blight.", "ur": "پچھلے ہفتے پتے کم ہی گیلے رہے، جس سے یہ جھلساؤ سست پڑتا ہے۔"},
+        "source": ["https://corn.agronomy.wisc.edu/Management/pdfs/A3879-02.pdf", "https://cropwatch.unl.edu/corn-disease-update-8-21-15"],
+        "note": "Sources say 'prolonged dew'; the 6-hour minimum is our assumption."
+      },
+      "Fall_Armyworm": {"kind": "pest", "name": {"en": "Fall armyworm", "ur": "لشکری سنڈی"}, "fit": "no_link"}
+    },
+    "cotton": {
+      "Healthy": {"kind": "healthy", "name": {"en": "Healthy", "ur": "صحت مند"}},
+      "Alternaria_Leaf_Spot": {
+        "kind": "disease", "name": {"en": "Alternaria leaf spot", "ur": "الٹرنیریا پتوں کے دھبے"},
+        "supports": {"all": [{"f": "rh_mean_7d", "op": ">=", "v": 80}, {"f": "rain_days_7d", "op": ">=", "v": 2}, {"f": "temp_mean_7d", "op": "between", "v": [20, 31]}]},
+        "against": {"all": [{"f": "rain_mm_7d", "op": "<", "v": 1}, {"f": "rh_mean_7d", "op": "<", "v": 60}]},
+        "why_supports": {"en": "Humid weather with on-and-off rain at 20-31°C - Alternaria leaf spot spreads in it.", "ur": "20 سے 31°C پر مرطوب موسم اور وقفے وقفے سے بارش - الٹرنیریا دھبے اس میں پھیلتے ہیں۔"},
+        "why_against": {"en": "Dry week with low humidity; Alternaria leaf spot needs humid, rainy spells.", "ur": "کم نمی والا خشک ہفتہ؛ الٹرنیریا کو مرطوب اور بارش والا موسم چاہیے۔"},
+        "source": ["https://agritech.tnau.ac.in/crop_protection/cotton_diseases/cotton_d6.html", "https://agrilife.org/texasrowcrops/2016/09/06/increased-incidence-of-alternaria-leaf-spot-of-cotton/"]
+      },
+      "Bacterial_Blight": {
+        "kind": "disease", "name": {"en": "Bacterial blight", "ur": "بیکٹیریائی جھلساؤ"},
+        "supports": {"all": [{"f": "rain_mm_7d", "op": ">=", "v": 10}, {"f": "rh85_hours_7d", "op": ">=", "v": 24}, {"f": "temp_mean_7d", "op": ">=", "v": 25}]},
+        "against": {"f": "rain_mm_7d", "op": "<", "v": 1},
+        "why_supports": {"en": "Heavy rain followed by warm, humid weather - this is when bacterial blight spreads.", "ur": "زیادہ بارش کے بعد گرم اور مرطوب موسم - اسی وقت بیکٹیریائی جھلساؤ پھیلتا ہے۔"},
+        "why_against": {"en": "No rain last week; bacterial blight spreads mainly through rain splash.", "ur": "پچھلے ہفتے بارش نہیں ہوئی؛ بیکٹیریائی جھلساؤ زیادہ تر بارش کے چھینٹوں سے پھیلتا ہے۔"},
+        "source": ["https://crdaindia.com/fileserve.php?FID=137"],
+        "note": "Source taken from a search summary; re-check."
+      },
+      "Target_Spot": {"same_as": "tomato/Target_Spot"},
+      "Powdery_Mildew": {"kind": "disease", "name": {"en": "Powdery mildew", "ur": "سفوفی پھپھوندی"}, "fit": "no_link", "note": "No cotton-specific source yet."},
+      "Curl_Virus": {"same_as": "chilli/Leaf_Curl", "name": {"en": "Cotton leaf curl virus", "ur": "پتا مروڑ وائرس"}},
+      "Aphids": {"kind": "pest", "name": {"en": "Aphids", "ur": "سست تیلا"}, "fit": "no_link"},
+      "Army_Worm": {"kind": "pest", "name": {"en": "Armyworm", "ur": "لشکری سنڈی"}, "fit": "no_link"},
+      "Leaf_Hopper": {"kind": "pest", "name": {"en": "Leaf hopper (jassid)", "ur": "سبز تیلا"}, "fit": "no_link"},
+      "Herbicide_Damage": {"kind": "other", "name": {"en": "Herbicide damage", "ur": "جڑی بوٹی مار دوا کا نقصان"}, "fit": "no_link"},
+      "Leaf_Reddening": {"kind": "other", "name": {"en": "Leaf reddening", "ur": "پتوں کی سرخی"}, "fit": "no_link"},
+      "Leaf_Variegation": {"kind": "other", "name": {"en": "Leaf variegation", "ur": "پتوں کی دو رنگی"}, "fit": "no_link"},
+      "Wilt": {"kind": "disease", "name": {"en": "Wilt", "ur": "مرجھاؤ"}, "fit": "no_link", "note": "Soil-borne."}
+    },
+    "sugarcane": {
+      "Healthy": {"kind": "healthy", "name": {"en": "Healthy", "ur": "صحت مند"}},
+      "Rust": {
+        "kind": "disease", "name": {"en": "Brown rust", "ur": "کنگی"},
+        "supports": {"wet_spell": [17, 26], "op": ">=", "v": 7},
+        "against": {"f": "tmax_daily_mean_7d", "op": ">=", "v": 32},
+        "why_supports": {"en": "Leaves wet for 7+ hours in a row at 17-26°C - brown rust infects in these conditions.", "ur": "17 سے 26°C پر پتے لگاتار 7 گھنٹے سے زیادہ گیلے رہے - ان حالات میں کنگی لگتی ہے۔"},
+        "why_against": {"en": "Days were hot (32°C+); rust epidemics decline in such heat.", "ur": "دن گرم تھے (32°C سے زیادہ)؛ ایسی گرمی میں کنگی کم ہو جاتی ہے۔"},
+        "source": ["https://repository.lsu.edu/ag_exst_pubs/336", "https://researchspace.ukzn.ac.za/items/ce56f9a7-8c7a-477c-9b7b-5051dcb3830e"]
+      },
+      "Mites": {
+        "kind": "pest", "name": {"en": "Mites", "ur": "جوئیں"},
+        "supports": {"all": [{"f": "tmax_daily_mean_7d", "op": ">=", "v": 29}, {"f": "rh_mean_7d", "op": "<", "v": 55}, {"f": "rain_mm_7d", "op": "<", "v": 2}]},
+        "against": {"f": "rain_days_7d", "op": ">=", "v": 3},
+        "why_supports": {"en": "Hot, dry weather - mites multiply quickly when it is hot and dry.", "ur": "گرم اور خشک موسم - گرمی اور خشکی میں جوئیں تیزی سے بڑھتی ہیں۔"},
+        "why_against": {"en": "Several rainy days; wet weather helps the fungi that keep mites down.", "ur": "کئی دن بارش ہوئی؛ گیلا موسم ان پھپھوندیوں کی مدد کرتا ہے جو جوؤں کو کم کرتی ہیں۔"},
+        "source": ["https://ipcm.wisc.edu/blog/2012/07/dry-weather-increases-risk-of-twospotted-spidermite/", "https://agcrops.osu.edu/newsletter/corn-newsletter/2020-22/watch-spider-mites-dry-areas"]
+      },
+      "Red_Rot": {"kind": "disease", "name": {"en": "Red rot", "ur": "سرخ سڑن (رتا روگ)"}, "fit": "no_link", "note": "Spread with infected setts; no weather rule."},
+      "Yellow_Leaf": {"kind": "virus", "name": {"en": "Yellow leaf", "ur": "زرد پتا بیماری"}, "fit": "no_link"},
+      "Other": {"kind": "other", "name": {"en": "Other problem", "ur": "دیگر مسئلہ"}, "fit": "no_link"}
+    },
+    "apple": {
+      "Healthy": {"kind": "healthy", "name": {"en": "Healthy", "ur": "صحت مند"}},
+      "Scab": {
+        "kind": "disease", "name": {"en": "Apple scab", "ur": "سیب کا سکیب"},
+        "supports": {"any": [{"wet_spell": [16, 24], "op": ">=", "v": 6}, {"wet_spell": [10, 16], "op": ">=", "v": 14}, {"wet_spell": [4, 10], "op": ">=", "v": 28}]},
+        "against": {"f": "wet_hours_7d", "op": "<", "v": 3},
+        "why_supports": {"en": "A long enough wet period for scab infection (Mills table: 6 h at 16-24°C, longer when cooler).", "ur": "سکیب لگنے کے لیے کافی لمبی نمی رہی (ملز ٹیبل: 16 سے 24°C پر 6 گھنٹے، ٹھنڈ میں زیادہ)۔"},
+        "why_against": {"en": "Leaves were rarely wet last week; scab needs hours of wetness to infect.", "ur": "پچھلے ہفتے پتے کم ہی گیلے رہے؛ سکیب کو لگنے کے لیے کئی گھنٹے نمی چاہیے۔"},
+        "source": ["https://extension.psu.edu/tree-fruit-disease-predicting-infection-periods-to-apply-protection", "https://bluedynamo.msu.edu/uploads/files/Research_Center/NW_Mich_Hort/Pests_IPM_Mgmt/Apple_Scab_Infection_Chart.pdf"]
+      },
+      "Alternaria": {
+        "kind": "disease", "name": {"en": "Alternaria leaf blotch", "ur": "الٹرنیریا دھبے"},
+        "supports": {"all": [{"f": "temp_mean_7d", "op": ">=", "v": 24}, {"f": "rh_mean_7d", "op": ">=", "v": 70}, {"f": "rain_days_7d", "op": ">=", "v": 2}]},
+        "against": {"all": [{"f": "rain_mm_7d", "op": "<", "v": 1}, {"f": "rh_mean_7d", "op": "<", "v": 60}]},
+        "why_supports": {"en": "Warm (24°C+), humid and rainy - Alternaria leaf blotch advances fast in it.", "ur": "گرم (24°C سے زیادہ)، مرطوب اور بارش والا موسم - الٹرنیریا دھبے اس میں تیزی سے بڑھتے ہیں۔"},
+        "why_against": {"en": "Dry week with low humidity, which slows Alternaria.", "ur": "کم نمی والا خشک ہفتہ، جس سے الٹرنیریا سست پڑتا ہے۔"},
+        "source": ["https://agroatlas.ru/en/content/diseases/Pomae/Pomae_Alternaria_mali/index.html", "https://krishikosh.egranth.ac.in/handle/1/5810207107"]
+      },
+      "Rust": {
+        "kind": "disease", "name": {"en": "Apple rust", "ur": "سیب کی کنگی"},
+        "supports": {"wet_spell": [10, 24], "op": ">=", "v": 4},
+        "against": {"f": "wet_hours_7d", "op": "<", "v": 2},
+        "why_supports": {"en": "4+ wet hours in a row at 10-24°C - enough for rust infection (mainly in spring).", "ur": "10 سے 24°C پر لگاتار 4 گھنٹے سے زیادہ نمی - کنگی لگنے کے لیے کافی (زیادہ تر بہار میں)۔"},
+        "why_against": {"en": "Almost no wet hours last week; rust needs wet leaves to infect.", "ur": "پچھلے ہفتے تقریباً کوئی نمی نہیں رہی؛ کنگی کو گیلے پتے چاہییں۔"},
+        "source": ["https://www.omafra.gov.on.ca/IPM/english/apples/diseases-and-disorders/cedar-apple-quince-rust.html", "https://ipm.missouri.edu/MEG/2019/5/cedarAppleRust"]
+      },
+      "Mosaic": {"kind": "virus", "name": {"en": "Mosaic virus", "ur": "موزیک وائرس"}, "fit": "no_link"},
+      "Other_Disease": {"kind": "other", "name": {"en": "Other disease", "ur": "دیگر بیماری"}, "fit": "no_link"}
+    },
+    "banana": {
+      "Healthy": {"kind": "healthy", "name": {"en": "Healthy", "ur": "صحت مند"}},
+      "Leaf_Spot": {
+        "kind": "disease", "name": {"en": "Leaf spot (Sigatoka-type)", "ur": "پتوں کے دھبے (سگاٹوکا)"},
+        "supports": {"wet_hours": [24, 28], "op": ">=", "v": 24},
+        "against": {"f": "rh90_hours_7d", "op": "<", "v": 6},
+        "why_supports": {"en": "Many hours at 24-28°C with humidity above 90% - Sigatoka leaf spot develops in it.", "ur": "24 سے 28°C پر کئی گھنٹے 90% سے زیادہ نمی - سگاٹوکا دھبے اسی میں بنتے ہیں۔"},
+        "why_against": {"en": "Humidity was rarely high last week, which slows Sigatoka.", "ur": "پچھلے ہفتے نمی کم ہی زیادہ رہی، جس سے سگاٹوکا سست پڑتا ہے۔"},
+        "source": ["https://locus.ufv.br/items/1dd86920-484e-49fd-998d-7e3fc1698e83", "https://publicacoes.epagri.sc.gov.br/rac/article/download/1862/1773/15884"],
+        "note": "Disease shows 3-4 weeks after the weather that caused it."
+      },
+      "Panama": {"kind": "disease", "name": {"en": "Panama wilt", "ur": "پانامہ مرجھاؤ"}, "fit": "no_link", "note": "Soil-borne."}
+    },
+    "mango": {
+      "Healthy": {"kind": "healthy", "name": {"en": "Healthy", "ur": "صحت مند"}},
+      "Anthracnose": {
+        "kind": "disease", "name": {"en": "Anthracnose", "ur": "اینتھراکنوز"},
+        "supports": {"all": [{"f": "rh_mean_7d", "op": ">=", "v": 80}, {"f": "rain_days_7d", "op": ">=", "v": 2}, {"f": "temp_mean_7d", "op": "between", "v": [24, 32]}]},
+        "against": {"all": [{"f": "rain_mm_7d", "op": "<", "v": 1}, {"f": "rh_mean_7d", "op": "<", "v": 60}]},
+        "why_supports": {"en": "Humid (80%+) and rainy at 24-32°C - anthracnose spreads with rain splash.", "ur": "24 سے 32°C پر مرطوب (80% سے زیادہ) اور بارش والا موسم - اینتھراکنوز بارش کے چھینٹوں سے پھیلتا ہے۔"},
+        "why_against": {"en": "Dry week with low humidity, which slows anthracnose.", "ur": "کم نمی والا خشک ہفتہ، جس سے اینتھراکنوز سست پڑتا ہے۔"},
+        "source": ["https://vikaspedia.in/agriculture/crop-production/integrated-pest-managment/ipm-for-fruit-crops/ipm-strategies-for-mango/mango-diseases-and-symptoms", "https://krishikosh.egranth.ac.in/items/80b0b6e1-18d8-4bf3-b6d3-b5a764ebc420"]
+      },
+      "Powdery_Mildew": {
+        "kind": "disease", "name": {"en": "Powdery mildew", "ur": "سفوفی پھپھوندی"},
+        "supports": {"all": [{"f": "tmax_daily_mean_7d", "op": "between", "v": [17, 31]}, {"f": "tmin_daily_mean_7d", "op": "between", "v": [10, 18]}, {"f": "rh_mean_7d", "op": ">=", "v": 60}, {"f": "rain_mm_7d", "op": "<", "v": 5}]},
+        "against": {"any": [{"f": "tmax_daily_mean_7d", "op": ">", "v": 34}, {"f": "rain_days_7d", "op": ">=", "v": 4}]},
+        "why_supports": {"en": "Warm days, cool nights and humid air without much rain - typical mango powdery mildew weather (Feb-Mar).", "ur": "گرم دن، ٹھنڈی راتیں اور بغیر زیادہ بارش کے مرطوب ہوا - آم کی سفوفی پھپھوندی کا عام موسم (فروری-مارچ)۔"},
+        "why_against": {"en": "Too hot or too rainy last week for mango powdery mildew.", "ur": "پچھلا ہفتہ آم کی سفوفی پھپھوندی کے لیے بہت گرم یا بہت بارش والا تھا۔"},
+        "source": ["https://krishikosh.egranth.ac.in/items/80b0b6e1-18d8-4bf3-b6d3-b5a764ebc420", "https://plantix.net/en/library/plant-diseases/100069/powdery-mildew-of-mango"]
+      },
+      "Bacterial_Canker": {
+        "kind": "disease", "name": {"en": "Bacterial canker (black spot)", "ur": "بیکٹیریائی کینکر (کالے دھبے)"},
+        "supports": {"all": [{"f": "rain_days_7d", "op": ">=", "v": 2}, {"f": "rh_mean_7d", "op": ">=", "v": 75}, {"f": "temp_mean_7d", "op": ">=", "v": 22}]},
+        "against": {"f": "rain_mm_7d", "op": "<", "v": 1},
+        "why_supports": {"en": "Warm, humid weather with rain - wind-driven rain spreads bacterial canker.", "ur": "گرم، مرطوب موسم اور بارش - ہوا کے ساتھ بارش بیکٹیریائی کینکر پھیلاتی ہے۔"},
+        "why_against": {"en": "No rain last week; bacterial canker spreads mainly with rain.", "ur": "پچھلے ہفتے بارش نہیں ہوئی؛ بیکٹیریائی کینکر زیادہ تر بارش سے پھیلتا ہے۔"},
+        "source": ["https://daf.nt.gov.au/__data/assets/pdf_file/0016/233611/605.pdf", "https://plantix.net/en/library/plant-diseases/300013/bacterial-black-spot-of-mango/"]
+      },
+      "Die_Back": {"kind": "disease", "name": {"en": "Die back", "ur": "ڈائی بیک (شاخوں کا سوکھنا)"}, "fit": "no_link"},
+      "Sooty_Mould": {"kind": "other", "name": {"en": "Sooty mould", "ur": "کالی پھپھوندی"}, "fit": "no_link", "note": "Follows honeydew insects (e.g. mango hopper)."},
+      "Gall_Midge": {"kind": "pest", "name": {"en": "Gall midge", "ur": "گال مڈج"}, "fit": "no_link"},
+      "Cutting_Weevil": {"kind": "pest", "name": {"en": "Cutting weevil", "ur": "کٹنگ ویول"}, "fit": "no_link"}
+    }
+  }
+}
