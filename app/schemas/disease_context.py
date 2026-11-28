@@ -3,7 +3,7 @@
 The phone has already done everything except the wording: weather (Open-Meteo,
 cached on the phone), the rule verdicts, the spray advice and template texts in
 English + Urdu. The backend only asks the LLM to rewrite those texts more
-naturally, then checks the reply. See disease_context_layer.md.
+naturally, then checks the reply. See .dev/modules/disease/context-layer-design.md.
 """
 from __future__ import annotations
 
