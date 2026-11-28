@@ -16,6 +16,7 @@ from app.models.negotiation_offer import NegotiationOffer
 from app.schemas.negotiation import SendOfferRequest, ConfirmDealRequest
 from app.services import storage_service
 from app.services.notification_service import notify
+from app.services import zarai_agent
 from app.core.redis import get_redis, cache_delete_pattern
 
 # ── THREAD MANAGEMENT ────────────────────────────────────────────────────────
@@ -284,12 +285,17 @@ async def send_offer(thread_id: uuid.UUID, proposer_id: uuid.UUID, data: SendOff
         )
         db.add(text_msg)
 
-    recipient = thread.seller_id if proposer_id == thread.buyer_id else thread.buyer_id
-    notify(db, recipient, "offer_received", "New offer" if proposer_id == thread.buyer_id else "Counter offer",
-           auto_text, {"thread_id": thread.id, "offer_id": new_offer.id})
-        
+    # Module 12: in agent mode ZaraiAgent answers the buyer's offer (and notifies whoever it needs to)
+    handled = proposer_id == thread.buyer_id and await zarai_agent.handle_buyer_offer(db, thread, listing, new_offer)
+    if not handled:
+        recipient = thread.seller_id if proposer_id == thread.buyer_id else thread.buyer_id
+        notify(db, recipient, "offer_received", "New offer" if proposer_id == thread.buyer_id else "Counter offer",
+               auto_text, {"thread_id": thread.id, "offer_id": new_offer.id})
+
     thread.updated_at = datetime.utcnow()
     await db.commit()
+    if thread.status == "deal_made":
+        await _invalidate_listing_cache(listing.id)
     
     # Eager load the offer and thread
     result = await db.execute(
@@ -337,12 +343,16 @@ async def accept_offer(offer_id: uuid.UUID, accepting_user_id: uuid.UUID, db: As
         text_content="Offer accepted. Please complete the deal details."
     )
     db.add(sys_msg)
-    notify(db, offer.proposer_id, "offer_accepted", "Your offer was accepted",
-           f"Rs. {offer.offered_price_pkr}/maund for {offer.offered_quantity_maund} maund. Open the chat to finish the deal.",
-           {"thread_id": thread.id, "offer_id": offer.id})
-    
+    deal_made = await zarai_agent.on_offer_accepted(db, thread, offer, accepting_user_id)
+    if not deal_made:
+        notify(db, offer.proposer_id, "offer_accepted", "Your offer was accepted",
+               f"Rs. {offer.offered_price_pkr}/maund for {offer.offered_quantity_maund} maund. Open the chat to finish the deal.",
+               {"thread_id": thread.id, "offer_id": offer.id})
+
     thread.updated_at = datetime.utcnow()
     await db.commit()
+    if deal_made:
+        await _invalidate_listing_cache(thread.listing_id)
     
     # Re-fetch with eager loads so caller can access .proposer without lazy-load crash
     result = await db.execute(
@@ -429,15 +439,41 @@ async def confirm_deal(thread_id: uuid.UUID, farmer_id: uuid.UUID, data: Confirm
     if not accepted_offer:
         raise ValueError("No accepted offer found. The other party must accept your offer first before you can confirm.")
         
-    # Lock the listing row
-    listing_result = await db.execute(
-        select(Listing).where(Listing.id == thread.listing_id).with_for_update()
-    )
-    listing = listing_result.scalars().first()
-    
+    deal = await create_deal_from_offer(
+        db, thread, accepted_offer, pickup_address=data.pickup_address, payment_method=data.payment_method,
+        farmer_phone_for_coordination=data.farmer_phone_for_coordination,
+        preferred_pickup_date=data.preferred_pickup_date, special_instructions=data.special_instructions)
+
+    try:
+        await db.commit()
+        await db.refresh(deal)
+    except IntegrityError:
+        await db.rollback()
+        raise ValueError("A deal already exists for this thread (race condition). Please refresh and try again.")
+        
+    await _invalidate_listing_cache(thread.listing_id)
+    return deal
+
+
+async def _invalidate_listing_cache(listing_id: uuid.UUID) -> None:
+    try:
+        redis = get_redis()
+        await redis.delete(f"zarailink:listing:{listing_id}")
+        await cache_delete_pattern("zarailink:listing:browse:*")
+    except Exception:
+        pass  # cache invalidation failure shouldn't fail the deal
+
+
+async def create_deal_from_offer(db: AsyncSession, thread: NegotiationThread, accepted_offer: NegotiationOffer, *,
+                                 pickup_address: str, payment_method: str, farmer_phone_for_coordination: str,
+                                 preferred_pickup_date=None, special_instructions=None, by_agent: bool = False) -> Deal:
+    """Deal from an accepted offer, inside the caller's transaction (no commit). Used by the farmer's
+    confirm-deal and by ZaraiAgent. Locks the listing row so a quantity can't be sold twice (FR12 FE-3)."""
+    listing = (await db.execute(select(Listing).where(Listing.id == thread.listing_id).with_for_update()
+                                .execution_options(populate_existing=True))).scalars().first()
     if accepted_offer.offered_quantity_maund > listing.quantity_available_maund:
         raise ValueError("Quantity is no longer available. The listing may have been partially sold.")
-        
+
     deal = Deal(
         listing_id=thread.listing_id,
         thread_id=thread.id,
@@ -448,48 +484,24 @@ async def confirm_deal(thread_id: uuid.UUID, farmer_id: uuid.UUID, data: Confirm
         agreed_quantity=accepted_offer.offered_quantity_maund,
         status="confirmed",
         winning_bid_id=None,
-        pickup_address=data.pickup_address,
-        preferred_pickup_date=data.preferred_pickup_date,
-        payment_method=data.payment_method,
-        farmer_phone_for_coordination=data.farmer_phone_for_coordination,
-        special_instructions=data.special_instructions
+        pickup_address=pickup_address,
+        preferred_pickup_date=preferred_pickup_date,
+        payment_method=payment_method,
+        farmer_phone_for_coordination=farmer_phone_for_coordination,
+        special_instructions=special_instructions
     )
     db.add(deal)
-    
-    # Reduce listing quantity (round to 4 decimal places)
     listing.quantity_available_maund = round(listing.quantity_available_maund - accepted_offer.offered_quantity_maund, 4)
-    
     if listing.quantity_available_maund < listing.min_partition_size_maund:
         listing.status = "sold"
-        
     thread.status = "deal_made"
-    
-    sys_msg = NegotiationMessage(
-        thread_id=thread.id,
-        sender_id=farmer_id,
-        message_type="deal_confirmed",
-        text_content=f"Deal confirmed! Rs. {accepted_offer.offered_price_pkr}/maund x {accepted_offer.offered_quantity_maund} maund. Pickup: {data.pickup_address}."
-    )
-    db.add(sys_msg)
+
     summary = (f"Rs. {accepted_offer.offered_price_pkr}/maund x {accepted_offer.offered_quantity_maund} maund. "
-               f"Pickup: {data.pickup_address}.")
+               f"Pickup: {pickup_address}.")
+    db.add(NegotiationMessage(thread_id=thread.id, sender_id=thread.seller_id, message_type="deal_confirmed",
+                              text_content=f"Deal confirmed! {summary}", by_agent=by_agent))
     deal.id = deal.id or uuid.uuid4()  # the column default only fires at flush; the notification needs it now
     for uid in (thread.buyer_id, thread.seller_id):
         notify(db, uid, "deal_confirmed", "Deal confirmed", summary, {"deal_id": deal.id, "thread_id": thread.id})
-    
-    try:
-        await db.commit()
-        await db.refresh(deal)
-    except IntegrityError:
-        await db.rollback()
-        raise ValueError("A deal already exists for this thread (race condition). Please refresh and try again.")
-        
-    # Invalidate Redis cache
-    try:
-        redis = get_redis()
-        await redis.delete(f"zarailink:listing:{listing.id}")
-        await cache_delete_pattern("zarailink:listing:browse:*")
-    except Exception:
-        pass # Cache invalidation failure shouldn't fail the deal
-        
+    await zarai_agent.after_deal(db, listing, thread.id)  # Module 12 coordinator: tell the other buyers
     return deal

@@ -17,6 +17,8 @@ from app.schemas.negotiation import (
     DealConfirmedResponse
 )
 from app.services import negotiation_service
+from app.core.cron import verify_cron
+from app.services import zarai_agent
 
 _NOT_FOUND = {"Listing not found", "Thread not found", "Offer not found"}
 _FORBIDDEN = {"Access denied", "Forbidden"}
@@ -67,7 +69,8 @@ def format_thread_detail(thread):
             "audio_url": msg.audio_url,
             "audio_duration_sec": msg.audio_duration_sec,
             "offer": offer_data,
-            "created_at": msg.created_at
+            "created_at": msg.created_at,
+            "by_agent": bool(msg.by_agent),
         })
         
     active_offer_obj = next((o for o in thread.offers if o.status == "pending"), None)
@@ -429,3 +432,9 @@ async def close_thread(
     except ValueError as e:
         _raise_lookup_error(e)
         raise HTTPException(status_code=409, detail=str(e))
+
+
+@router.get("/agent/cron/expire", dependencies=[Depends(verify_cron)])
+async def agent_expire_cron(db: AsyncSession = Depends(get_db)):
+    """Module 12: close agent listings whose mandate deadline passed (also done on the next buyer offer)."""
+    return await zarai_agent.expire_due(db)
