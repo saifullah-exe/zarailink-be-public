@@ -1,13 +1,12 @@
-import secrets
 from datetime import date, timedelta
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import get_current_user
-from app.core.config import get_settings
+from app.core.cron import verify_cron
 from app.core.database import get_db
 from app.models.user import User
 from app.schemas.market_insights import (CommodityOut, DemandMapOut, ForecastOut, ListingSummaryOut, Period,
@@ -15,15 +14,6 @@ from app.schemas.market_insights import (CommodityOut, DemandMapOut, ForecastOut
 from app.services import market_insights_service as svc
 
 router = APIRouter()
-
-
-def verify_cron(authorization: Optional[str] = Header(None)) -> None:
-    """Vercel Cron sends `Authorization: Bearer $CRON_SECRET`."""
-    secret = get_settings().cron_secret
-    if not secret:
-        raise HTTPException(503, "CRON_SECRET is not configured")
-    if not secrets.compare_digest(authorization or "", f"Bearer {secret}"):
-        raise HTTPException(401, "Invalid cron secret")
 
 
 # ─── Module 6: Market Insights & Reporting ──────────────────────────────────

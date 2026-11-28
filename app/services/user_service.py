@@ -20,6 +20,8 @@ async def update_user_profile(user_id: uuid.UUID, updates: UserProfileUpdateRequ
         raise ValueError("User not found")
         
     update_data = updates.model_dump(exclude_none=True)
+    if update_data.get("fcm_token") == "":
+        update_data["fcm_token"] = None  # the app sends "" on logout: store NULL, not an empty token
     if "roles" in update_data:
         del update_data["roles"]
     if "hashed_password" in update_data:

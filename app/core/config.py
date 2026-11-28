@@ -36,6 +36,11 @@ class Settings(BaseSettings):
     # Vercel Cron bearer secret for /market-insights/cron/* (optional — those routes return 503 when unset)
     cron_secret: Optional[str] = None
 
+    # ZaraiDost brain (self-hosted zarai_brain behind a tunnel; optional — /advisory/chat returns 503 when unset)
+    zarai_brain_url: Optional[str] = None
+    zarai_brain_key: Optional[str] = None
+    zarai_brain_timeout_s: float = 25.0  # frontend contract: 503 within ~26 s; Vercel Hobby allows 300 s
+
     # App
     app_env: str = "development"
     secret_key: str

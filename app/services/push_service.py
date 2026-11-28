@@ -61,9 +61,12 @@ def classify(status: int, body: dict) -> str:
     return "error"
 
 
-async def send(client: httpx.AsyncClient, sa: dict, token: str, title: str, body: str, data: dict) -> str:
+async def send(client: httpx.AsyncClient, sa: dict, token: str, title: str, body: str, data: dict,
+               android: Optional[dict] = None) -> str:
     msg = {"message": {"token": token, "notification": {"title": title, "body": body},
                        "data": {k: str(v) for k, v in (data or {}).items()}}}
+    if android:  # e.g. {"priority": "high", "notification": {"tag": ..., "channel_id": ...}} (Module 3 crop alerts)
+        msg["message"]["android"] = android
     r = await client.post(f"https://fcm.googleapis.com/v1/projects/{sa['project_id']}/messages:send",
                           headers={"Authorization": f"Bearer {await _access_token(client, sa)}"}, json=msg)
     try:

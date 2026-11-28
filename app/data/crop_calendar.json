@@ -1,0 +1,474 @@
+{
+  "version": "2026-11-16",
+  "note": "Crop lifecycle calendar for SDS Module 3 (Intelligent Crop LifeCycle Management & Advisory). ONE source of truth: the app's on-device advisory engine (lib/features/crop/engine), the ZaraiDost RAG knowledge base (zarai_brain) and the backend scheduled jobs (lib/frontend/module3_crop_advisory_backend.md) all read this file. Day numbers are days after day 0 (`day0` says what day 0 is: sowing, transplanting or nursery sowing). Windows are MM-DD and may wrap over the new year. Figures are general Punjab/Sindh extension guidance (Punjab Agriculture Department, AARI Faisalabad, PARC, Sindh Agriculture Department); doses are per acre and only a starting point - a soil test decides the real dose. Have an agronomist review before release.",
+  "weather_alerts": {
+    "window_hours": 48,
+    "rain_24h_mm": {"amber": 20, "red": 50},
+    "frost_c": {"amber": 4, "red": 0},
+    "heat_c": {"amber": 40, "red": 45},
+    "wind_kmh": {"amber": 60, "red": 80},
+    "dry_spell": {"days": 14, "rain_mm_max": 2, "tmax_mean_min_c": 35},
+    "source": "SDS Table 2.3 'Weather Threshold Exceeded' (rain > 20 mm, temperature < 4 C, wind > 60 km/h within 48 h); heat and red levels are project assumptions"
+  },
+  "irrigation_rules": {
+    "skip_if_rain_next24_mm": 5,
+    "skip_if_rain_last48_mm": 20,
+    "due_window_days": 3,
+    "missed_after_days": 10,
+    "source": "SDS FR3.2: no watering within 24 h of forecast rainfall above 5 mm; Table 2.3: suppress irrigation after heavy rain"
+  },
+  "stale_after_days": 7,
+  "crops": {
+    "wheat": {
+      "app_crop": "Wheat",
+      "name": {"en": "Wheat", "ur": "گندم"},
+      "season": "rabi",
+      "day0": "sowing",
+      "duration_days": [145, 165],
+      "germination_temp_c": [10, 25],
+      "sowing": {
+        "Punjab": [{"season": "rabi", "start": "11-01", "best_end": "11-20", "end": "12-10"}],
+        "Sindh": [{"season": "rabi", "start": "11-01", "best_end": "11-25", "end": "12-15"}],
+        "KPK": [{"season": "rabi", "start": "10-20", "best_end": "11-15", "end": "12-05"}]
+      },
+      "late_note": {"en": "Sowing after the best window lowers wheat yield by roughly 15-20 kg per acre for every day of delay; use a late-sowing variety and a higher seed rate.", "ur": "بہترین وقت کے بعد بوائی سے ہر دن کی تاخیر پر پیداوار تقریباً 15 سے 20 کلو فی ایکڑ کم ہو سکتی ہے؛ پچھیتی قسم اور زیادہ بیج استعمال کریں۔"},
+      "stages": [
+        {"code": "sowing", "from": 0, "to": 7, "name": {"en": "Sowing", "ur": "بوائی"}, "tip": {"en": "Use certified seed (about 50 kg per acre, more if sowing late) treated with a fungicide; sow in moist soil.", "ur": "تصدیق شدہ بیج (تقریباً 50 کلو فی ایکڑ، پچھیتی بوائی میں زیادہ) پھپھوند کش دوا لگا کر وتر زمین میں بوئیں۔"}},
+        {"code": "germination", "from": 7, "to": 21, "name": {"en": "Germination", "ur": "اگاؤ"}, "tip": {"en": "Check the stand; fill gaps early. Control weeds 30-35 days after sowing, after the first irrigation once the soil is workable (wattar).", "ur": "اگاؤ دیکھیں اور خالی جگہیں جلدی پر کریں۔ جڑی بوٹیوں کی تلفی پہلے پانی کے بعد وتر آنے پر کریں (بوائی کے 30 سے 35 دن بعد)۔"}},
+        {"code": "tillering", "from": 21, "to": 65, "name": {"en": "Tillering", "ur": "شاخیں نکلنا"}, "tip": {"en": "Give the crown-root irrigation on time and the nitrogen split with it. Watch for yellow rust stripes in cool, damp weather.", "ur": "پہلا پانی وقت پر لگائیں اور ساتھ یوریا کی قسط ڈالیں۔ ٹھنڈے مرطوب موسم میں پیلی کنگی پر نظر رکھیں۔"}},
+        {"code": "heading", "from": 65, "to": 110, "name": {"en": "Booting and heading", "ur": "گوبھ اور سٹے نکلنا"}, "tip": {"en": "Water shortage now costs the most grain. Do not irrigate in strong wind (lodging). Check for aphids on the ears.", "ur": "اس وقت پانی کی کمی سب سے زیادہ نقصان کرتی ہے۔ تیز ہوا میں پانی نہ لگائیں (فصل گر سکتی ہے)۔ سٹوں پر سست تیلے کو دیکھیں۔"}},
+        {"code": "maturity", "from": 110, "to": 145, "name": {"en": "Grain filling and ripening", "ur": "دانہ بننا اور پکنا"}, "tip": {"en": "Last irrigation at milk stage; stop water when grain hardens. Hot winds above 35 C shrivel grain.", "ur": "آخری پانی دودھیا حالت پر دیں؛ دانہ سخت ہونے پر پانی بند کریں۔ 35 ڈگری سے زیادہ گرم ہوا دانہ کمزور کرتی ہے۔"}},
+        {"code": "harvest", "from": 145, "to": 165, "name": {"en": "Harvest", "ur": "کٹائی"}, "tip": {"en": "Harvest when grain moisture is low (straw golden, grain hard). Avoid cutting just before rain; store dry grain in clean, fumigated stores.", "ur": "سنہری بھوسے اور سخت دانے پر کٹائی کریں۔ بارش سے پہلے کٹائی سے بچیں؛ خشک دانہ صاف گودام میں رکھیں۔"}}
+      ],
+      "irrigations": [
+        {"id": "irr_1", "day": 22, "critical": true, "name": {"en": "Crown-root irrigation", "ur": "پہلا پانی (جڑیں بننا)"}},
+        {"id": "irr_2", "day": 50, "critical": false, "name": {"en": "Tillering irrigation", "ur": "دوسرا پانی (شاخیں)"}},
+        {"id": "irr_3", "day": 80, "critical": true, "name": {"en": "Booting irrigation", "ur": "تیسرا پانی (گوبھ)"}},
+        {"id": "irr_4", "day": 100, "critical": true, "name": {"en": "Flowering irrigation", "ur": "چوتھا پانی (پھول)"}},
+        {"id": "irr_5", "day": 118, "critical": false, "name": {"en": "Milk-stage irrigation", "ur": "پانچواں پانی (دودھیا دانہ)"}}
+      ],
+      "nutrients": [
+        {"id": "nut_1", "day": 0, "name": {"en": "Basal dose at sowing", "ur": "بوائی کے وقت کھاد"}, "detail": {"en": "All phosphorus and potash plus about a third of the nitrogen: typically 1.5 bags DAP and 1 bag SOP per acre.", "ur": "تمام فاسفورس اور پوٹاش اور تقریباً ایک تہائی نائٹروجن: عموماً ڈیڑھ بوری ڈی اے پی اور ایک بوری ایس او پی فی ایکڑ۔"}},
+        {"id": "nut_2", "day": 22, "name": {"en": "Nitrogen split 1 (with first irrigation)", "ur": "یوریا پہلی قسط (پہلے پانی کے ساتھ)"}, "detail": {"en": "About 1 bag urea per acre with the crown-root irrigation.", "ur": "پہلے پانی کے ساتھ تقریباً ایک بوری یوریا فی ایکڑ۔"}},
+        {"id": "nut_3", "day": 50, "name": {"en": "Nitrogen split 2 (with second irrigation)", "ur": "یوریا دوسری قسط (دوسرے پانی کے ساتھ)"}, "detail": {"en": "About 1 bag urea per acre; do not apply nitrogen after booting.", "ur": "تقریباً ایک بوری یوریا فی ایکڑ؛ گوبھ کے بعد یوریا نہ ڈالیں۔"}}
+      ],
+      "watch": {
+        "tillering": [{"en": "Yellow rust", "ur": "پیلی کنگی"}, {"en": "Weeds (wild oat, Phalaris)", "ur": "جڑی بوٹیاں (جنگلی جئی، دمبی سٹی)"}],
+        "heading": [{"en": "Aphids", "ur": "سست تیلا"}, {"en": "Brown rust", "ur": "بھوری کنگی"}],
+        "maturity": [{"en": "Heat stress", "ur": "گرمی کا دباؤ"}]
+      }
+    },
+    "rice": {
+      "app_crop": "Rice",
+      "name": {"en": "Rice", "ur": "چاول"},
+      "season": "kharif",
+      "day0": "nursery",
+      "duration_days": [125, 150],
+      "germination_temp_c": [20, 35],
+      "sowing": {
+        "Punjab": [{"season": "kharif", "start": "05-20", "best_end": "06-20", "end": "06-30"}],
+        "Sindh": [{"season": "kharif", "start": "05-01", "best_end": "06-05", "end": "06-20"}],
+        "KPK": [{"season": "kharif", "start": "05-15", "best_end": "06-10", "end": "06-25"}]
+      },
+      "late_note": {"en": "Late nursery shortens the season; basmati transplanted after mid-August yields poorly.", "ur": "پچھیتی پنیری سے موسم چھوٹا ہو جاتا ہے؛ وسط اگست کے بعد لگائی گئی باسمتی کی پیداوار کم رہتی ہے۔"},
+      "stages": [
+        {"code": "sowing", "from": 0, "to": 28, "name": {"en": "Nursery", "ur": "پنیری"}, "tip": {"en": "Raise nursery from treated seed; transplant seedlings 25-35 days old.", "ur": "دوائی لگے بیج سے پنیری اگائیں؛ 25 سے 35 دن کی پنیری منتقل کریں۔"}},
+        {"code": "germination", "from": 28, "to": 45, "name": {"en": "Transplanting and establishment", "ur": "منتقلی اور جڑ پکڑنا"}, "tip": {"en": "Transplant 2 seedlings per hill, about 80,000 hills per acre; keep 2-3 inches of standing water.", "ur": "ہر جگہ 2 پودے لگائیں، تقریباً 80 ہزار سوراخ فی ایکڑ؛ 2 سے 3 انچ کھڑا پانی رکھیں۔"}},
+        {"code": "tillering", "from": 45, "to": 75, "name": {"en": "Tillering", "ur": "شاخیں نکلنا"}, "tip": {"en": "Apply zinc if not given; keep water standing; control weeds and stem borer.", "ur": "زنک نہ ڈالی ہو تو ڈالیں؛ پانی کھڑا رکھیں؛ جڑی بوٹیوں اور تنے کی سنڈی کو قابو کریں۔"}},
+        {"code": "heading", "from": 75, "to": 105, "name": {"en": "Panicle and flowering", "ur": "مونجر اور پھول"}, "tip": {"en": "Never let the field dry at flowering. Watch for leaf folder and bacterial leaf blight.", "ur": "پھول کے وقت کھیت کبھی خشک نہ ہونے دیں۔ پتا لپیٹ سنڈی اور جراثیمی جھلساؤ پر نظر رکھیں۔"}},
+        {"code": "maturity", "from": 105, "to": 125, "name": {"en": "Grain filling", "ur": "دانہ بننا"}, "tip": {"en": "Stop irrigation 10-15 days before harvest.", "ur": "کٹائی سے 10 سے 15 دن پہلے پانی بند کر دیں۔"}},
+        {"code": "harvest", "from": 125, "to": 150, "name": {"en": "Harvest", "ur": "کٹائی"}, "tip": {"en": "Harvest at about 20-22% grain moisture; dry paddy quickly to avoid broken rice. Do not burn the stubble.", "ur": "دانے میں تقریباً 20 سے 22 فیصد نمی پر کٹائی کریں اور جلد سکھائیں۔ پرالی نہ جلائیں۔"}}
+      ],
+      "irrigations": [
+        {"id": "irr_1", "day": 30, "critical": true, "name": {"en": "Flood after transplanting", "ur": "منتقلی کے بعد پانی"}},
+        {"id": "irr_2", "day": 50, "critical": false, "name": {"en": "Keep standing water (tillering)", "ur": "کھڑا پانی (شاخیں)"}},
+        {"id": "irr_3", "day": 70, "critical": false, "name": {"en": "Keep standing water", "ur": "کھڑا پانی"}},
+        {"id": "irr_4", "day": 85, "critical": true, "name": {"en": "Panicle irrigation", "ur": "مونجر کا پانی"}},
+        {"id": "irr_5", "day": 98, "critical": true, "name": {"en": "Flowering irrigation", "ur": "پھول کا پانی"}},
+        {"id": "irr_6", "day": 112, "critical": false, "name": {"en": "Last irrigation (grain filling)", "ur": "آخری پانی (دانہ)"}}
+      ],
+      "nutrients": [
+        {"id": "nut_1", "day": 28, "name": {"en": "Basal dose at transplanting", "ur": "منتقلی کے وقت کھاد"}, "detail": {"en": "Typically 1 bag DAP and 1 bag SOP per acre in the puddled field.", "ur": "کدو کیے کھیت میں عموماً ایک بوری ڈی اے پی اور ایک بوری ایس او پی فی ایکڑ۔"}},
+        {"id": "nut_2", "day": 40, "name": {"en": "Zinc sulphate", "ur": "زنک سلفیٹ"}, "detail": {"en": "About 5 kg zinc sulphate (33%) per acre 10-15 days after transplanting; zinc shortage is common in Punjab rice.", "ur": "منتقلی کے 10 سے 15 دن بعد تقریباً 5 کلو زنک سلفیٹ (33 فیصد) فی ایکڑ؛ پنجاب میں زنک کی کمی عام ہے۔"}},
+        {"id": "nut_3", "day": 45, "name": {"en": "Nitrogen split 1", "ur": "یوریا پہلی قسط"}, "detail": {"en": "About 1 bag urea per acre in standing water.", "ur": "کھڑے پانی میں تقریباً ایک بوری یوریا فی ایکڑ۔"}},
+        {"id": "nut_4", "day": 65, "name": {"en": "Nitrogen split 2", "ur": "یوریا دوسری قسط"}, "detail": {"en": "About 1 bag urea per acre before panicle initiation.", "ur": "مونجر بننے سے پہلے تقریباً ایک بوری یوریا فی ایکڑ۔"}}
+      ],
+      "watch": {
+        "tillering": [{"en": "Stem borer", "ur": "تنے کی سنڈی"}, {"en": "Zinc deficiency", "ur": "زنک کی کمی"}],
+        "heading": [{"en": "Leaf folder", "ur": "پتا لپیٹ سنڈی"}, {"en": "Bacterial leaf blight", "ur": "جراثیمی جھلساؤ"}, {"en": "Blast", "ur": "بلاسٹ"}]
+      }
+    },
+    "cotton": {
+      "app_crop": "Cotton",
+      "name": {"en": "Cotton", "ur": "کپاس"},
+      "season": "kharif",
+      "day0": "sowing",
+      "duration_days": [165, 200],
+      "germination_temp_c": [18, 38],
+      "sowing": {
+        "Punjab": [{"season": "kharif", "start": "04-01", "best_end": "05-15", "end": "05-31"}],
+        "Sindh": [{"season": "kharif", "start": "03-15", "best_end": "04-30", "end": "05-20"}],
+        "KPK": [{"season": "kharif", "start": "04-15", "best_end": "05-20", "end": "06-05"}]
+      },
+      "late_note": {"en": "Late cotton meets more whitefly and pink bollworm and opens fewer bolls before cold weather.", "ur": "پچھیتی کپاس پر سفید مکھی اور گلابی سنڈی زیادہ آتی ہے اور سردی سے پہلے کم ٹینڈے کھلتے ہیں۔"},
+      "stages": [
+        {"code": "sowing", "from": 0, "to": 7, "name": {"en": "Sowing", "ur": "بوائی"}, "tip": {"en": "Use delinted, treated seed of an approved variety; ridge or bed sowing saves water.", "ur": "منظور شدہ قسم کا بُور اتارا، دوائی لگا بیج استعمال کریں؛ پٹڑیوں پر کاشت پانی بچاتی ہے۔"}},
+        {"code": "germination", "from": 7, "to": 20, "name": {"en": "Emergence", "ur": "اگاؤ"}, "tip": {"en": "Thin to one healthy plant per spot; keep plant-to-plant distance about 9-12 inches.", "ur": "ہر جگہ ایک صحت مند پودا رکھیں؛ پودوں میں 9 سے 12 انچ فاصلہ رکھیں۔"}},
+        {"code": "tillering", "from": 20, "to": 60, "name": {"en": "Vegetative and squaring", "ur": "بڑھوتری اور پھول کی ڈوڈیاں"}, "tip": {"en": "Scout twice a week for jassid, whitefly and thrips; spray only above the economic threshold.", "ur": "ہفتے میں دو بار سبز تیلے، سفید مکھی اور تھرپس کا جائزہ لیں؛ صرف معاشی حد سے زیادہ حملے پر سپرے کریں۔"}},
+        {"code": "heading", "from": 60, "to": 120, "name": {"en": "Flowering and boll formation", "ur": "پھول اور ٹینڈے بننا"}, "tip": {"en": "Most water-sensitive stage: irrigate every 10-12 days in heat. Install pheromone traps for pink bollworm.", "ur": "پانی کے لیے سب سے حساس مرحلہ: گرمی میں ہر 10 سے 12 دن پانی دیں۔ گلابی سنڈی کے لیے جنسی پھندے لگائیں۔"}},
+        {"code": "maturity", "from": 120, "to": 165, "name": {"en": "Boll opening", "ur": "ٹینڈے کھلنا"}, "tip": {"en": "Stop irrigation as most bolls open; pick clean, dry cotton.", "ur": "زیادہ تر ٹینڈے کھلنے پر پانی بند کریں؛ صاف اور خشک کپاس چنیں۔"}},
+        {"code": "harvest", "from": 165, "to": 200, "name": {"en": "Picking", "ur": "چنائی"}, "tip": {"en": "Pick in the afternoon after dew dries; keep picked cotton off the ground and away from contamination. Destroy sticks after the last picking.", "ur": "اوس سوکھنے کے بعد دوپہر کو چنائی کریں؛ چنی ہوئی کپاس زمین پر نہ رکھیں۔ آخری چنائی کے بعد چھڑیاں تلف کریں۔"}}
+      ],
+      "irrigations": [
+        {"id": "irr_1", "day": 30, "critical": false, "name": {"en": "First irrigation", "ur": "پہلا پانی"}},
+        {"id": "irr_2", "day": 45, "critical": false, "name": {"en": "Squaring irrigation", "ur": "ڈوڈیوں کا پانی"}},
+        {"id": "irr_3", "day": 60, "critical": true, "name": {"en": "Flowering irrigation", "ur": "پھول کا پانی"}},
+        {"id": "irr_4", "day": 72, "critical": true, "name": {"en": "Peak flowering irrigation", "ur": "بھرپور پھول کا پانی"}},
+        {"id": "irr_5", "day": 84, "critical": true, "name": {"en": "Boll formation irrigation", "ur": "ٹینڈے بننے کا پانی"}},
+        {"id": "irr_6", "day": 96, "critical": true, "name": {"en": "Boll development irrigation", "ur": "ٹینڈوں کی بڑھوتری کا پانی"}},
+        {"id": "irr_7", "day": 110, "critical": false, "name": {"en": "Boll development irrigation", "ur": "ٹینڈوں کا پانی"}},
+        {"id": "irr_8", "day": 125, "critical": false, "name": {"en": "Last irrigation", "ur": "آخری پانی"}}
+      ],
+      "nutrients": [
+        {"id": "nut_1", "day": 0, "name": {"en": "Basal dose at sowing", "ur": "بوائی کے وقت کھاد"}, "detail": {"en": "Typically 1 bag DAP and 1 bag SOP per acre.", "ur": "عموماً ایک بوری ڈی اے پی اور ایک بوری ایس او پی فی ایکڑ۔"}},
+        {"id": "nut_2", "day": 30, "name": {"en": "Nitrogen split 1", "ur": "یوریا پہلی قسط"}, "detail": {"en": "About half a bag to 1 bag urea per acre with the first irrigation.", "ur": "پہلے پانی کے ساتھ آدھی سے ایک بوری یوریا فی ایکڑ۔"}},
+        {"id": "nut_3", "day": 60, "name": {"en": "Nitrogen split 2 (flowering)", "ur": "یوریا دوسری قسط (پھول)"}, "detail": {"en": "About 1 bag urea per acre at first flowers.", "ur": "پہلے پھولوں پر تقریباً ایک بوری یوریا فی ایکڑ۔"}},
+        {"id": "nut_b", "day": 65, "name": {"en": "Boron and zinc spray (flowering)", "ur": "بوران اور زنک کا سپرے (پھول آنے پر)"}, "detail": {"en": "Spray about 300 g boric acid and 250 g zinc sulphate in 100 litres of water per acre. It reduces shedding of flowers and bolls.", "ur": "فی ایکڑ 100 لیٹر پانی میں تقریباً 300 گرام بورک ایسڈ اور 250 گرام زنک سلفیٹ ملا کر سپرے کریں۔ اس سے پھول اور ٹینڈے کم گرتے ہیں۔"}},
+        {"id": "nut_4", "day": 84, "name": {"en": "Nitrogen split 3 (boll formation)", "ur": "یوریا تیسری قسط (ٹینڈے)"}, "detail": {"en": "About half a bag urea per acre; stop nitrogen by the end of August.", "ur": "تقریباً آدھی بوری یوریا فی ایکڑ؛ اگست کے آخر تک یوریا بند کر دیں۔"}}
+      ],
+      "watch": {
+        "tillering": [{"en": "Jassid (green fly)", "ur": "سبز تیلا"}, {"en": "Whitefly", "ur": "سفید مکھی"}, {"en": "Thrips", "ur": "تھرپس"}],
+        "heading": [{"en": "Pink bollworm", "ur": "گلابی سنڈی"}, {"en": "Cotton leaf curl virus", "ur": "پتا مروڑ وائرس"}, {"en": "Mealybug", "ur": "ملی بگ"}],
+        "maturity": [{"en": "Pink bollworm", "ur": "گلابی سنڈی"}]
+      }
+    },
+    "sugarcane": {
+      "app_crop": "Sugarcane",
+      "name": {"en": "Sugarcane", "ur": "گنا"},
+      "season": "perennial",
+      "day0": "sowing",
+      "duration_days": [300, 365],
+      "germination_temp_c": [20, 35],
+      "sowing": {
+        "Punjab": [{"season": "spring", "start": "02-15", "best_end": "03-15", "end": "03-31"}, {"season": "autumn", "start": "09-01", "best_end": "09-30", "end": "10-15"}],
+        "Sindh": [{"season": "autumn", "start": "08-25", "best_end": "09-30", "end": "10-20"}, {"season": "spring", "start": "02-01", "best_end": "03-01", "end": "03-20"}],
+        "KPK": [{"season": "spring", "start": "02-20", "best_end": "03-20", "end": "04-05"}, {"season": "autumn", "start": "09-01", "best_end": "09-25", "end": "10-10"}]
+      },
+      "late_note": {"en": "Late planting reduces germination and tillers; plant healthy 2-3 bud setts.", "ur": "پچھیتی کاشت سے اگاؤ اور شگوفے کم ہوتے ہیں؛ صحت مند دو تین آنکھوں والے سمے لگائیں۔"},
+      "stages": [
+        {"code": "sowing", "from": 0, "to": 15, "name": {"en": "Planting", "ur": "کاشت"}, "tip": {"en": "Plant disease-free setts from a healthy nursery, treated with a fungicide, in trenches 4 feet apart.", "ur": "صحت مند نرسری کے بیماری سے پاک، دوائی لگے سمے 4 فٹ فاصلے کی کھیلیوں میں لگائیں۔"}},
+        {"code": "germination", "from": 15, "to": 45, "name": {"en": "Germination", "ur": "اگاؤ"}, "tip": {"en": "Keep soil moist but not waterlogged; gap-fill early.", "ur": "زمین نم رکھیں مگر پانی کھڑا نہ ہونے دیں؛ خالی جگہیں جلد پر کریں۔"}},
+        {"code": "tillering", "from": 45, "to": 120, "name": {"en": "Tillering", "ur": "شگوفے نکلنا"}, "tip": {"en": "Hoe and weed; apply nitrogen splits; watch for borers and top borer.", "ur": "گوڈی اور جڑی بوٹیوں کی تلفی کریں؛ یوریا کی قسطیں ڈالیں؛ گڑووں پر نظر رکھیں۔"}},
+        {"code": "heading", "from": 120, "to": 270, "name": {"en": "Grand growth", "ur": "بھرپور بڑھوتری"}, "tip": {"en": "Earth up before the monsoon to stop lodging; irrigate every 8-12 days in summer; drain standing rain water.", "ur": "مون سون سے پہلے مٹی چڑھائیں تاکہ گنا نہ گرے؛ گرمیوں میں 8 سے 12 دن بعد پانی دیں؛ بارش کا کھڑا پانی نکالیں۔"}},
+        {"code": "maturity", "from": 270, "to": 300, "name": {"en": "Maturity", "ur": "پکنا"}, "tip": {"en": "Reduce irrigation to raise sugar recovery; stop it 3-4 weeks before cutting.", "ur": "چینی کی مقدار بڑھانے کے لیے پانی کم کریں؛ کٹائی سے 3 سے 4 ہفتے پہلے بند کریں۔"}},
+        {"code": "harvest", "from": 300, "to": 365, "name": {"en": "Harvest", "ur": "کٹائی"}, "tip": {"en": "Cut close to the ground and send cane to the mill within 24 hours to avoid weight and sugar loss.", "ur": "زمین کے قریب سے کاٹیں اور 24 گھنٹے میں مل پہنچائیں تاکہ وزن اور چینی کم نہ ہو۔"}}
+      ],
+      "irrigations": [
+        {"id": "irr_1", "day": 20, "critical": true, "name": {"en": "Germination irrigation", "ur": "اگاؤ کا پانی"}},
+        {"id": "irr_2", "day": 40, "critical": false, "name": {"en": "Irrigation", "ur": "پانی"}},
+        {"id": "irr_3", "day": 60, "critical": true, "name": {"en": "Tillering irrigation", "ur": "شگوفوں کا پانی"}},
+        {"id": "irr_4", "day": 80, "critical": true, "name": {"en": "Tillering irrigation", "ur": "شگوفوں کا پانی"}},
+        {"id": "irr_5", "day": 100, "critical": true, "name": {"en": "Irrigation", "ur": "پانی"}},
+        {"id": "irr_6", "day": 125, "critical": true, "name": {"en": "Grand growth irrigation", "ur": "بڑھوتری کا پانی"}},
+        {"id": "irr_7", "day": 150, "critical": true, "name": {"en": "Grand growth irrigation", "ur": "بڑھوتری کا پانی"}},
+        {"id": "irr_8", "day": 180, "critical": false, "name": {"en": "Grand growth irrigation", "ur": "بڑھوتری کا پانی"}},
+        {"id": "irr_9", "day": 215, "critical": false, "name": {"en": "Irrigation", "ur": "پانی"}},
+        {"id": "irr_10", "day": 250, "critical": false, "name": {"en": "Irrigation", "ur": "پانی"}},
+        {"id": "irr_11", "day": 270, "critical": false, "name": {"en": "Last irrigation", "ur": "آخری پانی"}}
+      ],
+      "nutrients": [
+        {"id": "nut_1", "day": 0, "name": {"en": "Basal dose at planting", "ur": "کاشت کے وقت کھاد"}, "detail": {"en": "Typically 2 bags DAP and 2 bags SOP per acre in the trenches.", "ur": "کھیلیوں میں عموماً دو بوری ڈی اے پی اور دو بوری ایس او پی فی ایکڑ۔"}},
+        {"id": "nut_2", "day": 60, "name": {"en": "Nitrogen split 1", "ur": "یوریا پہلی قسط"}, "detail": {"en": "About 1.5 bags urea per acre after germination is complete.", "ur": "اگاؤ مکمل ہونے پر تقریباً ڈیڑھ بوری یوریا فی ایکڑ۔"}},
+        {"id": "nut_3", "day": 90, "name": {"en": "Nitrogen split 2", "ur": "یوریا دوسری قسط"}, "detail": {"en": "About 1.5 bags urea per acre at tillering.", "ur": "شگوفوں کے وقت تقریباً ڈیڑھ بوری یوریا فی ایکڑ۔"}},
+        {"id": "nut_4", "day": 120, "name": {"en": "Nitrogen split 3 (before earthing up)", "ur": "یوریا تیسری قسط (مٹی چڑھانے سے پہلے)"}, "detail": {"en": "About 1.5 bags urea per acre; finish nitrogen before the end of June.", "ur": "تقریباً ڈیڑھ بوری یوریا فی ایکڑ؛ جون کے آخر تک یوریا مکمل کریں۔"}}
+      ],
+      "watch": {
+        "tillering": [{"en": "Early shoot borer", "ur": "گڑوا (تنے کی سنڈی)"}, {"en": "Termites", "ur": "دیمک"}],
+        "heading": [{"en": "Top borer", "ur": "چوٹی کی سنڈی"}, {"en": "Pyrilla", "ur": "پائریلا"}, {"en": "Red rot", "ur": "رتا روگ"}]
+      }
+    },
+    "maize": {
+      "app_crop": "Maize",
+      "name": {"en": "Maize", "ur": "مکئی"},
+      "season": "kharif",
+      "day0": "sowing",
+      "duration_days": [100, 125],
+      "germination_temp_c": [12, 35],
+      "sowing": {
+        "Punjab": [{"season": "spring", "start": "01-25", "best_end": "02-20", "end": "03-05"}, {"season": "autumn", "start": "07-20", "best_end": "08-10", "end": "08-20"}],
+        "Sindh": [{"season": "spring", "start": "01-20", "best_end": "02-15", "end": "03-01"}, {"season": "autumn", "start": "07-15", "best_end": "08-05", "end": "08-15"}],
+        "KPK": [{"season": "summer", "start": "05-25", "best_end": "06-20", "end": "07-05"}]
+      },
+      "late_note": {"en": "Late spring maize flowers in extreme heat and sets fewer grains.", "ur": "پچھیتی بہاریہ مکئی کو سخت گرمی میں پھول آتے ہیں اور دانے کم بنتے ہیں۔"},
+      "stages": [
+        {"code": "sowing", "from": 0, "to": 7, "name": {"en": "Sowing", "ur": "بوائی"}, "tip": {"en": "Use hybrid seed on ridges; about 30,000-35,000 plants per acre.", "ur": "ہائبرڈ بیج پٹڑیوں پر لگائیں؛ تقریباً 30 سے 35 ہزار پودے فی ایکڑ۔"}},
+        {"code": "germination", "from": 7, "to": 15, "name": {"en": "Emergence", "ur": "اگاؤ"}, "tip": {"en": "Check for cutworm and fall armyworm on young leaves.", "ur": "چھوٹے پتوں پر لشکری سنڈی اور ٹوکا سنڈی کو دیکھیں۔"}},
+        {"code": "tillering", "from": 15, "to": 50, "name": {"en": "Vegetative (knee-high)", "ur": "بڑھوتری (گھٹنے تک)"}, "tip": {"en": "Earth up and give nitrogen at knee height; control weeds early.", "ur": "گھٹنے تک قد پر مٹی چڑھائیں اور یوریا ڈالیں؛ جڑی بوٹیاں جلد تلف کریں۔"}},
+        {"code": "heading", "from": 50, "to": 75, "name": {"en": "Tasselling and silking", "ur": "بُور اور سِلکی"}, "tip": {"en": "Critical for water: a dry week at silking can halve the yield.", "ur": "پانی کے لیے نازک وقت: سلکی کے وقت ایک ہفتے کی خشکی پیداوار آدھی کر سکتی ہے۔"}},
+        {"code": "maturity", "from": 75, "to": 100, "name": {"en": "Grain filling", "ur": "دانہ بننا"}, "tip": {"en": "Keep moisture until the black layer forms at the grain base.", "ur": "دانے کی جڑ پر کالی تہہ بننے تک نمی رکھیں۔"}},
+        {"code": "harvest", "from": 100, "to": 125, "name": {"en": "Harvest", "ur": "کٹائی"}, "tip": {"en": "Harvest when husks are dry; dry grain to about 15% moisture to avoid aflatoxin.", "ur": "چھلکے خشک ہونے پر کٹائی کریں؛ افلاٹاکسن سے بچنے کے لیے دانہ تقریباً 15 فیصد نمی تک سکھائیں۔"}}
+      ],
+      "irrigations": [
+        {"id": "irr_1", "day": 18, "critical": false, "name": {"en": "First irrigation", "ur": "پہلا پانی"}},
+        {"id": "irr_2", "day": 32, "critical": false, "name": {"en": "Knee-high irrigation", "ur": "بڑھوتری کا پانی"}},
+        {"id": "irr_3", "day": 45, "critical": true, "name": {"en": "Pre-tassel irrigation", "ur": "بُور سے پہلے پانی"}},
+        {"id": "irr_4", "day": 56, "critical": true, "name": {"en": "Tasselling irrigation", "ur": "بُور کا پانی"}},
+        {"id": "irr_5", "day": 66, "critical": true, "name": {"en": "Silking irrigation", "ur": "سلکی کا پانی"}},
+        {"id": "irr_6", "day": 80, "critical": false, "name": {"en": "Grain filling irrigation", "ur": "دانے کا پانی"}}
+      ],
+      "nutrients": [
+        {"id": "nut_1", "day": 0, "name": {"en": "Basal dose at sowing", "ur": "بوائی کے وقت کھاد"}, "detail": {"en": "Typically 1.5 bags DAP and 1 bag SOP per acre.", "ur": "عموماً ڈیڑھ بوری ڈی اے پی اور ایک بوری ایس او پی فی ایکڑ۔"}},
+        {"id": "nut_zn", "day": 18, "name": {"en": "Zinc sulphate (with first irrigation)", "ur": "زنک سلفیٹ (پہلے پانی کے ساتھ)"}, "detail": {"en": "About 5-6 kg zinc sulphate (33%) per acre. Zinc shortage is common in Punjab maize and shows as pale bands on young leaves.", "ur": "تقریباً 5 سے 6 کلو زنک سلفیٹ (33 فیصد) فی ایکڑ۔ پنجاب کی مکئی میں زنک کی کمی عام ہے، جو نئے پتوں پر پیلی سفید پٹیوں کی صورت میں نظر آتی ہے۔"}},
+        {"id": "nut_2", "day": 25, "name": {"en": "Nitrogen split 1 (knee height)", "ur": "یوریا پہلی قسط (گھٹنے تک قد)"}, "detail": {"en": "About 1.5 bags urea per acre, then earth up.", "ur": "تقریباً ڈیڑھ بوری یوریا فی ایکڑ، پھر مٹی چڑھائیں۔"}},
+        {"id": "nut_3", "day": 45, "name": {"en": "Nitrogen split 2 (before tassel)", "ur": "یوریا دوسری قسط (بُور سے پہلے)"}, "detail": {"en": "About 1 bag urea per acre before tasselling.", "ur": "بُور نکلنے سے پہلے تقریباً ایک بوری یوریا فی ایکڑ۔"}}
+      ],
+      "watch": {
+        "germination": [{"en": "Fall armyworm", "ur": "لشکری سنڈی"}],
+        "tillering": [{"en": "Fall armyworm", "ur": "لشکری سنڈی"}, {"en": "Stem borer", "ur": "تنے کی سنڈی"}],
+        "heading": [{"en": "Heat at silking", "ur": "سلکی پر گرمی"}]
+      }
+    },
+    "potato": {
+      "app_crop": "Potato",
+      "name": {"en": "Potato", "ur": "آلو"},
+      "season": "rabi",
+      "day0": "sowing",
+      "duration_days": [95, 120],
+      "germination_temp_c": [10, 28],
+      "sowing": {
+        "Punjab": [{"season": "autumn", "start": "09-25", "best_end": "10-20", "end": "10-31"}, {"season": "spring", "start": "01-10", "best_end": "01-25", "end": "02-05"}],
+        "Sindh": [{"season": "autumn", "start": "10-15", "best_end": "11-10", "end": "11-25"}],
+        "KPK": [{"season": "spring", "start": "02-01", "best_end": "02-28", "end": "03-15"}]
+      },
+      "late_note": {"en": "Late autumn potato meets December-January frost before it has bulked.", "ur": "پچھیتا آلو دسمبر جنوری کے کہر کی زد میں آ جاتا ہے۔"},
+      "stages": [
+        {"code": "sowing", "from": 0, "to": 10, "name": {"en": "Planting", "ur": "کاشت"}, "tip": {"en": "Plant sprouted, disease-free seed tubers on ridges 2.5 feet apart.", "ur": "اگے ہوئے صحت مند بیج آلو اڑھائی فٹ فاصلے کی پٹڑیوں پر لگائیں۔"}},
+        {"code": "germination", "from": 10, "to": 25, "name": {"en": "Emergence", "ur": "اگاؤ"}, "tip": {"en": "Light, frequent irrigation; never let water climb over the ridges.", "ur": "ہلکا اور بار بار پانی دیں؛ پانی پٹڑیوں کے اوپر نہ چڑھنے دیں۔"}},
+        {"code": "tillering", "from": 25, "to": 45, "name": {"en": "Vegetative growth", "ur": "بڑھوتری"}, "tip": {"en": "Earth up with the nitrogen split; keep tubers covered to avoid greening.", "ur": "یوریا کے ساتھ مٹی چڑھائیں؛ آلو ڈھکے رکھیں تاکہ سبز نہ ہوں۔"}},
+        {"code": "heading", "from": 45, "to": 80, "name": {"en": "Tuber bulking", "ur": "آلو بننا اور موٹا ہونا"}, "tip": {"en": "Keep moisture steady. Cool, foggy, humid days bring late blight: spray a preventive fungicide on time.", "ur": "نمی یکساں رکھیں۔ ٹھنڈے، دھند والے مرطوب دن پچھیتا جھلساؤ لاتے ہیں: وقت پر حفاظتی سپرے کریں۔"}},
+        {"code": "maturity", "from": 80, "to": 95, "name": {"en": "Maturity", "ur": "پکنا"}, "tip": {"en": "Stop irrigation 10-15 days before digging; cut the haulms so skins harden.", "ur": "کھدائی سے 10 سے 15 دن پہلے پانی بند کریں؛ بیلیں کاٹ دیں تاکہ چھلکا سخت ہو جائے۔"}},
+        {"code": "harvest", "from": 95, "to": 120, "name": {"en": "Digging", "ur": "کھدائی"}, "tip": {"en": "Dig in dry weather, cure in shade, and sort out cut or diseased tubers before storage.", "ur": "خشک موسم میں کھدائی کریں، سائے میں سکھائیں اور کٹے یا بیمار آلو الگ کر کے ذخیرہ کریں۔"}}
+      ],
+      "irrigations": [
+        {"id": "irr_1", "day": 3, "critical": true, "name": {"en": "Light irrigation after planting", "ur": "کاشت کے بعد ہلکا پانی"}},
+        {"id": "irr_2", "day": 14, "critical": false, "name": {"en": "Irrigation", "ur": "پانی"}},
+        {"id": "irr_3", "day": 25, "critical": false, "name": {"en": "Irrigation", "ur": "پانی"}},
+        {"id": "irr_4", "day": 35, "critical": true, "name": {"en": "Earthing-up irrigation", "ur": "مٹی چڑھانے کے بعد پانی"}},
+        {"id": "irr_5", "day": 45, "critical": true, "name": {"en": "Tuber initiation irrigation", "ur": "آلو بننے کا پانی"}},
+        {"id": "irr_6", "day": 55, "critical": true, "name": {"en": "Bulking irrigation", "ur": "آلو موٹا ہونے کا پانی"}},
+        {"id": "irr_7", "day": 65, "critical": true, "name": {"en": "Bulking irrigation", "ur": "آلو موٹا ہونے کا پانی"}},
+        {"id": "irr_8", "day": 76, "critical": false, "name": {"en": "Last irrigation", "ur": "آخری پانی"}}
+      ],
+      "nutrients": [
+        {"id": "nut_1", "day": 0, "name": {"en": "Basal dose at planting", "ur": "کاشت کے وقت کھاد"}, "detail": {"en": "Potato is a heavy feeder: typically 2 bags DAP, 2 bags SOP and 1 bag urea per acre at planting.", "ur": "آلو زیادہ خوراک لیتا ہے: کاشت پر عموماً دو بوری ڈی اے پی، دو بوری ایس او پی اور ایک بوری یوریا فی ایکڑ۔"}},
+        {"id": "nut_2", "day": 30, "name": {"en": "Nitrogen at earthing up", "ur": "مٹی چڑھاتے وقت یوریا"}, "detail": {"en": "About 1-1.5 bags urea per acre, then earth up.", "ur": "تقریباً ایک سے ڈیڑھ بوری یوریا فی ایکڑ، پھر مٹی چڑھائیں۔"}}
+      ],
+      "watch": {
+        "tillering": [{"en": "Aphids (virus carriers)", "ur": "سست تیلا (وائرس پھیلاتا ہے)"}],
+        "heading": [{"en": "Late blight", "ur": "پچھیتا جھلساؤ"}, {"en": "Early blight", "ur": "اگیتا جھلساؤ"}, {"en": "Frost", "ur": "کہر"}]
+      }
+    },
+    "tomato": {
+      "app_crop": "Tomato",
+      "name": {"en": "Tomato", "ur": "ٹماٹر"},
+      "season": "vegetable",
+      "day0": "transplanting",
+      "duration_days": [110, 150],
+      "germination_temp_c": [15, 32],
+      "sowing": {
+        "Punjab": [{"season": "spring", "start": "02-01", "best_end": "02-28", "end": "03-15"}, {"season": "autumn", "start": "08-15", "best_end": "09-10", "end": "09-30"}],
+        "Sindh": [{"season": "autumn", "start": "09-01", "best_end": "10-15", "end": "11-15"}],
+        "KPK": [{"season": "summer", "start": "03-15", "best_end": "04-15", "end": "05-01"}]
+      },
+      "late_note": {"en": "Late transplanting runs fruit set into heat above 35 C, when flowers drop.", "ur": "پچھیتی منتقلی سے پھل بننے کا وقت 35 ڈگری سے زیادہ گرمی میں آتا ہے جب پھول گر جاتے ہیں۔"},
+      "stages": [
+        {"code": "sowing", "from": 0, "to": 10, "name": {"en": "Transplanting", "ur": "پنیری کی منتقلی"}, "tip": {"en": "Transplant 4-6 week seedlings in the evening and water straight after.", "ur": "4 سے 6 ہفتے کی پنیری شام کو لگائیں اور فوراً پانی دیں۔"}},
+        {"code": "germination", "from": 10, "to": 25, "name": {"en": "Establishment", "ur": "جڑ پکڑنا"}, "tip": {"en": "Replace dead seedlings; protect from frost with covers in winter plantings.", "ur": "مرے ہوئے پودے بدلیں؛ سردیوں میں کہر سے بچاؤ کے لیے ڈھانپیں۔"}},
+        {"code": "tillering", "from": 25, "to": 45, "name": {"en": "Vegetative growth", "ur": "بڑھوتری"}, "tip": {"en": "Stake or support plants; remove lower leaves touching soil.", "ur": "پودوں کو سہارا دیں؛ زمین کو چھونے والے نچلے پتے ہٹا دیں۔"}},
+        {"code": "heading", "from": 45, "to": 70, "name": {"en": "Flowering and fruit set", "ur": "پھول اور پھل بننا"}, "tip": {"en": "Even watering prevents blossom-end rot and fruit cracking; watch for whitefly (leaf curl virus).", "ur": "یکساں پانی سے پھل کا پچھلا سرا گلنا اور پھٹنا رکتا ہے؛ سفید مکھی (پتا مروڑ وائرس) پر نظر رکھیں۔"}},
+        {"code": "maturity", "from": 70, "to": 110, "name": {"en": "Fruit ripening", "ur": "پھل پکنا"}, "tip": {"en": "Pick at the breaker (first colour) stage for distant markets.", "ur": "دور کی منڈی کے لیے رنگ پکڑتے ہی توڑیں۔"}},
+        {"code": "harvest", "from": 110, "to": 150, "name": {"en": "Picking", "ur": "توڑائی"}, "tip": {"en": "Pick every 3-4 days; grade and pack in crates, not sacks.", "ur": "ہر 3 سے 4 دن بعد توڑیں؛ درجہ بندی کر کے کریٹ میں بھریں، بوری میں نہیں۔"}}
+      ],
+      "irrigations": [
+        {"id": "irr_1", "day": 0, "critical": true, "name": {"en": "Irrigation at transplanting", "ur": "منتقلی پر پانی"}},
+        {"id": "irr_2", "day": 6, "critical": true, "name": {"en": "Establishment irrigation", "ur": "جڑ پکڑنے کا پانی"}},
+        {"id": "irr_3", "day": 15, "critical": false, "name": {"en": "Irrigation", "ur": "پانی"}},
+        {"id": "irr_4", "day": 25, "critical": false, "name": {"en": "Irrigation", "ur": "پانی"}},
+        {"id": "irr_5", "day": 35, "critical": false, "name": {"en": "Irrigation", "ur": "پانی"}},
+        {"id": "irr_6", "day": 45, "critical": true, "name": {"en": "Flowering irrigation", "ur": "پھول کا پانی"}},
+        {"id": "irr_7", "day": 53, "critical": true, "name": {"en": "Fruit set irrigation", "ur": "پھل بننے کا پانی"}},
+        {"id": "irr_8", "day": 61, "critical": true, "name": {"en": "Fruit set irrigation", "ur": "پھل بننے کا پانی"}},
+        {"id": "irr_9", "day": 70, "critical": false, "name": {"en": "Fruit irrigation", "ur": "پھل کا پانی"}},
+        {"id": "irr_10", "day": 80, "critical": false, "name": {"en": "Fruit irrigation", "ur": "پھل کا پانی"}},
+        {"id": "irr_11", "day": 92, "critical": false, "name": {"en": "Fruit irrigation", "ur": "پھل کا پانی"}}
+      ],
+      "nutrients": [
+        {"id": "nut_1", "day": 0, "name": {"en": "Basal dose at transplanting", "ur": "منتقلی پر کھاد"}, "detail": {"en": "Well-rotted farmyard manure plus typically 1 bag DAP and 1 bag SOP per acre.", "ur": "گلی سڑی گوبر کی کھاد کے ساتھ عموماً ایک بوری ڈی اے پی اور ایک بوری ایس او پی فی ایکڑ۔"}},
+        {"id": "nut_2", "day": 25, "name": {"en": "Nitrogen split 1", "ur": "یوریا پہلی قسط"}, "detail": {"en": "About half a bag to 1 bag urea per acre.", "ur": "آدھی سے ایک بوری یوریا فی ایکڑ۔"}},
+        {"id": "nut_3", "day": 50, "name": {"en": "Nitrogen split 2 (fruit set)", "ur": "یوریا دوسری قسط (پھل)"}, "detail": {"en": "About half a bag urea per acre; potash supports fruit quality.", "ur": "تقریباً آدھی بوری یوریا فی ایکڑ؛ پوٹاش پھل کا معیار بہتر کرتی ہے۔"}},
+        {"id": "nut_4", "day": 75, "name": {"en": "Urea and potash during picking", "ur": "یوریا اور پوٹاش (توڑائی کے دوران)"}, "detail": {"en": "After the first pickings, about half a bag urea and half a bag SOP per acre keep fruit size and quality.", "ur": "پہلی توڑائیوں کے بعد تقریباً آدھی بوری یوریا اور آدھی بوری ایس او پی فی ایکڑ ڈالیں تاکہ پھل کا سائز اور معیار برقرار رہے۔"}}
+      ],
+      "watch": {
+        "tillering": [{"en": "Whitefly", "ur": "سفید مکھی"}],
+        "heading": [{"en": "Leaf curl virus", "ur": "پتا مروڑ وائرس"}, {"en": "Early blight", "ur": "اگیتا جھلساؤ"}, {"en": "Fruit borer", "ur": "پھل کی سنڈی"}],
+        "maturity": [{"en": "Late blight", "ur": "پچھیتا جھلساؤ"}, {"en": "Fruit borer", "ur": "پھل کی سنڈی"}]
+      }
+    },
+    "chilli": {
+      "app_crop": "Chilli",
+      "name": {"en": "Chilli", "ur": "مرچ"},
+      "season": "vegetable",
+      "day0": "transplanting",
+      "duration_days": [150, 210],
+      "germination_temp_c": [18, 32],
+      "sowing": {
+        "Punjab": [{"season": "spring", "start": "02-15", "best_end": "03-15", "end": "03-31"}],
+        "Sindh": [{"season": "spring", "start": "01-15", "best_end": "02-15", "end": "03-01"}],
+        "KPK": [{"season": "spring", "start": "03-01", "best_end": "03-31", "end": "04-15"}]
+      },
+      "late_note": {"en": "Late chilli flowers in peak heat and suffers more leaf curl virus.", "ur": "پچھیتی مرچ کو سخت گرمی میں پھول آتے ہیں اور پتا مروڑ وائرس زیادہ لگتا ہے۔"},
+      "stages": [
+        {"code": "sowing", "from": 0, "to": 10, "name": {"en": "Transplanting", "ur": "پنیری کی منتقلی"}, "tip": {"en": "Transplant healthy 6-8 week seedlings on ridges in the evening.", "ur": "6 سے 8 ہفتے کی صحت مند پنیری شام کو پٹڑیوں پر لگائیں۔"}},
+        {"code": "germination", "from": 10, "to": 30, "name": {"en": "Establishment", "ur": "جڑ پکڑنا"}, "tip": {"en": "Light irrigation every 5-7 days; avoid waterlogging (root rot).", "ur": "ہر 5 سے 7 دن ہلکا پانی؛ پانی کھڑا نہ ہونے دیں (جڑ گلنا)۔"}},
+        {"code": "tillering", "from": 30, "to": 60, "name": {"en": "Vegetative growth", "ur": "بڑھوتری"}, "tip": {"en": "Remove plants with curled leaves early; control thrips and mites.", "ur": "مڑے پتوں والے پودے جلد نکالیں؛ تھرپس اور جوؤں کو قابو کریں۔"}},
+        {"code": "heading", "from": 60, "to": 100, "name": {"en": "Flowering and fruit set", "ur": "پھول اور پھل"}, "tip": {"en": "Avoid water stress; flower drop rises above 35 C.", "ur": "پانی کی کمی نہ ہونے دیں؛ 35 ڈگری سے زیادہ گرمی میں پھول گرتے ہیں۔"}},
+        {"code": "maturity", "from": 100, "to": 150, "name": {"en": "Fruit maturity", "ur": "پھل پکنا"}, "tip": {"en": "Pick green for fresh markets or red for drying.", "ur": "تازہ منڈی کے لیے سبز اور سکھانے کے لیے سرخ مرچ توڑیں۔"}},
+        {"code": "harvest", "from": 150, "to": 210, "name": {"en": "Picking", "ur": "توڑائی"}, "tip": {"en": "Dry red chilli on clean sheets, never on bare ground (aflatoxin).", "ur": "سرخ مرچ صاف چادروں پر سکھائیں، کبھی ننگی زمین پر نہیں (افلاٹاکسن)۔"}}
+      ],
+      "irrigations": [
+        {"id": "irr_1", "day": 0, "critical": true, "name": {"en": "Irrigation at transplanting", "ur": "منتقلی پر پانی"}},
+        {"id": "irr_2", "day": 7, "critical": true, "name": {"en": "Establishment irrigation", "ur": "جڑ پکڑنے کا پانی"}},
+        {"id": "irr_3", "day": 18, "critical": false, "name": {"en": "Irrigation", "ur": "پانی"}},
+        {"id": "irr_4", "day": 30, "critical": false, "name": {"en": "Irrigation", "ur": "پانی"}},
+        {"id": "irr_5", "day": 42, "critical": false, "name": {"en": "Irrigation", "ur": "پانی"}},
+        {"id": "irr_6", "day": 55, "critical": false, "name": {"en": "Irrigation", "ur": "پانی"}},
+        {"id": "irr_7", "day": 65, "critical": true, "name": {"en": "Flowering irrigation", "ur": "پھول کا پانی"}},
+        {"id": "irr_8", "day": 75, "critical": true, "name": {"en": "Fruit set irrigation", "ur": "پھل بننے کا پانی"}},
+        {"id": "irr_9", "day": 85, "critical": true, "name": {"en": "Fruit irrigation", "ur": "پھل کا پانی"}},
+        {"id": "irr_10", "day": 98, "critical": false, "name": {"en": "Fruit irrigation", "ur": "پھل کا پانی"}},
+        {"id": "irr_11", "day": 112, "critical": false, "name": {"en": "Fruit irrigation", "ur": "پھل کا پانی"}}
+      ],
+      "nutrients": [
+        {"id": "nut_1", "day": 0, "name": {"en": "Basal dose at transplanting", "ur": "منتقلی پر کھاد"}, "detail": {"en": "Farmyard manure plus typically 1 bag DAP and 1 bag SOP per acre.", "ur": "گوبر کی کھاد کے ساتھ عموماً ایک بوری ڈی اے پی اور ایک بوری ایس او پی فی ایکڑ۔"}},
+        {"id": "nut_2", "day": 30, "name": {"en": "Nitrogen split 1", "ur": "یوریا پہلی قسط"}, "detail": {"en": "About half a bag to 1 bag urea per acre.", "ur": "آدھی سے ایک بوری یوریا فی ایکڑ۔"}},
+        {"id": "nut_3", "day": 60, "name": {"en": "Nitrogen split 2 (flowering)", "ur": "یوریا دوسری قسط (پھول)"}, "detail": {"en": "About half a bag urea per acre.", "ur": "تقریباً آدھی بوری یوریا فی ایکڑ۔"}},
+        {"id": "nut_4", "day": 90, "name": {"en": "Nitrogen split 3 (fruiting)", "ur": "یوریا تیسری قسط (پھل لگنے پر)"}, "detail": {"en": "About half a bag urea per acre after the first picking keeps the plants bearing.", "ur": "پہلی توڑائی کے بعد تقریباً آدھی بوری یوریا فی ایکڑ ڈالیں تاکہ پودے پھل دیتے رہیں۔"}}
+      ],
+      "watch": {
+        "tillering": [{"en": "Thrips and mites", "ur": "تھرپس اور جوئیں"}, {"en": "Leaf curl virus", "ur": "پتا مروڑ وائرس"}],
+        "heading": [{"en": "Fruit rot and dieback", "ur": "پھل گلنا اور سوکا"}, {"en": "Powdery mildew", "ur": "سفوفی پھپھوندی"}]
+      }
+    },
+    "onion": {
+      "app_crop": "Onion",
+      "name": {"en": "Onion", "ur": "پیاز"},
+      "season": "rabi",
+      "day0": "transplanting",
+      "duration_days": [110, 140],
+      "germination_temp_c": [10, 30],
+      "sowing": {
+        "Punjab": [{"season": "rabi", "start": "12-15", "best_end": "01-20", "end": "01-31"}],
+        "Sindh": [{"season": "rabi", "start": "10-01", "best_end": "11-15", "end": "12-01"}],
+        "KPK": [{"season": "rabi", "start": "12-01", "best_end": "01-10", "end": "01-25"}]
+      },
+      "late_note": {"en": "Late onion bulbs in long hot days and gives small bulbs.", "ur": "پچھیتا پیاز لمبے گرم دنوں میں گانٹھ بناتا ہے اور گانٹھیں چھوٹی رہتی ہیں۔"},
+      "stages": [
+        {"code": "sowing", "from": 0, "to": 10, "name": {"en": "Transplanting", "ur": "پنیری کی منتقلی"}, "tip": {"en": "Transplant 6-8 week seedlings about 4 inches apart; irrigate right after.", "ur": "6 سے 8 ہفتے کی پنیری تقریباً 4 انچ فاصلے پر لگائیں اور فوراً پانی دیں۔"}},
+        {"code": "germination", "from": 10, "to": 30, "name": {"en": "Establishment", "ur": "جڑ پکڑنا"}, "tip": {"en": "Keep the top soil moist; weed by hand early.", "ur": "اوپر کی مٹی نم رکھیں؛ شروع میں ہاتھ سے گوڈی کریں۔"}},
+        {"code": "tillering", "from": 30, "to": 60, "name": {"en": "Leaf growth", "ur": "پتوں کی بڑھوتری"}, "tip": {"en": "Give nitrogen splits now; watch for thrips in dry weather.", "ur": "اس وقت یوریا کی قسطیں دیں؛ خشک موسم میں تھرپس پر نظر رکھیں۔"}},
+        {"code": "heading", "from": 60, "to": 100, "name": {"en": "Bulb formation", "ur": "گانٹھ بننا"}, "tip": {"en": "Regular light irrigation; no nitrogen after bulbing starts. Purple blotch spreads in humid weather.", "ur": "باقاعدہ ہلکا پانی؛ گانٹھ بننے کے بعد یوریا نہ ڈالیں۔ مرطوب موسم میں جامنی دھبے پھیلتے ہیں۔"}},
+        {"code": "maturity", "from": 100, "to": 110, "name": {"en": "Maturity", "ur": "پکنا"}, "tip": {"en": "Stop irrigation when tops start falling over.", "ur": "پتے گرنے لگیں تو پانی بند کر دیں۔"}},
+        {"code": "harvest", "from": 110, "to": 140, "name": {"en": "Lifting", "ur": "کھدائی"}, "tip": {"en": "Cure bulbs in shade for 7-10 days before storage or sale.", "ur": "ذخیرہ یا فروخت سے پہلے گانٹھیں 7 سے 10 دن سائے میں سکھائیں۔"}}
+      ],
+      "irrigations": [
+        {"id": "irr_1", "day": 0, "critical": true, "name": {"en": "Irrigation at transplanting", "ur": "منتقلی پر پانی"}},
+        {"id": "irr_2", "day": 8, "critical": true, "name": {"en": "Establishment irrigation", "ur": "جڑ پکڑنے کا پانی"}},
+        {"id": "irr_3", "day": 20, "critical": false, "name": {"en": "Irrigation", "ur": "پانی"}},
+        {"id": "irr_4", "day": 32, "critical": false, "name": {"en": "Irrigation", "ur": "پانی"}},
+        {"id": "irr_5", "day": 45, "critical": false, "name": {"en": "Irrigation", "ur": "پانی"}},
+        {"id": "irr_6", "day": 58, "critical": true, "name": {"en": "Bulb initiation irrigation", "ur": "گانٹھ بننے کا پانی"}},
+        {"id": "irr_7", "day": 68, "critical": true, "name": {"en": "Bulbing irrigation", "ur": "گانٹھ کا پانی"}},
+        {"id": "irr_8", "day": 78, "critical": true, "name": {"en": "Bulbing irrigation", "ur": "گانٹھ کا پانی"}},
+        {"id": "irr_9", "day": 90, "critical": false, "name": {"en": "Last irrigation", "ur": "آخری پانی"}}
+      ],
+      "nutrients": [
+        {"id": "nut_1", "day": 0, "name": {"en": "Basal dose at transplanting", "ur": "منتقلی پر کھاد"}, "detail": {"en": "Typically 1 bag DAP and 1 bag SOP per acre; potash improves storage.", "ur": "عموماً ایک بوری ڈی اے پی اور ایک بوری ایس او پی فی ایکڑ؛ پوٹاش ذخیرہ کرنے کی صلاحیت بڑھاتی ہے۔"}},
+        {"id": "nut_2", "day": 30, "name": {"en": "Nitrogen split 1", "ur": "یوریا پہلی قسط"}, "detail": {"en": "About 1 bag urea per acre.", "ur": "تقریباً ایک بوری یوریا فی ایکڑ۔"}},
+        {"id": "nut_3", "day": 50, "name": {"en": "Nitrogen split 2", "ur": "یوریا دوسری قسط"}, "detail": {"en": "About half a bag urea per acre, before bulbing starts.", "ur": "گانٹھ بننے سے پہلے تقریباً آدھی بوری یوریا فی ایکڑ۔"}}
+      ],
+      "watch": {
+        "tillering": [{"en": "Thrips", "ur": "تھرپس"}],
+        "heading": [{"en": "Purple blotch", "ur": "جامنی دھبے"}, {"en": "Thrips", "ur": "تھرپس"}]
+      }
+    },
+    "gram": {
+      "app_crop": "Gram",
+      "name": {"en": "Gram (chickpea)", "ur": "چنا"},
+      "season": "rabi",
+      "day0": "sowing",
+      "duration_days": [150, 175],
+      "germination_temp_c": [10, 30],
+      "sowing": {
+        "Punjab": [{"season": "rabi", "start": "10-01", "best_end": "10-31", "end": "11-15"}],
+        "Sindh": [{"season": "rabi", "start": "10-15", "best_end": "11-10", "end": "11-30"}],
+        "KPK": [{"season": "rabi", "start": "10-01", "best_end": "10-25", "end": "11-10"}]
+      },
+      "late_note": {"en": "Late gram makes less growth before winter and meets pod borer in the spring heat.", "ur": "پچھیتا چنا سردی سے پہلے کم بڑھتا ہے اور بہار کی گرمی میں ٹاڈ کی سنڈی کا شکار ہوتا ہے۔"},
+      "stages": [
+        {"code": "sowing", "from": 0, "to": 10, "name": {"en": "Sowing", "ur": "بوائی"}, "tip": {"en": "Sow treated seed in conserved moisture (vatar); about 30-35 kg seed per acre for desi gram.", "ur": "دوائی لگا بیج وتر میں بوئیں؛ دیسی چنے کا تقریباً 30 سے 35 کلو بیج فی ایکڑ۔"}},
+        {"code": "germination", "from": 10, "to": 30, "name": {"en": "Emergence", "ur": "اگاؤ"}, "tip": {"en": "Gram dislikes waterlogging; keep the field level and drained.", "ur": "چنا کھڑا پانی برداشت نہیں کرتا؛ کھیت ہموار اور نکاسی والا رکھیں۔"}},
+        {"code": "tillering", "from": 30, "to": 80, "name": {"en": "Vegetative branching", "ur": "شاخیں اور بڑھوتری"}, "tip": {"en": "Hoe once; cool damp weather favours Ascochyta blight, so check leaves after rain.", "ur": "ایک بار گوڈی کریں؛ ٹھنڈا مرطوب موسم جھلساؤ لاتا ہے، بارش کے بعد پتے دیکھیں۔"}},
+        {"code": "heading", "from": 80, "to": 120, "name": {"en": "Flowering and podding", "ur": "پھول اور پھلیاں"}, "tip": {"en": "If the soil is dry, one light irrigation before flowering helps; avoid irrigating at full flowering. Scout for pod borer.", "ur": "زمین خشک ہو تو پھول سے پہلے ایک ہلکا پانی مفید ہے؛ پورے پھول پر پانی نہ دیں۔ ٹاڈ کی سنڈی دیکھیں۔"}},
+        {"code": "maturity", "from": 120, "to": 150, "name": {"en": "Pod filling and maturity", "ur": "دانہ بننا اور پکنا"}, "tip": {"en": "Leaves turn yellow-brown at maturity; no water now.", "ur": "پکنے پر پتے زرد بھورے ہو جاتے ہیں؛ اب پانی نہیں۔"}},
+        {"code": "harvest", "from": 150, "to": 175, "name": {"en": "Harvest", "ur": "کٹائی"}, "tip": {"en": "Harvest when pods rattle; thresh and dry seed well before storage.", "ur": "پھلیاں کھڑکنے لگیں تو کٹائی کریں؛ ذخیرے سے پہلے دانہ اچھی طرح سکھائیں۔"}}
+      ],
+      "irrigations": [
+        {"id": "irr_1", "day": 70, "critical": false, "name": {"en": "Pre-flowering irrigation (only if dry)", "ur": "پھول سے پہلے پانی (صرف خشکی میں)"}},
+        {"id": "irr_2", "day": 110, "critical": false, "name": {"en": "Pod-filling irrigation (only if dry)", "ur": "پھلیاں بھرنے کا پانی (صرف خشکی میں)"}}
+      ],
+      "nutrients": [
+        {"id": "nut_1", "day": 0, "name": {"en": "Basal dose at sowing", "ur": "بوائی کے وقت کھاد"}, "detail": {"en": "Gram fixes its own nitrogen: typically 1 bag DAP per acre at sowing is enough; rhizobium inoculation helps.", "ur": "چنا اپنی نائٹروجن خود بناتا ہے: بوائی پر عموماً ایک بوری ڈی اے پی فی ایکڑ کافی ہے؛ جراثیمی ٹیکہ (رائزوبیم) مفید ہے۔"}}
+      ],
+      "watch": {
+        "tillering": [{"en": "Ascochyta blight", "ur": "چنے کا جھلساؤ"}, {"en": "Frost", "ur": "کہر"}],
+        "heading": [{"en": "Pod borer", "ur": "ٹاڈ کی سنڈی"}]
+      }
+    },
+    "mustard": {
+      "app_crop": "Mustard",
+      "name": {"en": "Mustard and canola", "ur": "سرسوں اور کینولا"},
+      "season": "rabi",
+      "day0": "sowing",
+      "duration_days": [130, 160],
+      "germination_temp_c": [10, 28],
+      "sowing": {
+        "Punjab": [{"season": "rabi", "start": "09-25", "best_end": "10-20", "end": "10-31"}],
+        "Sindh": [{"season": "rabi", "start": "10-01", "best_end": "10-31", "end": "11-15"}],
+        "KPK": [{"season": "rabi", "start": "09-20", "best_end": "10-15", "end": "10-31"}]
+      },
+      "late_note": {"en": "Late mustard flowers when aphids peak in January-February.", "ur": "پچھیتی سرسوں کو اس وقت پھول آتے ہیں جب جنوری فروری میں تیلا عروج پر ہوتا ہے۔"},
+      "stages": [
+        {"code": "sowing", "from": 0, "to": 7, "name": {"en": "Sowing", "ur": "بوائی"}, "tip": {"en": "Sow 1.5-2 kg seed per acre in lines; thin to 4-6 inches between plants.", "ur": "ڈیڑھ سے دو کلو بیج فی ایکڑ قطاروں میں بوئیں؛ پودوں میں 4 سے 6 انچ فاصلہ رکھیں۔"}},
+        {"code": "germination", "from": 7, "to": 20, "name": {"en": "Emergence", "ur": "اگاؤ"}, "tip": {"en": "Thin and weed 3-4 weeks after sowing.", "ur": "بوائی کے 3 سے 4 ہفتے بعد چھدرائی اور گوڈی کریں۔"}},
+        {"code": "tillering", "from": 20, "to": 60, "name": {"en": "Rosette and branching", "ur": "شاخیں نکلنا"}, "tip": {"en": "First irrigation with nitrogen; watch for painted bug at early growth.", "ur": "پہلے پانی کے ساتھ یوریا دیں؛ شروع میں دھاری دار بگ پر نظر رکھیں۔"}},
+        {"code": "heading", "from": 60, "to": 100, "name": {"en": "Flowering", "ur": "پھول"}, "tip": {"en": "Aphids peak now; spray only above the threshold and in the evening to protect bees.", "ur": "اس وقت تیلا عروج پر ہوتا ہے؛ صرف حد سے زیادہ حملے پر اور شام کو سپرے کریں تاکہ شہد کی مکھیاں بچیں۔"}},
+        {"code": "maturity", "from": 100, "to": 130, "name": {"en": "Pod filling", "ur": "پھلیاں بھرنا"}, "tip": {"en": "Keep moisture at pod filling; frost at podding can damage seed.", "ur": "پھلیاں بھرتے وقت نمی رکھیں؛ اس وقت کہر دانے کو نقصان دیتا ہے۔"}},
+        {"code": "harvest", "from": 130, "to": 160, "name": {"en": "Harvest", "ur": "کٹائی"}, "tip": {"en": "Cut when most pods turn yellow, early morning, to avoid shattering.", "ur": "زیادہ تر پھلیاں پیلی ہوں تو صبح سویرے کاٹیں تاکہ دانے نہ جھڑیں۔"}}
+      ],
+      "irrigations": [
+        {"id": "irr_1", "day": 28, "critical": false, "name": {"en": "First irrigation", "ur": "پہلا پانی"}},
+        {"id": "irr_2", "day": 65, "critical": true, "name": {"en": "Flowering irrigation", "ur": "پھول کا پانی"}},
+        {"id": "irr_3", "day": 95, "critical": true, "name": {"en": "Pod-filling irrigation", "ur": "پھلیاں بھرنے کا پانی"}}
+      ],
+      "nutrients": [
+        {"id": "nut_1", "day": 0, "name": {"en": "Basal dose at sowing", "ur": "بوائی کے وقت کھاد"}, "detail": {"en": "Typically 1 bag DAP and half a bag SOP per acre. Oilseeds need sulphur: SOP or about 100 kg gypsum per acre raises the oil content.", "ur": "عموماً ایک بوری ڈی اے پی اور آدھی بوری ایس او پی فی ایکڑ۔ تیل والی فصل کو گندھک چاہیے: ایس او پی یا تقریباً 100 کلو جپسم فی ایکڑ تیل کی مقدار بڑھاتا ہے۔"}},
+        {"id": "nut_2", "day": 28, "name": {"en": "Nitrogen with first irrigation", "ur": "پہلے پانی کے ساتھ یوریا"}, "detail": {"en": "About 1 bag urea per acre.", "ur": "تقریباً ایک بوری یوریا فی ایکڑ۔"}}
+      ],
+      "watch": {
+        "tillering": [{"en": "Painted bug", "ur": "دھاری دار بگ"}],
+        "heading": [{"en": "Aphids", "ur": "سست تیلا"}],
+        "maturity": [{"en": "Frost", "ur": "کہر"}]
+      }
+    }
+  }
+}

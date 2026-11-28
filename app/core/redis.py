@@ -24,6 +24,8 @@ REELS_FEED_KEY = "reels:feed:{user_id}"
 REELS_TRENDING_KEY = "reels:trending"
 REELS_ADMIN_ANALYTICS_KEY = "reels:admin_analytics"
 RATE_LIMIT_KEY = "ratelimit:{action}:{user_id}"
+ADVISORY_WX_KEY = "advisory:wx:{lat}:{lng}"  # Open-Meteo hourly JSON per 0.1° cell (Module 3 daily job)
+TTL_ADVISORY_WX = 60 * 60
 
 # TTL constants (seconds)
 TTL_WEATHER = 60 * 60 * 3        # 3 hours
