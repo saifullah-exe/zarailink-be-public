@@ -30,7 +30,10 @@ async def health_check():
 
 @app.get("/health/connections")
 async def health_connections():
-    """Test all external service connections."""
+    """Test all external service connections. Public, so it reports only connected/error per service;
+    the error text goes to the server log (audit A3: it used to leak hostnames and driver messages)."""
+    import logging
+    log = logging.getLogger("health")
     results = {}
 
     # Test Redis (Upstash REST — HTTPS port 443)
@@ -42,9 +45,10 @@ async def health_connections():
         )
         await client.set("zarailink:health_check", "ok", ex=60)
         val = await client.get("zarailink:health_check")
-        results["redis"] = {"status": "connected", "test_value": val}
-    except Exception as e:
-        results["redis"] = {"status": "error", "error": str(e)}
+        results["redis"] = {"status": "connected" if val == "ok" else "error"}
+    except Exception:
+        log.exception("health: redis")
+        results["redis"] = {"status": "error"}
 
     # Test Database (Supabase PostgreSQL)
     try:
@@ -56,8 +60,9 @@ async def health_connections():
             result.fetchone()
         await engine.dispose()
         results["database"] = {"status": "connected"}
-    except Exception as e:
-        results["database"] = {"status": "error", "error": str(e)}
+    except Exception:
+        log.exception("health: database")
+        results["database"] = {"status": "error"}
 
     # Test Cloudinary
     try:
@@ -69,9 +74,10 @@ async def health_connections():
             api_secret=settings.cloudinary_api_secret,
         )
         ping = cloudinary.api.ping()
-        results["cloudinary"] = {"status": "connected", "response": ping.get("status", "ok")}
-    except Exception as e:
-        results["cloudinary"] = {"status": "error", "error": str(e)}
+        results["cloudinary"] = {"status": "connected" if ping.get("status", "ok") == "ok" else "error"}
+    except Exception:
+        log.exception("health: cloudinary")
+        results["cloudinary"] = {"status": "error"}
 
     all_ok = all(r["status"] == "connected" for r in results.values())
     return {"status": "all_connected" if all_ok else "partial_failure", "services": results}

@@ -1,3 +1,5 @@
+import asyncio
+
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -21,7 +23,8 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
     try:
         client = get_supabase_client()
-        supabase_user = client.auth.get_user(token)
+        # the Supabase SDK call is blocking HTTP; in a thread it no longer stalls every other request (audit A5)
+        supabase_user = await asyncio.to_thread(client.auth.get_user, token)
         user_id_str = str(supabase_user.user.id)
     except Exception:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")

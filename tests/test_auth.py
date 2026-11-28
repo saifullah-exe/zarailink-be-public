@@ -44,3 +44,32 @@ def test_password_hash_roundtrip_and_rejections():
     assert hash_password("Kisan!2026") != h               # fresh salt every time
     for stored in (None, "", "garbage", "md5$aa$bb", "scrypt$zz$yy"):
         assert not verify_password("Kisan!2026", stored)  # legacy/malformed never matches
+
+
+def test_get_current_user_runs_supabase_off_the_event_loop(monkeypatch):
+    import threading
+    import uuid
+    from types import SimpleNamespace as NS
+    import pytest
+    from fastapi import HTTPException
+    from app.core import auth
+
+    loop_thread, seen = threading.get_ident(), {}
+    uid = uuid.uuid4()
+
+    def get_user(token):
+        seen["thread"] = threading.get_ident()
+        if token != "good":
+            raise ValueError("bad token")
+        return NS(user=NS(id=uid))
+    monkeypatch.setattr(auth, "get_supabase_client", lambda: NS(auth=NS(get_user=get_user)))
+
+    class DB:
+        async def execute(self, _q):
+            return NS(scalars=lambda: NS(first=lambda: NS(id=uid)))
+
+    user = asyncio.run(auth.get_current_user("good", DB()))
+    assert user.id == uid and seen["thread"] != loop_thread  # the blocking SDK call ran in a worker thread
+    with pytest.raises(HTTPException) as e:
+        asyncio.run(auth.get_current_user("bad", DB()))
+    assert e.value.status_code == 401
