@@ -7,7 +7,8 @@ from app.core.auth import get_current_user
 from app.core.database import get_db
 from app.models.user import User
 from app.schemas.deal import DealResponse, DealStatusUpdateRequest, FeedbackCreateRequest, FeedbackResponse
-from app.services import deal_service
+from app.schemas.dispute import DisputeCreate, DisputeOut
+from app.services import deal_service, dispute_service
 
 router = APIRouter()
 
@@ -79,3 +80,17 @@ async def submit_deal_feedback(
         if "Feedback can only be provided for completed deals" in str(e) or "already provided feedback" in str(e):
             raise HTTPException(status_code=409, detail=str(e))
         raise HTTPException(status_code=400, detail=str(e))
+
+
+# ── Module 9 FR9.4: flag a deal as unfulfilled ──
+@router.post("/{deal_id}/dispute", response_model=DisputeOut, status_code=201)
+async def flag_deal(deal_id: uuid.UUID, body: DisputeCreate,
+                    current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    """Either party, within 30 days of confirmation, once per deal. The deal becomes `disputed`."""
+    return await dispute_service.flag(db, deal_id, current_user, body)
+
+
+@router.get("/{deal_id}/dispute", response_model=DisputeOut)
+async def get_deal_dispute(deal_id: uuid.UUID,
+                           current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    return await dispute_service.get_for_deal(db, deal_id, current_user)

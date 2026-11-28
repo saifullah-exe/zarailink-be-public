@@ -9,6 +9,7 @@ from app.models.deal_review import DealReview
 from app.schemas.deal import DealStatusUpdateRequest, FeedbackCreateRequest
 from app.core.redis import get_redis
 from app.services.notification_service import notify
+from app.services import reliability
 
 async def get_deals_for_user(user_id: uuid.UUID, role: str, db: AsyncSession) -> List[Deal]:
     stmt = select(Deal).options(
@@ -54,7 +55,8 @@ async def update_deal_status(deal_id: uuid.UUID, requesting_user_id: uuid.UUID, 
         "completed_by_farmer": ["completed"],
         "completed_by_buyer": ["completed"],
         "completed": [],
-        "cancelled": []
+        "cancelled": [],
+        "disputed": [],  # frozen until an admin dismisses the dispute (dispute_service)
     }
     
     if request.status not in allowed_transitions.get(deal.status, []):
@@ -84,6 +86,8 @@ async def update_deal_status(deal_id: uuid.UUID, requesting_user_id: uuid.UUID, 
     other = deal.buyer_id if requesting_user_id == deal.farmer_id else deal.farmer_id
     title, body = _STATUS_NOTICE[deal.status]
     notify(db, other, "deal_status", title, body, {"deal_id": deal.id, "status": deal.status})
+    if deal.status == "completed":  # FR9.5: a completed deal raises both reliability scores
+        await reliability.recalculate(db, [deal.farmer_id, deal.buyer_id])
     await db.commit()
     await db.refresh(deal)
     return deal

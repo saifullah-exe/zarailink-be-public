@@ -28,3 +28,4 @@ from app.models.contributor_follow import ContributorFollow
 from app.models.notification import Notification
 from app.models.feedback import Feedback
 from app.models.deal_review import DealReview
+from app.models.deal_dispute import DealDispute
