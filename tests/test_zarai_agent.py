@@ -92,7 +92,7 @@ def test_auto_accept_off_and_max_rounds_escalate():
 
 def test_split_not_allowed_counters_full_quantity():
     r = d(3000, qty=20, avail=100, m=mandate(split_order_allowed=False))
-    assert (r.action, r.price, r.quantity, r.reason) == ("counter", 3000, 100, "split_not_allowed")
+    assert (r.action, r.price, r.quantity, r.reason) == ("counter", 2875, 100, "split_not_allowed")  # its own price for all 100
 
 
 def test_deadline_passed_expires():
@@ -102,7 +102,9 @@ def test_deadline_passed_expires():
 def test_alerts():
     assert d(2800, m=mandate(escalation_threshold=2750)).alert_farmer
     assert not d(2700, m=mandate(escalation_threshold=2750)).alert_farmer
-    assert d(1900, now=NOW + timedelta(days=4, hours=12)).alert_farmer
+    # rejecting a lowball or countering in the last day is no reason to wake the farmer (the cron warns once)
+    assert not d(1900, now=NOW + timedelta(days=4, hours=12)).alert_farmer
+    assert not d(2600, now=NOW + timedelta(days=4, hours=12)).alert_farmer
 
 
 def test_never_below_reservation_whatever_the_signals():
@@ -124,7 +126,8 @@ class FakeDB:
 
     async def execute(self, _q):
         v = self.results.pop(0)
-        return NS(scalar=lambda: v, scalars=lambda: NS(first=lambda: v, all=lambda: v if isinstance(v, list) else []))
+        return NS(scalar=lambda: v, all=lambda: v if isinstance(v, list) else [],
+                  scalars=lambda: NS(first=lambda: v, all=lambda: v if isinstance(v, list) else []))
 
     async def get(self, model, id_):
         return self.objs.get((model, id_))
@@ -154,8 +157,9 @@ def world(price, qty=20, m=None, prior=0, counters=0, paused_at=None, monkeypatc
     offer = NegotiationOffer(id=uuid.uuid4(), thread_id=thread.id, proposer_id=buyer.id, offered_price_pkr=price,
                              offered_quantity_maund=qty, status="pending")
     m = m or mandate(created_at=_now() - timedelta(days=5), deadline=_now() + timedelta(days=5))
-    # mandate, escalation lookup, prior agent msgs, agent counters, competing offer, this thread's history
-    results = [m, paused_at] + ([0] if paused_at else []) + [prior, counters, None, []]
+    # mandate, deadline-warning lookup, escalation lookup, prior agent msgs, agent counters, other buyers' offers,
+    # this thread's history
+    results = [m, [], paused_at] + ([0] if paused_at else []) + [prior, counters, [], []]
     db = FakeDB(results, {(User, farmer.id): farmer, (User, buyer.id): buyer})
     return db, thread, listing, offer
 
@@ -234,7 +238,8 @@ def test_deadline_passed_expires_the_listing(monkeypatch):
     db, thread, listing, offer = world(3000, m=m, prior=1)
     other = NS(id=uuid.uuid4(), seller_id=thread.seller_id, buyer_id=uuid.uuid4(), listing_id=listing.id, status="active")
     pend = NegotiationOffer(id=uuid.uuid4(), status="pending")
-    db.results = [m, 1, 0, None, [], [thread, other], 3000.0, [], [pend]]  # ..., open threads, best offer, pendings
+    db.results = [m, [], 1, 0, [], [], [thread, other], 3000.0, [], [pend]]  # ..., open threads, best offer, pendings
+    db.objs[(User, listing.farmer_id)].preferred_language = "en"
     assert run(db, thread, listing, offer, monkeypatch)
     assert listing.status == "expired" and thread.status == other.status == "closed_by_seller"
     assert pend.status == "superseded"
@@ -286,3 +291,80 @@ def test_non_agent_listing_is_left_alone():
     db = FakeDB([])
     asyncio.run(za.after_deal(db, Listing(agent_auto_negotiate=False, status="sold"), uuid.uuid4()))
     assert db.added == []
+
+
+# ── languages, one-tap actions, voice text (FR12.2-12.5, 12.9) ──
+import re
+from app.services import zarai_agent_text as tx
+
+
+def test_every_text_has_matching_placeholders_in_each_language():
+    for key, d in tx.T.items():
+        assert {"en", "ur"} <= d.keys(), key
+        if not key.startswith("b_"):  # farmer-facing: Punjabi and Saraiki too
+            assert {"pa", "skr"} <= d.keys(), key
+        fields = {lang: set(re.findall(r"{(\w+)}", v)) for lang, v in d.items()}
+        assert len({frozenset(f) for f in fields.values()}) == 1, (key, fields)
+
+
+def test_language_names_and_fallbacks():
+    assert [tx.norm(v) for v in ("Saraiki", "seraiki", "PA", "english", None, "fr")] == ["skr", "skr", "pa", "en", "ur", "ur"]
+    assert tx.t("b_sold_title", "skr") == tx.T["b_sold_title"]["ur"]  # buyers: Urdu or English only
+
+
+def test_escalation_alert_in_farmers_language_with_actions_and_voice(monkeypatch):
+    m = mandate(created_at=_now() - timedelta(days=5), deadline=_now() + timedelta(days=5), auto_accept_enabled=False)
+    db, thread, listing, offer = world(3000, m=m, prior=1)
+    db.objs[(User, thread.seller_id)].preferred_language = "skr"
+    assert run(db, thread, listing, offer, monkeypatch)
+    (n,) = [n for n in db.added if isinstance(n, Notification)]
+    assert n.title == tx.T["esc_title"]["skr"] and "3000" in n.body
+    assert n.data_json["offer_id"] == str(offer.id) and n.data_json["actions"] == "accept,reject,counter"
+    assert n.data_json["voice_text"] == n.body and n.data_json["lang"] == "skr"
+
+
+def test_counter_alert_has_no_actions_and_buyer_gets_urdu(monkeypatch):
+    m = mandate(created_at=_now() - timedelta(days=5), deadline=_now() + timedelta(days=5), escalation_threshold=2600)
+    db, thread, listing, offer = world(2600, m=m, prior=1)
+    db.objs[(User, thread.buyer_id)].preferred_language = "pa"
+    assert run(db, thread, listing, offer, monkeypatch)
+    by_type = {n.type: n for n in db.added if isinstance(n, Notification)}
+    assert "actions" not in by_type["agent_escalation"].data_json  # the agent countered: nothing to accept
+    assert by_type["offer_received"].title == tx.T["b_counter_title"]["ur"]
+
+
+def test_mandate_confirmation_in_pakistan_time():
+    m = mandate(deadline=datetime(2026, 12, 5, 19, 0), escalation_threshold=None, split_order_allowed=False)
+    en = tx.mandate_confirmation(m, "Wheat", None, "en")
+    assert "06-12-2026 00:00" in en and "Rs. 3000" in en and "Rs. 2500" in en and "Split orders: no" in en
+    assert "Second contact: no" in en and tx.mandate_confirmation(m, "Wheat", "+923001234567", "pa").count("+923001234567") == 1
+
+
+def test_log_summary():
+    assert za.log_summary("offer", "buyer", "Ali", 2700.0, 10.0, "x", "en") == "Ali offered Rs. 2700/maund for 10 maund"
+    assert za.log_summary("offer", "farmer", "Ali", 2700.0, 10.0, "x", "ur").startswith("آپ نے")
+    assert za.log_summary("text", "agent", "Ali", None, None, "hello", "pa") == "hello"
+
+
+def test_unanswered_alert_goes_to_second_contact_once():
+    farmer = User(id=uuid.uuid4(), full_name="Rana", phone_number="+923001112233", preferred_language="en")
+    contact = User(id=uuid.uuid4(), preferred_language="en")
+    listing = Listing(id=uuid.uuid4(), farmer_id=farmer.id, crop_type="Wheat")
+    esc = Notification(id=uuid.uuid4())
+    db = FakeDB([contact, [esc]], {(User, farmer.id): farmer, (User, contact.id): contact})
+    assert asyncio.run(za.forward_unanswered(db, listing, NS(secondary_contact_phone="+923009998877"), _now())) == 1
+    (n,) = [n for n in db.added if isinstance(n, Notification)]
+    assert (n.user_id, n.type) == (contact.id, "agent_escalation_forwarded")
+    assert "Rana" in n.title and "+923001112233" in n.body and n.data_json["escalation_id"] == str(esc.id)
+    # no second contact -> nothing, and no query
+    db = FakeDB([])
+    assert asyncio.run(za.forward_unanswered(db, listing, NS(secondary_contact_phone=None), _now())) == 0
+
+
+def test_deadline_warning():
+    farmer = User(id=uuid.uuid4(), preferred_language="en")
+    listing = Listing(id=uuid.uuid4(), farmer_id=farmer.id, crop_type="Wheat")
+    db = FakeDB([[listing], 2800.0], {(User, farmer.id): farmer})
+    assert asyncio.run(za.warn_deadlines(db, _now())) == 1
+    (n,) = [n for n in db.added if isinstance(n, Notification)]
+    assert n.type == "agent_escalation" and n.data_json["reason"] == "deadline_near" and "Rs. 2800/maund" in n.body

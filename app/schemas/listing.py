@@ -1,6 +1,6 @@
 from typing import Optional, List
 import uuid
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 class ListingCreateRequest(BaseModel):
@@ -36,9 +36,10 @@ class MandateCreateRequest(BaseModel):
     preferred_price: float = Field(..., gt=0)
     deadline: datetime
     split_order_allowed: bool = False
-    min_buyer_score: float = 3.0
-    escalation_threshold: Optional[float] = None
+    min_buyer_score: float = Field(3.0, ge=0, le=5)  # reliability scores run 0-5; above 5 nobody could buy
+    escalation_threshold: Optional[float] = Field(None, gt=0)
     auto_accept_enabled: bool = True
+    secondary_contact_phone: Optional[str] = Field(None, max_length=20)  # a ZaraiLink user; gets unanswered alerts
     
     @field_validator('preferred_price')
     @classmethod
@@ -50,9 +51,10 @@ class MandateCreateRequest(BaseModel):
     @field_validator('deadline')
     @classmethod
     def check_deadline(cls, v):
-        if v.replace(tzinfo=None) <= datetime.utcnow():
+        naive_utc = v.astimezone(timezone.utc).replace(tzinfo=None) if v.tzinfo else v  # "+05:00" from the app
+        if naive_utc <= datetime.utcnow():
             raise ValueError("Deadline must be in the future")
-        return v
+        return naive_utc  # stored as naive UTC like every other timestamp
 
 class ListingResponse(BaseModel):
     id: uuid.UUID
@@ -91,7 +93,9 @@ class MandateResponse(BaseModel):
     min_buyer_score: float
     escalation_threshold: Optional[float] = None
     auto_accept_enabled: bool
+    secondary_contact_phone: Optional[str] = None
     created_at: datetime
+    confirmation_text: Optional[str] = None  # FR12.3: read aloud by the app, in the farmer's language
     
     model_config = ConfigDict(from_attributes=True)
 

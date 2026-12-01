@@ -42,10 +42,10 @@ async def resolve_dispute(dispute_id: uuid.UUID, body: DisputeResolve,
 
 
 @router.get("/listings/{listing_id}/agent-log")
-async def listing_agent_log(listing_id: uuid.UUID, _: User = Depends(get_current_admin),
+async def listing_agent_log(listing_id: uuid.UUID, lang: str = "en", _: User = Depends(get_current_admin),
                             db: AsyncSession = Depends(get_db)):
-    """SEC-7: the full ZaraiAgent audit trail of any listing."""
+    """SEC-7: the full ZaraiAgent audit trail of any listing (`summary` in `lang`: ur | en | pa | skr)."""
     try:
-        return await zarai_agent.agent_log(db, listing_id, None, admin=True)
+        return await zarai_agent.agent_log(db, listing_id, None, admin=True, lang=lang)
     except LookupError as e:
         raise HTTPException(status_code=404, detail=str(e))

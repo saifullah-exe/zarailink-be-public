@@ -10,7 +10,8 @@ from app.models.zarai_agent_mandate import ZaraiAgentMandate
 from app.models.bid import Bid
 from app.models.deal import Deal
 from app.schemas.listing import ListingCreateRequest, MandateCreateRequest
-from app.services import storage_service
+from app.services import storage_service, zarai_agent
+from app.services.auth import _format_phone
 from app.core.redis import get_redis, cache_delete_pattern
 
 async def create_listing(
@@ -54,17 +55,28 @@ async def configure_mandate(
     if listing.status != 'draft':
         raise ValueError("Cannot modify active listing")
         
+    fields = data.model_dump()
+    phone = (fields.get("secondary_contact_phone") or "").strip()
+    if phone:  # FR12.4: no SMS service, so the second contact must be someone the app can notify
+        phone = _format_phone(phone)
+        contact = await zarai_agent._user_by_phone(db, phone)
+        if not contact:
+            raise ValueError("Secondary contact must be a registered ZaraiLink user")
+        if contact.id == farmer_id:
+            raise ValueError("Secondary contact must be someone other than you")
+    fields["secondary_contact_phone"] = phone or None
+
     result = await db.execute(select(ZaraiAgentMandate).where(ZaraiAgentMandate.listing_id == listing_id))
     mandate = result.scalars().first()
     
     if mandate:
-        for k, v in data.model_dump().items():
+        for k, v in fields.items():
             setattr(mandate, k, v)
     else:
         mandate = ZaraiAgentMandate(
             listing_id=listing_id,
             farmer_id=farmer_id,
-            **data.model_dump()
+            **fields
         )
         db.add(mandate)
         

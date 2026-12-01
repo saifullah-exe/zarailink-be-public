@@ -372,7 +372,8 @@ async def accept_offer(
         _raise_lookup_error(e)
         if str(e) == "You cannot accept your own offer" or str(e) == "Access denied":
             raise HTTPException(status_code=403, detail=str(e))
-        if str(e) == "This offer is no longer available":
+        if str(e) == "This offer is no longer available" or "another buyer just bought" in str(e) \
+                or "no longer for sale" in str(e):
             raise HTTPException(status_code=409, detail=str(e))
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -436,5 +437,6 @@ async def close_thread(
 
 @router.get("/agent/cron/expire", dependencies=[Depends(verify_cron)])
 async def agent_expire_cron(db: AsyncSession = Depends(get_db)):
-    """Module 12: close agent listings whose mandate deadline passed (also done on the next buyer offer)."""
-    return await zarai_agent.expire_due(db)
+    """Module 12 daily sweep: close agent listings whose deadline passed (also done on the next buyer offer),
+    warn farmers with < 24 h left and no deal, forward unanswered alerts to the second contact."""
+    return await zarai_agent.sweep(db)
