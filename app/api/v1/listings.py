@@ -1,7 +1,7 @@
 from typing import Optional, List
 import uuid
 from datetime import date, datetime
-from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form
+from fastapi import APIRouter, Depends, HTTPException, Query, status, UploadFile, File, Form
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.core.auth import get_current_farmer
@@ -11,7 +11,8 @@ from app.schemas.listing import (
     MandateResponse, BidSummaryResponse
 )
 from app.schemas.negotiation import UpdateListingPartitionsRequest
-from app.services import listing_service, zarai_agent
+from app.models.listing import Listing
+from app.services import listing_service, zarai_agent, zarai_agent_text
 
 router = APIRouter()
 
@@ -103,10 +104,17 @@ async def configure_mandate(
 ):
     try:
         mandate = await listing_service.configure_mandate(listing_id, current_farmer.id, body, db)
-        return MandateResponse.model_validate(mandate)
+        listing = await db.get(Listing, listing_id)
+        out = MandateResponse.model_validate(mandate)
+        out.confirmation_text = zarai_agent_text.mandate_confirmation(  # FR12.3: the app reads it aloud
+            mandate, listing.crop_type, mandate.secondary_contact_phone,
+            zarai_agent_text.lang_of(current_farmer))
+        return out
     except ValueError as e:
         if str(e) == "Not found":
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        elif str(e).startswith("Secondary contact"):
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
         elif str(e) == "Forbidden":
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
         else:
@@ -160,12 +168,13 @@ async def respond_to_bid(
 
 
 @router.get("/{listing_id}/agent-log")
-async def get_agent_log(listing_id: uuid.UUID, current_farmer: User = Depends(get_current_farmer),
-                        db: AsyncSession = Depends(get_db)):
+async def get_agent_log(listing_id: uuid.UUID, lang: Optional[str] = Query(None, description="ur | en | pa | skr; default: your language"),
+                        current_farmer: User = Depends(get_current_farmer), db: AsyncSession = Depends(get_db)):
     """Module 12 FR12.9: every offer, counter, acceptance and rejection on this listing, oldest first,
-    with `actor` = buyer | farmer | agent. Owner only."""
+    with `actor` = buyer | farmer | agent and a readable `summary` in the farmer's language. Owner only."""
     try:
-        return await zarai_agent.agent_log(db, listing_id, current_farmer.id)
+        return await zarai_agent.agent_log(db, listing_id, current_farmer.id,
+                                           lang=lang or current_farmer.preferred_language)
     except LookupError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     except PermissionError as e:
