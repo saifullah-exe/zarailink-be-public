@@ -3,7 +3,6 @@ from typing import List
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy import func
-from sqlalchemy.dialects.postgresql import distinct_on
 from app.models.user import User
 from app.models.farm_plot import FarmPlot
 from fastapi import HTTPException
@@ -73,7 +72,7 @@ async def plots_out(plots: List[FarmPlot], db: AsyncSession) -> List[FarmPlotRes
             select(SoilAnalysis).where(SoilAnalysis.farm_plot_id.in_(ids), SoilAnalysis.analysis_type == "lab",
                                        SoilAnalysis.result_json.is_not(None))
             .order_by(SoilAnalysis.farm_plot_id, SoilAnalysis.created_at.desc())
-            .ext(distinct_on(SoilAnalysis.farm_plot_id)))
+            .distinct(SoilAnalysis.farm_plot_id))   # DISTINCT ON; prod pins SQLAlchemy 2.0 (no distinct_on)
         soil = {s.farm_plot_id: s for s in rows.scalars()}
     out = []
     for p in plots:
