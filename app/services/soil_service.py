@@ -178,6 +178,18 @@ async def delete_analysis(db: AsyncSession, user: User, analysis_id: uuid.UUID) 
         raise HTTPException(404, "Soil analysis not found")
 
 
+async def latest_by_plot(db: AsyncSession, plot_ids) -> dict:
+    """{plot id: its latest lab analysis} (the plot list's `latest_soil`, the Module 3 soil steps)."""
+    if not plot_ids:
+        return {}
+    rows = await db.execute(
+        select(SoilAnalysis).where(SoilAnalysis.farm_plot_id.in_(plot_ids), SoilAnalysis.analysis_type == "lab",
+                                   SoilAnalysis.result_json.is_not(None))
+        .order_by(SoilAnalysis.farm_plot_id, SoilAnalysis.created_at.desc())
+        .distinct(SoilAnalysis.farm_plot_id))   # DISTINCT ON; prod pins SQLAlchemy 2.0 (no distinct_on)
+    return {s.farm_plot_id: s for s in rows.scalars()}
+
+
 async def latest_for_plot(db: AsyncSession, plot_id: uuid.UUID) -> Optional[SoilAnalysis]:
     return (await db.execute(select(SoilAnalysis).where(
         SoilAnalysis.farm_plot_id == plot_id, SoilAnalysis.analysis_type == "lab",

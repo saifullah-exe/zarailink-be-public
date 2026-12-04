@@ -128,14 +128,19 @@ async def upsert_action(db: AsyncSession, user: User, crop_id: uuid.UUID, body: 
         act = CropAction(id=body.id, crop_id=crop.id, farmer_id=user.id, **values)
         db.add(act)
     crop.updated_at = _now()
-    kind = {"irrigation": "irrigation", "fertilizer": "fertilizer"}.get(body.action_type)
-    if kind and body.step_id:
-        # the step is done: every reminder of it (due, _soon, _postponed, _late<n>) leaves the active list and is
-        # never pushed (contract §4.5). Expired, not deleted: a deleted row would also drop out of today's push
-        # count and let a 4th push through (found on the live DB 2026-11-28); the id also stops the job re-making it.
+    if kind := L.reminder_kind_of_action(body.action_type, body.step_id, body.notes):
+        # the step is done (or the farmer moved it): every reminder of it (due, _soon, _postponed, _late<n>, _merged,
+        # _closed, and the _m<date> ones of earlier moves) leaves the active list and is never pushed (contract §4).
+        # Matched by the id prefix <kind>_<step>_<crop key>, which no other step shares (the crop key follows the
+        # step id). A move keeps the ids of its own new date. Expired, not deleted: a deleted row would also drop
+        # out of today's push count and let a 4th push through (found on the live DB 2026-11-28); the id also stops
+        # the job re-making it.
+        moved = L.is_move({"type": body.action_type, "notes": body.notes}) and body.scheduled_for
+        keep = f"_m{L.ymd(body.scheduled_for)}" if moved else None
         await db.execute(update(CropAlert).where(
             CropAlert.farmer_id == user.id, CropAlert.dismissed_at.is_(None),
-            CropAlert.id.in_(L.reminder_ids_for(kind, body.step_id, str(crop.id))),
+            CropAlert.id.startswith(L.task_id(kind, body.step_id, str(crop.id)), autoescape=True),
+            *([~CropAlert.id.contains(keep, autoescape=True)] if keep else []),
             or_(CropAlert.valid_until.is_(None), CropAlert.valid_until > func.now()))
             .values(valid_until=_now()))
     await db.flush()

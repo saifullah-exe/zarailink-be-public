@@ -7,9 +7,8 @@ from app.models.user import User
 from app.models.farm_plot import FarmPlot
 from fastapi import HTTPException
 from app.models.crop import Crop
-from app.models.soil_analysis import SoilAnalysis
 from app.schemas.soil import Output
-from app.services.soil_service import overall
+from app.services.soil_service import latest_by_plot, overall
 from app.schemas.user import UserProfileUpdateRequest, FarmPlotCreate, FarmPlotUpdate, FarmPlotResponse, PlotActiveCrop, PlotLatestSoil
 async def get_user_profile(user_id: uuid.UUID, db: AsyncSession) -> User:
     result = await db.execute(select(User).where(User.id == user_id))
@@ -66,14 +65,7 @@ async def plots_out(plots: List[FarmPlot], db: AsyncSession) -> List[FarmPlotRes
     ids = [p.id for p in plots]
     crops = {c.farm_plot_id: c for c in (await db.execute(
         select(Crop).where(*_live_active(ids)).order_by(Crop.created_at))).scalars()} if ids else {}
-    soil = {}
-    if ids:
-        rows = await db.execute(
-            select(SoilAnalysis).where(SoilAnalysis.farm_plot_id.in_(ids), SoilAnalysis.analysis_type == "lab",
-                                       SoilAnalysis.result_json.is_not(None))
-            .order_by(SoilAnalysis.farm_plot_id, SoilAnalysis.created_at.desc())
-            .distinct(SoilAnalysis.farm_plot_id))   # DISTINCT ON; prod pins SQLAlchemy 2.0 (no distinct_on)
-        soil = {s.farm_plot_id: s for s in rows.scalars()}
+    soil = await latest_by_plot(db, ids)
     out = []
     for p in plots:
         r = FarmPlotResponse.model_validate(p)

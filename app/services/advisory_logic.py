@@ -2,14 +2,16 @@
 same id, severity and text as the one the phone makes itself. The phone dedupes its notifications and its alert
 list by alert id, so any drift here means a farmer gets the same warning twice.
 
-  crop_engine.dart   stageOf, outlookFrom, weatherAlerts, pestRiskAlerts, stageAlert, staleAlert, scheduleFor, nextTask
-  crop_notify.dart   taskReminders (irrigation + fertiliser), harvestReminders, reminderIdsFor, pushTypeFor,
-                     notificationCandidates (one weather push per event), pickNotifications (cap, quiet hours)
+  crop_engine.dart     stageOf, outlookFrom, weatherAlerts, pestRiskAlerts, stageAlert, staleAlert, scheduleSteps,
+                       scheduleFor, nextTask, buildDashboard (the task part)
+  crop_protection.dart protectionCourses, problemEventsFromActions, soilTasks
+  crop_notify.dart     taskReminders, _reminder, _foldedOrClosed, harvestReminders, pushTypeFor,
+                       reminderKindOfAction, notificationCandidates (one weather push per event), pickNotifications
   weather_features.dart + DiseaseRules.riskWatch   pest / disease risk
 
-(app repo, lib/features/crop/engine/ and lib/features/disease_detection/context/). Every number comes from
-app/data/crop_calendar.json, a copy of the app's assets/crop_advisory/crop_calendar.json: re-copy it whenever the
-app team changes it. RULES below is only the fallback if that file is missing.
+(app repo, lib/features/crop/; ported from branch `Shahmeer's-Work` @ d9682ae, 2026-12-04). Every number comes from
+app/data/crop_calendar.json and app/data/crop_protection.json, copies of the app's assets/crop_advisory/ files:
+re-copy them whenever the app team changes them. RULES below is only the fallback if the calendar is missing.
 """
 import json
 import math
@@ -35,6 +37,8 @@ RULES = {
     "due_window_days": 3,
     "missed_after_days": 10,
     "stale_after_days": 7,
+    "fertilizer": {"skip_if_rain_next24_mm": 15, "skip_if_rain_last48_mm": 30, "due_window_days": 3,
+                   "last_dose_useful_days": 20},
 }
 
 PUNJAB_CENTRE = (31.1704, 72.7097)
@@ -46,8 +50,9 @@ FROST_SENSITIVE = {"potato", "tomato", "chilli", "gram", "mustard", "onion"}
 def push_type(alert_type: str) -> str:
     """pushTypeFor (crop_notify.dart): FCM data.type for an alert type."""
     return {"pest": "pest_alert", "stage": "crop_stage", "stale": "advisory_stale",
-            "irrigation": "irrigation_reminder", "fertilizer": "fertilizer_reminder",
-            "harvest": "harvest_reminder"}.get(alert_type, "weather_alert")
+            "irrigation": "irrigation_reminder", "fertilizer": "fertilizer_reminder", "harvest": "harvest_reminder",
+            "spray": "protection_reminder", "care": "protection_reminder", "check": "protection_reminder",
+            "soil": "soil_reminder"}.get(alert_type, "weather_alert")
 
 
 def dround(x: float) -> int:
@@ -82,14 +87,23 @@ def stale_id(crop_id: str, idle_days: int) -> str:
 
 
 def task_id(kind: str, step_id: str, crop_id: str, suffix: str = "") -> str:
-    """taskAlertId: <irrigation|fertilizer>_<step>_<crop key>[_soon|_postponed|_late<n>]."""
+    """taskAlertId: <kind>_<step>_<crop key>[_m<yyyymmdd>][_soon|_postponed|_late<n>|_merged|_closed]."""
     return f"{kind}_{step_id}_{crop_key(crop_id)}{suffix}"
 
 
-def reminder_ids_for(kind: str, step_id: str, crop_id: str) -> list[str]:
-    """reminderIdsFor: every reminder id a step can have, so logging the step clears all of them."""
-    return [task_id(kind, step_id, crop_id, s)
-            for s in ("", "_soon", "_postponed", *(f"_late{n}" for n in range(1, 5)))]
+def reminder_kind_of_action(action_type: str, step_id: Optional[str], notes: Optional[str] = None) -> Optional[str]:
+    """reminderKindOfAction, plus a farmer's move (`note` + `reschedule:`) by its step id's prefix, so moving a step
+    also retires the reminders of its old date."""
+    if not step_id:
+        return None
+    if step_id.startswith("soil_"):
+        return "soil"
+    kind = {"irrigation": "irrigation", "fertilizer": "fertilizer", "pesticide": "spray", "treatment": "care",
+            "disease_check": "check"}.get(action_type)
+    if kind is None and action_type == "note" and (notes or "").startswith(RESCHEDULE):
+        kind = next((k for p, k in (("irr_", "irrigation"), ("nut_", "fertilizer"), ("spray_", "spray"),
+                                    ("care_", "care"), ("check_", "check")) if step_id.startswith(p)), None)
+    return kind
 
 
 # ─── Crop calendar (the app team's assets/crop_advisory/crop_calendar.json) ───
@@ -115,6 +129,7 @@ def rules_from_calendar(cal: Optional[dict]) -> dict:
     for k in ("skip_if_rain_next24_mm", "skip_if_rain_last48_mm", "due_window_days", "missed_after_days"):
         if k in ir:
             r[k] = ir[k]
+    r["fertilizer"] = {**RULES["fertilizer"], **(cal.get("fertilizer_rules") or {})}
     if "stale_after_days" in cal:
         r["stale_after_days"] = cal["stale_after_days"]
     return r
@@ -232,10 +247,19 @@ def outlook(j: dict, now_utc: datetime, window_hours: int = 48, heavy_rain_mm: f
     def first(test):
         return next((times[i] for i in ahead if test(i)), None)
 
+    days = []   # today and the next two days (wall-clock dates); today's rain counts from now on
+    for k in range(3):
+        dd = now.date() + timedelta(days=k)
+        idx = [i for i, t in enumerate(times) if t.date() == dd]
+        if idx:
+            days.append({"date": dd, "t_min": extreme(idx, temp, False), "t_max": extreme(idx, temp, True),
+                         "rain": sum_rain([i for i in idx if k or times[i] >= now]),
+                         "wind_max": extreme(idx, wind, True)})
+
     return {"now": now, "rain_next24": sum_rain(ahead24), "rain_last48": sum_rain(last48), "max_rain24": max24,
             "t_min": extreme(ahead, temp, False), "t_max": extreme(ahead, temp, True), "wind_max": extreme(ahead, wind, True),
             "rain_last14": sum_rain(last14), "tmax_mean14": sum(tmaxes) / len(tmaxes) if tmaxes else None,
-            "heavy_at": heavy_at,
+            "heavy_at": heavy_at, "days": days,
             "frost_at": first(lambda i: temp[i] is not None and temp[i] < 4),
             "heat_at": first(lambda i: temp[i] is not None and temp[i] >= 40),
             "wind_at": first(lambda i: wind[i] is not None and wind[i] > 60)}
@@ -356,52 +380,169 @@ def stale_alert(crop_id: str, created_at: datetime, last_action: Optional[dateti
             "valid_until": None}
 
 
-# ─── Schedule that follows the farmer's logged progress (scheduleFor / nextTask) ───
+# ─── Dated steps (scheduleSteps / scheduleFor, crop_engine.dart) ───
+# Every step not done always has a date to act on. A task is a dict:
+#   step {id, day, name{en,ur}, detail?}, kind (irrigation | nutrient | spray | care | check | soil),
+#   due (the date to do it), state, done_on, planned (its date before a missed deadline or the weather moved it;
+#   the farmer's date when they moved it), deadline (planned + due window), reason / mm (weather hold),
+#   shift (days moved from the calendar), rain_expected, merged_into (step), closed, moved (farmer's reason), course.
+# state: done | due | overdue (missed its deadline, has a new date) | postponed (weather, has a new date) |
+#        upcoming | missed (no date of its own: merged_into the next step, or closed too_late | phi | before_tracking).
 
-def schedule_for(spec: dict, sowing: date, actions: list[dict], rules: dict, today: date, kind: str = "irrigation",
-                 rain: Optional[tuple[float, float]] = None, anchors: Optional[dict] = None) -> list[dict]:
-    """kind 'irrigation' | 'nutrient'. actions = this crop's [{type, step_id, completed_at: local date}], oldest
-    first. A step done late / early moves every later step by the same days (±21). `anchors` {calendar day: date}
-    pins fertiliser "with" an irrigation to that irrigation's real date. `rain` = (next 24 h, last 48 h) mm or None
-    (no weather: never postponed). Each task: {step, kind, due, state, done_on, reason, mm, shift}."""
-    steps = spec.get("irrigations" if kind == "irrigation" else "nutrients") or []
-    typ = "irrigation" if kind == "irrigation" else "fertilizer"
-    mine = [a for a in actions if a.get("type") == typ]
-    out, shift = [], 0
-    for s in steps:
-        planned = sowing + timedelta(days=int(s["day"]))
-        due = (anchors or {}).get(int(s["day"])) or planned + timedelta(days=shift)
-        moved = (due - planned).days
-        done = next((a for a in mine if a.get("step_id") == s["id"]), None)
-        if done:
-            out.append({"step": s, "kind": kind, "due": due, "state": "done", "done_on": done["completed_at"],
-                        "reason": None, "mm": None, "shift": moved})
-            shift = max(-MAX_SCHEDULE_SHIFT_DAYS, min(MAX_SCHEDULE_SHIFT_DAYS, (done["completed_at"] - planned).days))
+ACTION_TYPE = {"irrigation": "irrigation", "nutrient": "fertilizer", "spray": "pesticide", "care": "treatment",
+               "check": "disease_check", "soil": "fertilizer"}                       # actionTypeOf
+REMINDER_KIND = {"irrigation": "irrigation", "nutrient": "fertilizer", "spray": "spray", "care": "care",
+                 "check": "check", "soil": "soil"}                                    # reminderKind
+RESCHEDULE = "reschedule:"                                                            # kRescheduleNote
+OPEN_STATES = ("due", "overdue", "postponed")
+CHECK_AFTER_SPRAY_MIN_DAYS = 3                                                        # kCheckAfterSprayMinDays
+
+
+def is_move(a: dict) -> bool:
+    """A farmer moving a step: action `note`, the step's step_id, scheduled_for = the new date."""
+    return a.get("type") == "note" and (a.get("notes") or "").startswith(RESCHEDULE)
+
+
+def _clamp(days: int) -> int:
+    return max(-MAX_SCHEDULE_SHIFT_DAYS, min(MAX_SCHEDULE_SHIFT_DAYS, days))
+
+
+# What the weather allows for one kind (StepWeather): held when rain next 24 h > r24, rain last 48 h >= r48 (reason
+# `why48`) or that day's wind > `wind`; the new date is the first day the same limits allow.
+def irrigation_weather(rules: dict) -> dict:
+    return {"r24": rules["skip_if_rain_next24_mm"], "r48": rules["skip_if_rain_last48_mm"], "why48": "rain_last48",
+            "wind": None}
+
+
+def fertilizer_weather(f: dict) -> dict:
+    return {"r24": f["skip_if_rain_next24_mm"], "r48": f["skip_if_rain_last48_mm"], "why48": "waterlogged",
+            "wind": None}
+
+
+def spray_weather(s: dict) -> dict:
+    return {"r24": s["rain_max_mm"], "r48": math.inf, "why48": None, "wind": s["wind_max_kmh"]}
+
+
+def hold_today(w: dict, o: dict) -> tuple[Optional[str], Optional[float]]:
+    if o["rain_next24"] > w["r24"]:
+        return "rain_next24", o["rain_next24"]
+    if o["rain_last48"] >= w["r48"]:
+        return w["why48"], o["rain_last48"]
+    wind = o["days"][0]["wind_max"] if w["wind"] is not None and o.get("days") else None
+    if wind is not None and wind > w["wind"]:
+        return "wind", wind
+    return None, None
+
+
+def good_day(w: dict, start: date, o: Optional[dict]) -> date:
+    """_goodDay: the first forecast day from `start` within the limits; beyond the forecast, the day after it ends;
+    no weather: `start`."""
+    days = (o or {}).get("days") or []
+    if not days:
+        return start
+    for i, d in enumerate(days):
+        if d["date"] < start:
             continue
-        diff = (due - today).days  # + future, - past
-        if diff > rules["due_window_days"]:
+        soon = o["rain_next24"] if i == 0 else d["rain"]
+        before = o["rain_last48"] if i == 0 else days[i - 1]["rain"] + (days[i - 2]["rain"] if i >= 2 else 0)
+        calm = w["wind"] is None or d["wind_max"] is None or d["wind_max"] <= w["wind"]
+        if soon <= w["r24"] and before < w["r48"] and calm:
+            return d["date"]
+    return max(days[-1]["date"] + timedelta(days=1), start)
+
+
+def _rain_on(w: dict, o: Optional[dict], d: date) -> Optional[float]:
+    return next((x["rain"] for x in (o or {}).get("days") or [] if x["date"] == d and x["rain"] > w["r24"]), None)
+
+
+def schedule_steps(steps: list[dict], start: date, kind: str, actions: list[dict], window: int, today: date,
+                   created: date, o: Optional[dict] = None, w: Optional[dict] = None, merge_late: bool = True,
+                   last_useful=None, anchors: Optional[dict] = None, follow: Optional[dict] = None,
+                   course: Optional[str] = None, closed_after: Optional[str] = None) -> list[dict]:
+    """scheduleSteps. actions = this crop's [{type, step_id, completed_at: local date, scheduled_for, notes}], oldest
+    first. created = the local date the crop was added. last_useful(step, is_last) -> date | None."""
+    typ = ACTION_TYPE[kind]
+    out, shift = [], 0
+    for i, s in enumerate(steps):
+        last = i == len(steps) - 1
+        planned = start + timedelta(days=int(s["day"]))
+        due = (anchors or {}).get(int(s["day"])) or planned + timedelta(days=shift)
+        done = next((a for a in actions if a["type"] == typ and a.get("step_id") == s["id"] and not is_move(a)), None)
+        if done:
+            out.append(_task(s, kind, due, "done", done_on=done["completed_at"], shift=(due - planned).days,
+                             deadline=due + timedelta(days=window), course=course))
+            shift = _clamp((done["completed_at"] - planned).days)
+            continue
+        moves = [a for a in actions if is_move(a) and a.get("step_id") == s["id"] and a.get("scheduled_for")]
+        move = moves[-1] if moves else None        # actions are oldest first: the farmer's latest move
+        if move:
+            due = move["scheduled_for"]
+        diff = (due - today).days                  # + future, - past
+        when, merged, closed = due, None, None
+        if diff > window:
             state = "upcoming"
-        elif diff >= -rules["due_window_days"]:
+        elif diff >= -window:
             state = "due"
-        elif diff >= -rules["missed_after_days"]:
-            state = "overdue"
-        else:
-            state = "missed"
+        else:                                      # past its deadline and not logged
+            nxt = None if last else start + timedelta(days=int(steps[i + 1]["day"]) + shift)
+            limit = last_useful(s, last) if last_useful else None
+            if merge_late and nxt is not None and nxt <= today + timedelta(days=window):
+                state, merged, when = "missed", steps[i + 1], nxt
+            elif move is None and due < created:   # dated before the crop was added: asked once in the app
+                state, closed = "missed", "before_tracking"
+            elif limit is not None and today > limit:
+                state, closed = "missed", closed_after or "too_late"
+            else:
+                state, when = "overdue", good_day(w, today, o) if w else today
         reason = mm = None
-        if kind == "irrigation" and rain is not None and state in ("due", "overdue"):  # FR3.2
-            nxt, last = rain
-            if nxt > rules["skip_if_rain_next24_mm"]:
-                reason, mm = "rain_next24", nxt
-            elif last >= rules["skip_if_rain_last48_mm"]:
-                reason, mm = "rain_last48", last
-            if reason:
-                state = "postponed"
-        out.append({"step": s, "kind": kind, "due": due, "state": state, "done_on": None, "reason": reason, "mm": mm,
-                    "shift": moved})
+        if w and o and state in ("due", "overdue"):
+            r, rain = hold_today(w, o)
+            if r and when <= today:
+                reason, mm, state = r, rain, "postponed"
+                when = max(good_day(w, today, o), due)
+        linked = (follow or {}).get(int(s["day"]))  # given "with" an irrigation that moved: on its new date
+        if linked is not None and state not in ("missed", "upcoming"):
+            when = linked
+        limit = last_useful(s, last) if last_useful else None
+        if limit is not None and state != "missed" and when > limit and kind == "spray":
+            state, closed = "missed", closed_after or "too_late"
+        if state != "missed" and when != planned:  # a new date moves the later steps too, keeping the gaps
+            shift = _clamp((when - planned).days)
+        rain_then = _rain_on(w, o, when) if w and state not in ("postponed", "missed") else None
+        out.append(_task(s, kind, when, state, reason=reason, mm=mm, shift=(due - planned).days, planned=due,
+                         deadline=due + timedelta(days=window), rain_expected=rain_then, merged_into=merged,
+                         closed=closed, moved=move["notes"][len(RESCHEDULE):] if move else None, course=course))
+    for i in range(len(out) - 1, -1, -1):          # folded into the next step: on that step's real date
+        if (m := out[i]["merged_into"]) and (target := next((x for x in out if x["step"]["id"] == m["id"]), None)):
+            out[i]["due"] = target["due"]
     return out
 
 
-OPEN_STATES = ("due", "overdue", "postponed")
+def _task(step, kind, due, state, done_on=None, reason=None, mm=None, shift=0, planned=None, deadline=None,
+          rain_expected=None, merged_into=None, closed=None, moved=None, course=None) -> dict:
+    return {"step": step, "kind": kind, "due": due, "state": state, "done_on": done_on, "reason": reason, "mm": mm,
+            "shift": shift, "planned": planned or due, "deadline": deadline or due, "rain_expected": rain_expected,
+            "merged_into": merged_into, "closed": closed, "moved": moved, "course": course}
+
+
+def schedule_for(spec: dict, sowing: date, created: date, actions: list[dict], rules: dict, today: date,
+                 kind: str = "irrigation", o: Optional[dict] = None, anchors: Optional[dict] = None,
+                 follow: Optional[dict] = None) -> list[dict]:
+    """scheduleFor: irrigation or fertiliser. A last irrigation is useful until a week before harvest; a last dose for
+    `last_dose_useful_days` after its date."""
+    irrigation = kind == "irrigation"
+    f = rules["fertilizer"]
+    harvest_from = sowing + timedelta(days=spec["duration_days"][0])
+
+    def last_useful(s, last):
+        if not last:
+            return None
+        return harvest_from - timedelta(days=7) if irrigation else \
+            sowing + timedelta(days=int(s["day"]) + f["last_dose_useful_days"])
+    return schedule_steps(spec.get("irrigations" if irrigation else "nutrients") or [], sowing, kind, actions,
+                          rules["due_window_days"] if irrigation else f["due_window_days"], today, created, o,
+                          irrigation_weather(rules) if irrigation else fertilizer_weather(f),
+                          last_useful=last_useful, anchors=anchors, follow=follow)
 
 
 def next_task(tasks: list[dict]) -> Optional[dict]:
@@ -410,61 +551,414 @@ def next_task(tasks: list[dict]) -> Optional[dict]:
         next((t for t in tasks if t["state"] == "upcoming"), None)
 
 
-def anchors_from(irrigations: list[dict]) -> dict:
-    """{calendar day: real date} of the irrigations, for the fertiliser schedule."""
-    return {int(t["step"]["day"]): t["done_on"] or t["due"] for t in irrigations}
+# ─── Plant protection (crop_protection.dart; app/data/crop_protection.json) ───
+
+@lru_cache(maxsize=1)
+def protection_book() -> Optional[dict]:
+    """ProtectionBook with the app's defaults filled in."""
+    p = DATA / "crop_protection.json"
+    if not p.exists():
+        return None
+    j = json.loads(p.read_text(encoding="utf-8-sig"))
+    return {"spray": {"due_window_days": 2, "rain_max_mm": 2, "wind_max_kmh": 20, **(j.get("spray_rules") or {})},
+            "care_window": int((j.get("care_rules") or {}).get("due_window_days", 3)),
+            "soil": {"due_window_days": 7, "test_every_years": 3, "test_before_sowing_days": 21,
+                     **(j.get("soil_rules") or {})},
+            "products": j.get("products") or {},
+            "crops": {c: {k: {"sprays": 0, "every_days": 0, "recheck_after_days": 7, "products": [], "care": [],
+                              **v, "key": k} for k, v in probs.items()} for c, probs in (j.get("crops") or {}).items()}}
 
 
-# ─── Deadline reminders (taskReminders / _reminder) ───
+def problem_norm(s: str) -> str:
+    """'Yellow Rust' / 'Yellow_Rust' / 'yellow rust' -> 'yellow rust'."""
+    return re.sub(r"[_\-\s]+", " ", s).strip().lower()
 
-def task_reminder(spec: dict, crop_id: str, t: Optional[dict], today: date, today_start_utc: datetime) -> Optional[dict]:
-    """Green the day before, amber on the due date, amber `_late<n>` every 3 days while not logged, green
-    `_postponed` when FR3.2 holds watering back (fertiliser is never postponed)."""
+
+def find_problem(book: dict, crop_key_: str, label: Optional[str]) -> Optional[dict]:
+    if label is None:
+        return None
+    n = problem_norm(label)
+    return next((p for p in (book["crops"].get(crop_key_) or {}).values()
+                 if problem_norm(p["key"]) == n or problem_norm(p["name"]["en"]) == n), None)
+
+
+def _has_sprays(p: dict) -> bool:
+    return p["sprays"] > 0 and bool(p["products"])
+
+
+def _slug(s: str) -> str:
+    return re.sub(r"^-|-$", "", re.sub(r"[^a-z0-9]+", "-", s.lower()))
+
+
+def events_from_actions(actions: list[dict]) -> list[dict]:
+    """problemEventsFromActions: a farmer's report or check (disease_check) and the cure sheet (treatment with an
+    outcome, no step) as events {at: local datetime, source, label, unsure, healthy, outcome}."""
+    out = []
+    for a in actions:
+        if a["type"] == "disease_check":
+            out.append({"at": a["at"], "source": "report" if a.get("notes") == "reported" else "check",
+                        "label": a.get("disease"), "healthy": a.get("outcome") == "healthy",
+                        "unsure": a.get("disease") is None and a.get("outcome") != "healthy"})
+        elif a["type"] == "treatment" and a.get("step_id") is None and a.get("outcome") is not None:
+            out.append({"at": a["at"], "source": "outcome", "label": a.get("disease"), "outcome": a["outcome"]})
+    return out
+
+
+class _Course:
+    """_Draft: one treatment course while the events are read."""
+
+    def __init__(self, problem: Optional[dict], start: date, source: str, round_: int, previous: Optional[dict]):
+        self.problem, self.start, self.source, self.round, self.previous = problem, start, source, round_, previous
+        self.status, self.closed_at, self.product = "active", None, None
+
+    @property
+    def key(self) -> Optional[str]:
+        return self.problem["key"] if self.problem else None
+
+    @property
+    def id(self) -> str:
+        return f"{_slug(self.problem['key']) if self.problem else 'unclear'}_{ymd(self.start)}"
+
+    def close(self, status: str, at: date):
+        self.status, self.closed_at = status, at
+
+    def sprays_done(self, actions: list[dict]) -> int:
+        # ponytail: this crop's actions only; the phone counts the farmer's other crops too (same course id only when
+        # two crops of one type share the scans), which changes nothing but a rare "healthy" / "not_working" close.
+        return sum(1 for a in actions if a["type"] == "pesticide" and (a.get("step_id") or "").startswith(f"spray_{self.id}_"))
+
+    def choices(self, env: dict) -> list[dict]:
+        """Medicines allowed from the start (harvest - waiting time not passed), rotated by round, another resistance
+        group than last time first."""
+        book = env["book"]
+        everything = [{**book["products"][i], "id": i} for i in self.problem["products"] if i in book["products"]]
+        if not everything:
+            return []
+        r = (self.round - 1) % len(everything)
+        allowed = [p for p in everything[r:] + everything[:r]
+                   if env["harvest_from"] - timedelta(days=int(p.get("phi_days") or 0)) >= self.start]
+        fresh = [p for p in allowed if self.previous is None or p.get("group") != self.previous.get("group")]
+        return fresh + [p for p in allowed if p not in fresh]
+
+    def sprays(self, env: dict) -> list[dict]:
+        p = self.problem
+        if not p or not _has_sprays(p):
+            return []
+        ch = self.choices(env)
+        self.product = ch[0] if ch else None
+        if not self.product:
+            return []
+        prod, n_all = self.product, p["sprays"]
+        steps = [{"id": f"spray_{self.id}_{n}", "day": (n - 1) * p["every_days"], "detail": prod["dose"],
+                  "name": _t(f"Spray {prod['name']['en']}", f"{prod['name']['ur']} کا سپرے") if n_all == 1 else
+                  _t(f"Spray {n} of {n_all}: {prod['name']['en']}", f"سپرے {n} از {n_all}: {prod['name']['ur']}")}
+                 for n in range(1, n_all + 1)]
+        until = env["harvest_from"] - timedelta(days=int(prod.get("phi_days") or 0))
+        b = env["book"]["spray"]
+        return schedule_steps(steps, self.start, "spray", env["actions"], int(b["due_window_days"]), env["today"],
+                              env["created"], env["o"], spray_weather(b), merge_late=False,
+                              last_useful=lambda s, last: until, course=self.id, closed_after="phi")
+
+    def active_until(self, env: dict) -> date:
+        """The day after which seeing it again means it came back."""
+        sp = self.sprays(env)
+        if not sp:
+            return self.start + timedelta(days=self.problem["recheck_after_days"] if self.problem else 3)
+        last = next((t for t in reversed(sp) if t["closed"] is None), sp[0])
+        return (last["done_on"] or last["due"]) + timedelta(days=CHECK_AFTER_SPRAY_MIN_DAYS)
+
+    def build(self, env: dict, events: list[dict]) -> dict:
+        p, hf, tasks = self.problem, env["harvest_from"], []
+        common = dict(today=env["today"], created=env["created"], o=env["o"], merge_late=False,
+                      last_useful=lambda s, last: hf, course=self.id)
+        if p and p["care"]:                       # field work, all in one step, due the day it was found
+            tasks += schedule_steps([{"id": f"care_{self.id}", "day": 0,
+                                      "name": _t(f"{p['name']['en']}: work in the field", f"{p['name']['ur']}: کھیت میں کام"),
+                                      "detail": _t("\n".join(f"• {c['en']}" for c in p["care"]),
+                                                   "\n".join(f"• {c['ur']}" for c in p["care"]))}],
+                                    self.start, "care", env["actions"], env["book"]["care_window"], **common)
+        sp = self.sprays(env)
+        tasks += sp
+        until = self.active_until(env)            # the check: recheck_after_days after the last spray (or the find)
+        check_id = f"check_{self.id}"
+        seen = next((e for e in events if e["source"] != "outcome" and
+                     (e["at"].date() > self.start if not sp else e["at"].date() >= until)), None)
+        name = _t("Scan the leaf again (the last result was not clear)", "پتا دوبارہ اسکین کریں (پچھلا نتیجہ واضح نہیں تھا)") \
+            if p is None else _t(f"Check {p['name']['en']} again: scan a leaf", f"{p['name']['ur']} دوبارہ دیکھیں: پتا اسکین کریں")
+        detail = _t("Take a clear photo of one leaf in daylight. If it is still unclear, ask ZaraiDost or your agriculture officer.",
+                    "دن کی روشنی میں ایک پتے کی صاف تصویر لیں۔ پھر بھی واضح نہ ہو تو زرعی دوست یا محکمہ زراعت کے افسر سے پوچھیں۔") \
+            if p is None else _t("Healthy: the treatment ends. Still there: the next round uses a medicine from another group.",
+                                 "صحت مند: علاج مکمل۔ بیماری باقی: اگلی بار دوسرے گروپ کی دوا دی جائے گی۔")
+        acts = env["actions"] + ([{"type": "disease_check", "step_id": check_id, "completed_at": seen["at"].date()}]
+                                 if seen else [])
+        tasks += schedule_steps([{"id": check_id, "day": p["recheck_after_days"] if p else 0, "name": name, "detail": detail}],
+                                self.start if not sp else until - timedelta(days=CHECK_AFTER_SPRAY_MIN_DAYS),
+                                "check", acts, 3, **common)
+        status = self.status
+        if status == "active" and all(t["state"] == "done" or t["closed"] for t in tasks):
+            status = "finished"
+        return {"id": self.id, "problem": p, "start": self.start, "source": self.source, "round": self.round,
+                "product": self.product, "status": status, "closed_at": self.closed_at,
+                "too_close": bool(p and _has_sprays(p) and not self.product),
+                "tasks": [t for t in tasks if status == "active" or t["state"] == "done"]}
+
+
+def protection_courses(crop: dict, spec: dict, book: dict, events: list[dict], today: date,
+                       o: Optional[dict] = None) -> list[dict]:
+    """protectionCourses: every treatment course of the crop this season, oldest first. events = scans and the
+    farmer's reports / checks / cure sheets ({at: local datetime, source, label, unsure, healthy, outcome})."""
+    day0 = crop["sowing"]
+    env = {"book": book, "actions": crop["actions"], "today": today, "created": crop["created"], "o": o,
+           "harvest_from": day0 + timedelta(days=spec["duration_days"][0])}
+    evs = sorted((e for e in events if e["at"].date() >= day0), key=lambda e: e["at"])
+    drafts: list[_Course] = []
+
+    def open_(p, at, source):
+        k = p["key"] if p else None
+        prev = next((d.product for d in reversed(drafts) if d.key == k and d.product), None)
+        return _Course(p, at, source, sum(1 for d in drafts if d.key == k) + 1, prev)
+
+    for e in evs:
+        at = e["at"].date()
+        if e["source"] == "outcome":
+            for d in [d for d in drafts if d.status == "active" and d.start <= at]:
+                if e.get("outcome") == "cured":
+                    d.close("cured", at)
+                elif e.get("outcome") in ("same", "worse") and d.problem and d.sprays_done(env["actions"]) > 0:
+                    d.close("not_working", at)
+                    drafts.append(open_(d.problem, at, "outcome"))
+            continue
+        if e.get("healthy"):
+            # one healthy leaf right after a diagnosis proves little: it closes a course once a spray was given,
+            # or when there is nothing to spray, or from the check date on
+            for d in [d for d in drafts if d.status == "active" and d.start < at]:
+                p = d.problem
+                check_due = d.start + timedelta(days=p["recheck_after_days"] if p else 0)
+                if p is None or not _has_sprays(p) or d.sprays_done(env["actions"]) > 0 or at >= check_due:
+                    d.close("healthy", at)
+            continue
+        p = None if e.get("unsure") else find_problem(book, spec["key"], e.get("label"))
+        if p is None:
+            if not any(d.problem is None and d.status == "active" for d in drafts):
+                drafts.append(open_(None, at, e["source"]))
+            continue
+        running = next((d for d in reversed(drafts) if d.key == p["key"] and d.status == "active"), None)
+        if running:
+            if at <= running.active_until(env):   # seen again while its course runs: the same infection
+                continue
+            running.close("finished", at)         # came back after the course: a new round
+        drafts.append(open_(p, at, e["source"]))
+    return [d.build(env, evs) for d in drafts]
+
+
+# ─── Soil steps (soilTasks): a soil test when the field has none recent, and the latest report's fixes ───
+
+def _num(v: float) -> str:
+    return str(int(v)) if v == round(v) else f"{v:.1f}"
+
+
+SOIL_TEST = {"id": "soil_test", "day": 0, "name": _t("Get a soil test", "مٹی کا ٹیسٹ کروائیں"), "detail": _t(
+    "Take a soil sample from 8–10 spots of the field (0–15 cm deep), mix it, and take about half a kilo to a soil lab. "
+    "Then scan or type the report in Soil Analysis: the fertiliser doses follow it.",
+    "کھیت کی 8 سے 10 جگہوں سے (0 سے 15 سینٹی میٹر گہرائی) مٹی لیں، ملا کر تقریباً آدھا کلو مٹی لیبارٹری لے جائیں۔ "
+    "پھر رپورٹ مٹی کے تجزیے میں اسکین کریں یا لکھیں: کھاد کی مقدار اسی کے مطابق ہو گی۔")}
+
+
+def soil_tasks(crop: dict, spec: dict, rules: dict, soil: dict, today: date) -> list[dict]:
+    """soil = {last_test: date | None, analysis_id, fixes: [{name, bags_per_acre, kg_per_acre, timing}]} of the crop's
+    plot's latest lab analysis ({} when none). The test is logged as a `note` with step_id soil_test (or by a new
+    analysis), a fix as `fertilizer` with its step id."""
+    day0, added, acts = crop["sowing"], crop["created"], crop["actions"]
+    hf = day0 + timedelta(days=spec["duration_days"][0])
+    last = soil.get("last_test")
+    fresh = last is not None and last >= today - timedelta(days=365 * int(rules["test_every_years"]))
+    test_acts = [{**a, "type": "fertilizer"} for a in acts
+                 if a["type"] == "note" and a.get("step_id") == "soil_test" and not is_move(a)]
+    test_acts += [a for a in acts if is_move(a)]
+    if fresh:
+        test_acts.append({"type": "fertilizer", "step_id": "soil_test", "completed_at": last})
+    window = int(rules["due_window_days"])
+    out = schedule_steps([SOIL_TEST], max(day0 - timedelta(days=int(rules["test_before_sowing_days"])), added),
+                         "soil", test_acts, window, today, crop["created"], merge_late=False,
+                         last_useful=lambda s, l: hf)
+    fixes = soil.get("fixes") or []
+    if fixes:
+        short = re.sub(r"[^A-Za-z0-9]", "", soil.get("analysis_id") or "report")[:8]
+        steps = []
+        for i, f in enumerate(fixes):
+            parts = []
+            if f.get("bags_per_acre") is not None:
+                parts.append((f"{_num(f['bags_per_acre'])} bags per acre", f"{_num(f['bags_per_acre'])} بوری فی ایکڑ"))
+            elif f.get("kg_per_acre") is not None:
+                parts.append((f"{_num(f['kg_per_acre'])} kg per acre", f"{_num(f['kg_per_acre'])} کلو فی ایکڑ"))
+            if f.get("timing"):
+                parts.append((f["timing"], f["timing"]))
+            steps.append({"id": f"soil_fix_{i + 1}_{short}", "day": 0,
+                          "name": _t(f"Soil report: {f['name']}", f"مٹی کی رپورٹ: {f['name']}"),
+                          "detail": _t(" · ".join(x[0] for x in parts), " · ".join(x[1] for x in parts)) if parts else None})
+        out += schedule_steps(steps, max([day0, added] + ([last] if last else [])), "soil", acts, window, today,
+                              crop["created"], merge_late=False, last_useful=lambda s, l: hf - timedelta(days=14))
+    return out
+
+
+def crop_tasks(crop: dict, spec: dict, rules: dict, today: date, o: Optional[dict] = None) -> dict:
+    """The dated steps of buildDashboard. crop = {id, crop_type, sowing, created: local date, actions, events, soil}."""
+    sowing, created, acts = crop["sowing"], crop["created"], crop["actions"]
+    irr = schedule_for(spec, sowing, created, acts, rules, today, "irrigation", o)
+    anchors = {int(t["step"]["day"]): t["done_on"] or t["planned"] for t in irr}   # fertiliser "with" an irrigation
+    follow = {int(t["step"]["day"]): t["due"] for t in irr
+              if not t["done_on"] and t["state"] != "missed" and t["due"] != t["planned"]}
+    nut = schedule_for(spec, sowing, created, acts, rules, today, "nutrient", o, anchors, follow)
+    book = protection_book()
+    courses = protection_courses(crop, spec, book, list(crop.get("events") or []) + events_from_actions(acts),
+                                 today, o) if book else []
+    soil = soil_tasks(crop, spec, book["soil"], crop.get("soil") or {}, today) if book else []
+    return {"irrigations": irr, "nutrients": nut, "courses": courses, "soil": soil,
+            "protection": [t for c in courses if c["status"] == "active" for t in c["tasks"]]}
+
+
+# ─── Step reminders (taskReminders / _reminder / _foldedOrClosed, crop_notify.dart) ───
+
+MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+MONTHS_UR = ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"]
+DO = {"irrigation": ("Water the field", "کھیت کو پانی لگائیں"), "nutrient": ("Apply it", "کھاد ڈالیں"),
+      "spray": ("Spray it on a calm, dry morning or evening", "پرسکون اور خشک صبح یا شام کو سپرے کریں"),
+      "care": ("Do it", "یہ کام کریں"), "check": ("Scan a leaf", "پتا اسکین کریں"), "soil": ("Do it", "یہ کام کریں")}
+
+
+def _on_day(d: date, today: date) -> dict:
+    """'today', 'tomorrow' or 'on 12 Dec'."""
+    n = (d - today).days
+    if n == 0:
+        return _t("today", "آج")
+    if n == 1:
+        return _t("tomorrow", "کل")
+    return _t(f"on {d.day} {MONTHS_EN[d.month - 1]}", f"{d.day} {MONTHS_UR[d.month - 1]} کو")
+
+
+def late_days(t: dict, today: date) -> int:
+    """Days past its (planned) date without being logged."""
+    return 0 if t["state"] == "done" else max((today - t["planned"]).days, 0)
+
+
+def _alert(t: dict, crop_id: str, kind: str, suffix: str, severity: str, title: dict, message: dict,
+           today_start: datetime) -> dict:
+    return {"id": task_id(kind, t["step"]["id"], crop_id, suffix), "crop_id": crop_id, "alert_type": kind,
+            "severity": severity, "title": title, "message": message, "action": None,
+            "valid_until": today_start + timedelta(days=1)}
+
+
+def task_reminder(spec: dict, crop_id: str, t: Optional[dict], today: date, today_start: datetime) -> Optional[dict]:
+    """_reminder: green `_soon` the day before, amber on the date, amber `_late<n>` every 3 days (soil: 7) while not
+    logged (past the deadline: with its new date), green `_postponed` when the weather holds it. `_m<date>` after
+    the crop key when the farmer moved it."""
     if t is None:
         return None
-    days = (t["due"] - today).days
-    state = t["state"]
-    soon = state != "postponed" and days == 1
+    days, state = (t["due"] - today).days, t["state"]
+    soon = state != "postponed" and days == 1 and state != "overdue"
     if state not in OPEN_STATES and not soon:
         return None
-    if state == "due" and days > 1:  # "due" spans ±3 days; remind the day before and from the due date on
+    if state == "due" and days > 1:              # "due" spans ±window; remind the day before and from the date on
         return None
-    irrigation = t["kind"] == "irrigation"
-    kind = "irrigation" if irrigation else "fertilizer"
-    crop_en, crop_ur = spec["name"]["en"], spec["name"]["ur"]
-    step = t["step"]["name"]
-    dose = t["step"].get("detail")
-    late = -days
+    kind, k = REMINDER_KIND[t["kind"]], t["kind"]
+    cen, cur = spec["name"]["en"], spec["name"]["ur"]
+    step, dose = t["step"]["name"], t["step"].get("detail")
+    den, dur = (f" {dose['en']}", f" {dose['ur']}") if dose else ("", "")
     postponed = state == "postponed"
     mm = dround(t["mm"] or 0)
-    is_late = not postponed and days < 0
-    nudge = late // NUDGE_EVERY_DAYS if is_late else 0
-    suffix = "_soon" if soon else ("_postponed" if postponed else (f"_late{nudge}" if nudge > 0 else ""))
-    do_en = "Water the field" if irrigation else "Apply it"
-    do_ur = "کھیت کو پانی لگائیں" if irrigation else "کھاد ڈالیں"
-    if postponed:
-        title = _t(f"{crop_en}: irrigation postponed", f"{crop_ur}: پانی ابھی نہ لگائیں")
-        message = (_t(f"About {mm} mm of rain fell in the last two days. Skip {step['en']} for now.",
-                      f"پچھلے دو دن میں تقریباً {mm} ملی میٹر بارش ہوئی۔ ابھی {step['ur']} نہ لگائیں۔")
-                   if t["reason"] == "rain_last48" else
-                   _t(f"About {mm} mm of rain is expected within a day. Skip {step['en']} and save water.",
-                      f"ایک دن میں تقریباً {mm} ملی میٹر بارش متوقع ہے۔ {step['ur']} نہ لگائیں، پانی بچائیں۔"))
+    late = late_days(t, today)
+    is_late = not postponed and late > 0
+    nudge = late // (7 if k == "soil" else NUDGE_EVERY_DAYS) if is_late else 0
+    suffix = (f"_m{ymd(t['planned'])}" if t["moved"] else "") + \
+        ("_soon" if soon else "_postponed" if postponed else f"_late{nudge}" if nudge > 0 else "")
+    do_en, do_ur = DO[k]
+    on, by = _on_day(t["due"], today), _on_day(t["deadline"], today)
+    if postponed and k != "irrigation":
+        title = _t(f"{cen}: spray postponed", f"{cur}: سپرے ابھی نہ کریں") if k == "spray" else \
+            _t(f"{cen}: fertiliser postponed", f"{cur}: کھاد ابھی نہ ڈالیں")
+        why = {"wind": _t(f"Strong wind (about {mm} km/h) would blow the spray away.",
+                          f"تیز ہوا (تقریباً {mm} کلومیٹر فی گھنٹہ) سپرے اڑا دے گی۔"),
+               "waterlogged": _t(f"About {mm} mm of rain fell in two days; the field is too wet.",
+                                 f"دو دن میں تقریباً {mm} ملی میٹر بارش ہوئی؛ کھیت بہت گیلا ہے۔")}.get(
+            t["reason"], _t(f"About {mm} mm of rain is expected within a day and would wash it off.",
+                            f"ایک دن میں تقریباً {mm} ملی میٹر بارش متوقع ہے جو اسے بہا لے جائے گی۔"))
+        message = _t(f"{why['en']} Skip {step['en']} for now. New date: {on['en']}.",
+                     f"{why['ur']} ابھی {step['ur']} نہ کریں۔ نئی تاریخ: {on['ur']}۔")
+    elif postponed:
+        title = _t(f"{cen}: irrigation postponed", f"{cur}: پانی ابھی نہ لگائیں")
+        message = _t(f"About {mm} mm of rain fell in the last two days. Skip {step['en']} for now. New date: {on['en']}.",
+                     f"پچھلے دو دن میں تقریباً {mm} ملی میٹر بارش ہوئی۔ ابھی {step['ur']} نہ لگائیں۔ نئی تاریخ: {on['ur']}۔") \
+            if t["reason"] == "rain_last48" else \
+            _t(f"About {mm} mm of rain is expected within a day. Skip {step['en']} and save water. New date: {on['en']}.",
+               f"ایک دن میں تقریباً {mm} ملی میٹر بارش متوقع ہے۔ {step['ur']} نہ لگائیں، پانی بچائیں۔ نئی تاریخ: {on['ur']}۔")
     elif soon:
-        title = _t(f"{crop_en}: {step['en']} tomorrow", f"{crop_ur}: کل {step['ur']} کا دن ہے")
-        message = _t("Get ready for tomorrow." + (f" {dose['en']}" if dose else ""),
-                     "کل کے لیے تیاری کر لیں۔" + (f" {dose['ur']}" if dose else ""))
+        title = _t(f"{cen}: {step['en']} tomorrow", f"{cur}: کل {step['ur']} کا دن ہے")
+        message = _t("Get ready for tomorrow." + den, "کل کے لیے تیاری کر لیں۔" + dur)
+    elif state == "overdue":
+        title = _t(f"{cen}: {step['en']} missed its deadline", f"{cur}: {step['ur']} کی آخری تاریخ گزر گئی")
+        message = _t(f"It was due by {by['en']}. New date: {on['en']}. {do_en} then and mark it done; the next dates "
+                     "move with it. If you already did it, mark it done with the real date.",
+                     f"یہ {by['ur']} تک ہونا تھا۔ نئی تاریخ: {on['ur']}۔ اس دن {do_ur} اور ایپ میں درج کریں؛ اگلی تاریخیں "
+                     "بھی اسی حساب سے بدل جائیں گی۔ اگر پہلے کر چکے ہیں تو اصل تاریخ کے ساتھ درج کریں۔")
     elif is_late:
-        title = _t(f"{crop_en}: {step['en']} is {late} days late", f"{crop_ur}: {step['ur']} میں {late} دن کی تاخیر")
-        message = _t(f"{do_en} as soon as you can, then mark it done in the app. If you already did, mark it done so "
-                     "the next dates are set correctly.",
-                     f'جلد از جلد {do_ur}، پھر ایپ میں "کام ہو گیا" دبائیں۔ اگر پہلے کر چکے ہیں تو بھی درج کریں تاکہ اگلی تاریخیں درست ہو جائیں۔')
+        title = _t(f"{cen}: {step['en']} is {late} days late", f"{cur}: {step['ur']} میں {late} دن کی تاخیر")
+        message = _t(f"{do_en} by {by['en']} at the latest, then mark it done in the app. If you already did, mark it "
+                     "done so the next dates are set correctly.",
+                     f'زیادہ سے زیادہ {by["ur"]} تک {do_ur}، پھر ایپ میں "کام ہو گیا" دبائیں۔ اگر پہلے کر چکے ہیں تو بھی '
+                     "درج کریں تاکہ اگلی تاریخیں درست ہو جائیں۔")
+    elif t["moved"]:
+        title = _t(f"{cen}: {step['en']} is due today", f"{cur}: آج {step['ur']} کا دن ہے")
+        message = _t(f"This is the new date you chose. {do_en} and mark it done in the app." + den,
+                     f'یہ آپ کی چنی ہوئی نئی تاریخ ہے۔ {do_ur} اور ایپ میں "کام ہو گیا" دبائیں۔' + dur)
     else:
-        title = _t(f"{crop_en}: {step['en']} is due today", f"{crop_ur}: آج {step['ur']} کا دن ہے")
-        message = _t(f"{do_en} and mark it done in the app." + (f" {dose['en']}" if dose else ""),
-                     f'{do_ur} اور ایپ میں "کام ہو گیا" دبائیں۔' + (f" {dose['ur']}" if dose else ""))
-    return {"id": task_id(kind, t["step"]["id"], crop_id, suffix), "crop_id": crop_id, "alert_type": kind,
-            "severity": "green" if postponed or soon else "amber", "title": title, "message": message, "action": None,
-            "valid_until": today_start_utc + timedelta(days=1)}
+        title = _t(f"{cen}: {step['en']} is due today", f"{cur}: آج {step['ur']} کا دن ہے")
+        message = _t(f"{do_en} and mark it done in the app." + den, f'{do_ur} اور ایپ میں "کام ہو گیا" دبائیں۔' + dur)
+    return _alert(t, crop_id, kind, suffix, "green" if postponed or soon else "amber", title, message, today_start)
+
+
+def folded_or_closed(spec: dict, crop_id: str, t: dict, today: date, today_start: datetime) -> Optional[dict]:
+    """_foldedOrClosed: one note when a step stops having its own date: folded into the next one (amber `_merged`,
+    while that step is between 3 days ago and 7 days ahead), or too late / too close to harvest (green `_closed`,
+    within 14 days of its date)."""
+    if t["state"] != "missed":
+        return None
+    kind = REMINDER_KIND[t["kind"]]
+    cen, cur, step = spec["name"]["en"], spec["name"]["ur"], t["step"]["name"]
+    if (target := t["merged_into"]):
+        days = (t["due"] - today).days
+        if days < -3 or days > 7:
+            return None
+        on = _on_day(t["due"], today)
+        return _alert(t, crop_id, kind, "_merged", "amber",
+                      _t(f"{cen}: {step['en']} was missed", f"{cur}: {step['ur']} رہ گیا"),
+                      _t(f"Its time has passed and the next one is due, so do it together with {target['name']['en']} "
+                         f"{on['en']}. Do not do it twice. If you already did it, mark it done.",
+                         f"اس کا وقت گزر گیا اور اگلا کام آ گیا ہے، اس لیے اسے {target['name']['ur']} کے ساتھ {on['ur']} "
+                         "کریں۔ دو بار نہ کریں۔ اگر کر چکے ہیں تو درج کر دیں۔"), today_start)
+    if t["closed"] in ("too_late", "phi"):
+        if (today - t["planned"]).days > 14:
+            return None
+        if t["closed"] == "phi":
+            return _alert(t, crop_id, kind, "_closed", "green", _t(f"{cen}: do not spray now", f"{cur}: اب سپرے نہ کریں"),
+                          _t(f"{step['en']}: harvest is too close for this medicine's waiting time. Do not spray it; "
+                             "ask ZaraiDost what is safe now.",
+                             f"{step['ur']}: اس دوا کے انتظار کے وقت کے لحاظ سے کٹائی بہت قریب ہے۔ یہ سپرے نہ کریں؛ "
+                             "زرعی دوست سے پوچھیں کہ اب کیا محفوظ ہے۔"), today_start)
+        return _alert(t, crop_id, kind, "_closed", "green",
+                      _t(f"{cen}: too late for {step['en']}", f"{cur}: {step['ur']} کا وقت نکل گیا"),
+                      _t("It no longer helps the crop this season. Follow the next steps in the plan.",
+                         "اس سیزن میں اب اس کا فائدہ نہیں۔ منصوبے کے اگلے کام کریں۔"), today_start)
+    return None
+
+
+def task_reminders(spec: dict, crop_id: str, tasks: dict, today: date, today_start: datetime) -> list[dict]:
+    """taskReminders: the next water and fertiliser step, every open spray / field work / check / soil step, and one
+    note for each step folded or closed: nothing goes quiet without the farmer being told."""
+    every = tasks["irrigations"] + tasks["nutrients"] + tasks["protection"] + tasks["soil"]
+    cands = [next_task(tasks["irrigations"]), next_task(tasks["nutrients"]), *tasks["protection"], *tasks["soil"]]
+    out = [task_reminder(spec, crop_id, t, today, today_start) for t in cands]
+    out += [folded_or_closed(spec, crop_id, t, today, today_start) for t in every]
+    return [a for a in out if a]
 
 
 def harvest_reminders(spec: dict, crop_id: str, st: Optional[dict], today_start_utc: datetime) -> list[dict]:
