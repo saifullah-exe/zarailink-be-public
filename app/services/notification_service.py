@@ -11,6 +11,7 @@ from app.models.notification import Notification
 from app.models.user import User
 from app.schemas.common import CursorPage
 from app.schemas.notification import NotificationOut
+from app.services import notice_text
 from app.services.reel_ranking import decode_cursor, encode_cursor
 
 
@@ -20,6 +21,14 @@ def notify(db: AsyncSession, user_id, type_: str, title: str, body: str, data: O
     data_str = {k: str(v) for k, v in (data or {}).items()}
     db.add(Notification(user_id=user_id, type=type_, title=title, body=body, data_json=data_str))
     db.info.setdefault("pending_push", []).append((user_id, title, body, {**data_str, "type": type_}))
+
+
+async def notify_t(db: AsyncSession, user_id, type_: str, key: str, data: Optional[dict] = None, **kw) -> None:
+    """notify() with the title/body of notice_text `key` in the reader's preferred_language; the push data carries
+    `lang` so the app reads it aloud in the right voice."""
+    lang = notice_text.lang_of(await db.get(User, user_id))
+    notify(db, user_id, type_, notice_text.t(key + "_title", lang, **kw), notice_text.t(key + "_body", lang, **kw),
+           {**(data or {}), "lang": lang})
 
 
 def _out(n: Notification) -> NotificationOut:

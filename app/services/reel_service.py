@@ -72,10 +72,6 @@ async def _invalidate_trending() -> None:
         log.warning("trending cache invalidation failed", exc_info=True)
 
 
-def _notify(db: AsyncSession, user_id, type_: str, title: str, body: str, data: dict) -> None:
-    notification_service.notify(db, user_id, type_, title, body, data)
-
-
 def _mini(u: User) -> ContributorMini:
     return ContributorMini(id=u.id, full_name=u.full_name, profile_photo_url=u.profile_photo_url,
                            is_verified=bool(u.is_verified))
@@ -677,16 +673,15 @@ async def reject(db: AsyncSession, admin: User, reel_id, reason: Optional[str]) 
         raise HTTPException(status_code=409, detail="Reel is already rejected")
     reel.status, reel.rejection_reason, reel.reviewed_at, reel.reviewed_by = "rejected", reason, func.now(), admin.id
     contributor_id, pid = reel.contributor_id, reel.cloudinary_public_id
-    _notify(db, contributor_id, "reel_rejected", "Your video was removed",
-            f'"{reel.title}" was removed: {reason}' if reason else f'"{reel.title}" did not meet our guidelines.',
-            {"reel_id": str(reel.id)})
+    await notification_service.notify_t(db, contributor_id, "reel_rejected",
+                                        "reel_removed_reason" if reason else "reel_removed", {"reel_id": str(reel.id)},
+                                        title=reel.title, reason=reason)
     await db.flush()
     n = (await db.execute(select(func.count()).where(
         Reel.contributor_id == contributor_id, Reel.status == "rejected",
         Reel.reviewed_at >= func.now() - text("interval '30 days'")))).scalar()
     if n == SUSPEND_AFTER_REJECTIONS:  # exactly, so rejections 4, 5... don't repeat the message
-        _notify(db, contributor_id, "contributor_suspended", "Uploads paused",
-                "Uploads paused for 30 days after 3 removed videos.", {})
+        await notification_service.notify_t(db, contributor_id, "contributor_suspended", "uploads_paused")
     await db.commit()  # commit first, then destroy the asset
     if pid:
         await _discard(pid)

@@ -300,7 +300,7 @@ async def handle_buyer_offer(db: AsyncSession, thread: NegotiationThread, listin
             await warn_deadlines(db, now, listing.id)
             if now < _naive_utc(mandate.deadline) and await _paused(db, thread, now):
                 _agent_msg(db, thread, _say("The farmer is deciding on this chat. I have passed your new offer to them.",
-                                            "کسان اس بات چیت پر فیصلہ کر رہے ہیں۔ آپ کی نئی پیشکش ان تک پہنچا دی ہے۔"))
+                                            "کسان اس بات چیت پر فیصلہ کر رہے ہیں۔ آپ کی نئی آفر ان تک پہنچا دی ہے۔"))
                 return False  # waiting for the farmer's answer to an escalation; the farmer gets the offer
             buyer = await db.get(User, thread.buyer_id)
             prior = (await db.execute(select(func.count()).select_from(NegotiationMessage).where(
@@ -340,7 +340,7 @@ async def _act(db, thread, listing, offer, d: Decision) -> None:
     if d.action == "reject":
         offer.status = "rejected"
         _agent_msg(db, thread, _say("This price is far below what the farmer can accept. Please send a higher offer.",
-                                    "یہ قیمت کسان کی قابلِ قبول قیمت سے بہت کم ہے۔ براہ کرم زیادہ قیمت کی پیشکش بھیجیں۔"),
+                                    "یہ قیمت کسان کی قابلِ قبول قیمت سے بہت کم ہے۔ براہ کرم زیادہ قیمت کی آفر بھیجیں۔"),
                    "offer_rejected", offer.id)
         await _tell(db, thread.buyer_id, "offer_rejected", "b_rejected", {"thread_id": thread.id, "offer_id": offer.id})
     elif d.action == "counter":
@@ -355,7 +355,7 @@ async def _act(db, thread, listing, offer, d: Decision) -> None:
             en.append("Another buyer has offered more for this crop."); ur.append("ایک اور خریدار نے اس فصل کی زیادہ قیمت لگائی ہے۔")
         elif "market_price" in d.notes and d.price > p:  # public data: the buyer can check why the ask is higher
             en.append("Today's Punjab mandi price is well above your offer.")
-            ur.append("آج پنجاب کی منڈی کا ریٹ آپ کی پیشکش سے کافی زیادہ ہے۔")
+            ur.append("آج پنجاب کی منڈی کا ریٹ آپ کی آفر سے کافی زیادہ ہے۔")
         if d.reason == "split_not_allowed":
             en.append("The farmer sells the full quantity only."); ur.append("کسان صرف پوری مقدار بیچتے ہیں۔")
         elif d.reason == "leftover_too_small":
@@ -369,7 +369,7 @@ async def _act(db, thread, listing, offer, d: Decision) -> None:
     elif d.action == "accept":
         try:
             async with db.begin_nested():  # lost a race for the quantity -> tell this buyer, don't fail the request
-                _agent_msg(db, thread, _say("Offer accepted! The deal is confirmed.", "پیشکش منظور! سودا طے ہو گیا۔"),
+                _agent_msg(db, thread, _say("Offer accepted! The deal is confirmed.", "آفر منظور! سودا طے ہو گیا۔"),
                            "offer_accepted", offer.id)  # before the deal line; rolled back with it on a lost race
                 await _close(db, thread, listing, offer)
         except ValueError:
@@ -383,7 +383,7 @@ async def _act(db, thread, listing, offer, d: Decision) -> None:
         offer.status = "accepted"
     elif d.action == "escalate":
         _agent_msg(db, thread, _say("I have passed this offer to the farmer to decide.",
-                                    "میں نے یہ پیشکش کسان کو فیصلے کے لیے بھیج دی ہے۔"))
+                                    "میں نے یہ آفر کسان کو فیصلے کے لیے بھیج دی ہے۔"))
     if d.alert_farmer:
         await _alert_farmer(db, thread, p, q, d.reason, offer.id if d.action == "escalate" else None)
 
@@ -443,7 +443,7 @@ async def after_deal(db: AsyncSession, listing: Listing, closed_thread_id: uuid.
             for o in pend:
                 o.status = "superseded"
             _agent_msg(db, th, _say(f"Part of this crop was just sold. {left:g} maund left: please send a new offer.",
-                                    f"اس فصل کا کچھ حصہ ابھی بک گیا۔ {left:g} من باقی ہے، براہ کرم نئی پیشکش بھیجیں۔"))
+                                    f"اس فصل کا کچھ حصہ ابھی بک گیا۔ {left:g} من باقی ہے، براہ کرم نئی آفر بھیجیں۔"))
             await _tell(db, th.buyer_id, "listing_quantity_changed", "b_less",
                         {"thread_id": th.id, "listing_id": listing.id}, left=tx.num(left))
 

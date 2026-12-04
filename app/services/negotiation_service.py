@@ -15,7 +15,7 @@ from app.models.negotiation_message import NegotiationMessage
 from app.models.negotiation_offer import NegotiationOffer
 from app.schemas.negotiation import SendOfferRequest, ConfirmDealRequest
 from app.services import storage_service
-from app.services.notification_service import notify
+from app.services.notification_service import notify_t
 from app.services import zarai_agent
 from app.core.redis import get_redis, cache_delete_pattern
 
@@ -58,9 +58,8 @@ async def get_or_create_thread(listing_id: uuid.UUID, buyer_id: uuid.UUID, db: A
     )
     db.add(new_thread)
     await db.flush()
-    notify(db, listing.farmer_id, "negotiation_started", "New buyer interested",
-           f"A buyer started a negotiation on your {listing.crop_type} listing.",
-           {"thread_id": new_thread.id, "listing_id": listing.id})
+    await notify_t(db, listing.farmer_id, "negotiation_started", "negotiation_started",
+                   {"thread_id": new_thread.id, "listing_id": listing.id}, crop=listing.crop_type)
     await db.commit()
     await db.refresh(new_thread)
     
@@ -289,8 +288,9 @@ async def send_offer(thread_id: uuid.UUID, proposer_id: uuid.UUID, data: SendOff
     handled = proposer_id == thread.buyer_id and await zarai_agent.handle_buyer_offer(db, thread, listing, new_offer)
     if not handled:
         recipient = thread.seller_id if proposer_id == thread.buyer_id else thread.buyer_id
-        notify(db, recipient, "offer_received", "New offer" if proposer_id == thread.buyer_id else "Counter offer",
-               auto_text, {"thread_id": thread.id, "offer_id": new_offer.id})
+        await notify_t(db, recipient, "offer_received", "offer_new" if proposer_id == thread.buyer_id else "offer_counter",
+                       {"thread_id": thread.id, "offer_id": new_offer.id},
+                       p=data.offered_price_pkr, q=data.offered_quantity_maund)
 
     thread.updated_at = datetime.utcnow()
     await db.commit()
@@ -345,9 +345,9 @@ async def accept_offer(offer_id: uuid.UUID, accepting_user_id: uuid.UUID, db: As
     db.add(sys_msg)
     deal_made = await zarai_agent.on_offer_accepted(db, thread, offer, accepting_user_id)
     if not deal_made:
-        notify(db, offer.proposer_id, "offer_accepted", "Your offer was accepted",
-               f"Rs. {offer.offered_price_pkr}/maund for {offer.offered_quantity_maund} maund. Open the chat to finish the deal.",
-               {"thread_id": thread.id, "offer_id": offer.id})
+        await notify_t(db, offer.proposer_id, "offer_accepted", "offer_accepted",
+                       {"thread_id": thread.id, "offer_id": offer.id},
+                       p=offer.offered_price_pkr, q=offer.offered_quantity_maund)
 
     thread.updated_at = datetime.utcnow()
     await db.commit()
@@ -399,8 +399,7 @@ async def reject_offer(offer_id: uuid.UUID, rejecting_user_id: uuid.UUID, db: As
         text_content="Offer declined. You can continue negotiating."
     )
     db.add(sys_msg)
-    notify(db, offer.proposer_id, "offer_rejected", "Your offer was declined",
-           "You can send a new offer in the chat.", {"thread_id": thread.id, "offer_id": offer.id})
+    await notify_t(db, offer.proposer_id, "offer_rejected", "offer_rejected", {"thread_id": thread.id, "offer_id": offer.id})
     
     thread.updated_at = datetime.utcnow()
     await db.commit()
@@ -502,6 +501,7 @@ async def create_deal_from_offer(db: AsyncSession, thread: NegotiationThread, ac
                               text_content=f"Deal confirmed! {summary}", by_agent=by_agent))
     deal.id = deal.id or uuid.uuid4()  # the column default only fires at flush; the notification needs it now
     for uid in (thread.buyer_id, thread.seller_id):
-        notify(db, uid, "deal_confirmed", "Deal confirmed", summary, {"deal_id": deal.id, "thread_id": thread.id})
+        await notify_t(db, uid, "deal_confirmed", "deal_confirmed", {"deal_id": deal.id, "thread_id": thread.id},
+                       p=accepted_offer.offered_price_pkr, q=accepted_offer.offered_quantity_maund, pickup=pickup_address)
     await zarai_agent.after_deal(db, listing, thread.id)  # Module 12 coordinator: tell the other buyers
     return deal

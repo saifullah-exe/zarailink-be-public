@@ -12,7 +12,7 @@ from app.models.deal_dispute import DealDispute
 from app.models.user import User
 from app.schemas.dispute import DisputeAdminOut, DisputeCreate, DisputeOut
 from app.services import reliability
-from app.services.notification_service import notify
+from app.services.notification_service import notify_t
 
 FLAG_WINDOW = timedelta(days=30)            # FR9.4: only within 30 days of confirmation
 NOT_FLAGGABLE = ("completed", "cancelled", "disputed")
@@ -46,9 +46,7 @@ async def flag(db: AsyncSession, deal_id: uuid.UUID, user: User, data: DisputeCr
                           description=data.description or None, previous_status=deal.status)
     db.add(dispute)
     deal.status = "disputed"  # freezes the deal: no status change is allowed from here (deal_service)
-    notify(db, other, "deal_disputed", "Deal flagged as unfulfilled",
-           "The other party reported a problem with this deal. Our team will review it.",
-           {"deal_id": deal.id, "reason": data.reason})
+    await notify_t(db, other, "deal_disputed", "deal_disputed", {"deal_id": deal.id, "reason": data.reason})
     await reliability.recalculate(db, [deal.farmer_id, deal.buyer_id])
     await db.refresh(dispute)
     return dispute
@@ -87,10 +85,8 @@ async def admin_resolve(db: AsyncSession, dispute_id: uuid.UUID, status: str, no
     if status == "dismissed":
         deal.status = d.previous_status  # the deal carries on where it was
     # upheld: the deal stays 'disputed' (final) and the flag keeps counting against the user
-    body = ("The flag on this deal was upheld." if status == "upheld"
-            else "The flag on this deal was dismissed. The deal continues.")
     for uid in (deal.farmer_id, deal.buyer_id):
-        notify(db, uid, "deal_dispute_resolved", "Deal dispute reviewed", body,
-               {"deal_id": deal.id, "dispute_id": d.id, "outcome": status})
+        await notify_t(db, uid, "deal_dispute_resolved", f"dispute_{status}",
+                       {"deal_id": deal.id, "dispute_id": d.id, "outcome": status})
     await reliability.recalculate(db, [deal.farmer_id, deal.buyer_id])
     return _admin_out(d, await db.get(User, d.against_user_id))

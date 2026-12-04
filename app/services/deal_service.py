@@ -8,7 +8,7 @@ from app.models.deal import Deal
 from app.models.deal_review import DealReview
 from app.schemas.deal import DealStatusUpdateRequest, FeedbackCreateRequest
 from app.core.redis import get_redis
-from app.services.notification_service import notify
+from app.services.notification_service import notify_t
 from app.services import reliability
 
 async def get_deals_for_user(user_id: uuid.UUID, role: str, db: AsyncSession) -> List[Deal]:
@@ -84,8 +84,7 @@ async def update_deal_status(deal_id: uuid.UUID, requesting_user_id: uuid.UUID, 
         deal.status = request.status
 
     other = deal.buyer_id if requesting_user_id == deal.farmer_id else deal.farmer_id
-    title, body = _STATUS_NOTICE[deal.status]
-    notify(db, other, "deal_status", title, body, {"deal_id": deal.id, "status": deal.status})
+    await notify_t(db, other, "deal_status", f"ds_{deal.status}", {"deal_id": deal.id, "status": deal.status})
     if deal.status == "completed":  # FR9.5: a completed deal raises both reliability scores
         await reliability.recalculate(db, [deal.farmer_id, deal.buyer_id])
     await db.commit()
@@ -94,14 +93,6 @@ async def update_deal_status(deal_id: uuid.UUID, requesting_user_id: uuid.UUID, 
 
 
 # Sent to the party who did NOT make the change.
-_STATUS_NOTICE = {
-    "ready_for_pickup": ("Ready for pickup", "The farmer marked your order ready for pickup."),
-    "picked_up": ("Order picked up", "The buyer marked the order as picked up."),
-    "completed_by_farmer": ("Please confirm completion", "The farmer marked the deal complete. Confirm it to finish."),
-    "completed_by_buyer": ("Please confirm completion", "The buyer marked the deal complete. Confirm it to finish."),
-    "completed": ("Deal completed", "Both sides confirmed. You can now leave feedback."),
-    "cancelled": ("Deal cancelled", "The other party cancelled this deal."),
-}
 
 async def create_deal_feedback(deal_id: uuid.UUID, reviewer_id: uuid.UUID, request: FeedbackCreateRequest, db: AsyncSession) -> DealReview:
     deal = await get_deal_by_id(deal_id, reviewer_id, db)
