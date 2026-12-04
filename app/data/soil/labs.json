@@ -1,0 +1,265 @@
+{
+ "_source": "Agriculture Department, Government of the Punjab: https://agripunjab.gov.pk/sfri-services (Contact Information of Divisional / District Laboratories), retrieved 2026-12-04. Office landlines only: officers' names, mobiles and e-mails are deliberately left out. phone null = the page lists only a mobile. district key = its letters, lower-cased, in app/data/district_coords.json; distance is measured to that district's centre.",
+ "helpline": "0800-17000",
+ "labs": [
+  {
+   "name": "Rapid Soil Fertility Survey & Soil Testing Institute, Punjab",
+   "kind": "reference",
+   "district": "Lahore",
+   "address": "Lahore",
+   "phone": "042-99233581"
+  },
+  {
+   "name": "Soil and Water Testing Lab for Research",
+   "kind": "divisional",
+   "district": "Lahore",
+   "address": "Thokar Niaz Baig, Lahore",
+   "phone": "042-99233587"
+  },
+  {
+   "name": "Soil and Water Testing Lab for Research",
+   "kind": "divisional",
+   "district": "Faisalabad",
+   "address": "Ayub Agricultural Research Institute, Jhang Road, Faisalabad",
+   "phone": "041-9201805"
+  },
+  {
+   "name": "Soil and Water Testing Lab for Research",
+   "kind": "divisional",
+   "district": "Rawalpindi",
+   "address": "Data Ghunj Buksh, Murree Road, Rawalpindi",
+   "phone": "051-4251546"
+  },
+  {
+   "name": "Soil and Water Testing Lab for Research",
+   "kind": "divisional",
+   "district": "Sargodha",
+   "address": "Behind City Police, Suleman Pura, Sargodha",
+   "phone": "048-3740081"
+  },
+  {
+   "name": "Soil and Water Testing Lab for Research",
+   "kind": "divisional",
+   "district": "Gujranwala",
+   "address": "Opposite Gulshan-e-Iqbal Park, Gujranwala",
+   "phone": "055-9200216"
+  },
+  {
+   "name": "Soil and Water Testing Lab for Research",
+   "kind": "divisional",
+   "district": "Multan",
+   "address": "Old Shuja Abad Road, Multan",
+   "phone": "061-4423568"
+  },
+  {
+   "name": "Soil and Water Testing Lab for Research",
+   "kind": "divisional",
+   "district": "Bahawalpur",
+   "address": "Government Agriculture Research Station, Bahawalpur",
+   "phone": "062-9255218"
+  },
+  {
+   "name": "Soil and Water Testing Lab for Research",
+   "kind": "divisional",
+   "district": "Dera Ghazi Khan",
+   "address": "Near Dar-ul-Aman, Jail Road, Model Bazar, D.G. Khan",
+   "phone": "064-2468222"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Attock",
+   "address": "Near D.H.Q Hospital, Attock",
+   "phone": "057-9316135"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Bahawalnagar",
+   "address": "Haroonabad, Bahawalnagar",
+   "phone": "063-9330001"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Bhakkar",
+   "address": "District Complex, Bhakkar",
+   "phone": "0453-9200375"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Chakwal",
+   "address": "Barani Agricultural Research Institute, Chakwal",
+   "phone": "0543-594515"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Chiniot",
+   "address": "EDO Office, District Complex, Chiniot",
+   "phone": "047-9210173"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Gujrat",
+   "address": "Near Baghdad Colony, G.T. Road, Gujrat",
+   "phone": "053-9260314"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Hafizabad",
+   "address": "Hafizabad",
+   "phone": "0547-640153"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Jhang",
+   "address": "Toba Road, Near Railway Patch, Jhang",
+   "phone": "047-3626160"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Jhelum",
+   "address": "Inside Zila Council, Jhelum",
+   "phone": "0544-9270323"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Kasur",
+   "address": "Zila Katchery, Kasur",
+   "phone": "049-2724607"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Khanewal",
+   "address": "Peoples Colony, Khanewal",
+   "phone": "065-9200111"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Khushab",
+   "address": "Near Sharjah Colony, Opp. Food Bins, Khushab",
+   "phone": "0454-920064"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Layyah",
+   "address": "District Complex, Layyah",
+   "phone": "0606-920279"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Lodhran",
+   "address": "Lodhran",
+   "phone": "0608-363096"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Mandi Bahauddin",
+   "address": "New District Complex, Opposite DPO Office, Mandi Bahauddin",
+   "phone": "0546-560169"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Mianwali",
+   "address": "Near Tehsil Office, Mianwali",
+   "phone": "0459-920094"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Muzaffargarh",
+   "address": "Jhang Road, Muzaffargarh",
+   "phone": "066-9200039"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Narowal",
+   "address": "District Complex, Narowal",
+   "phone": "0542-920176"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Nankana Sahib",
+   "address": "Agricultural Complex near District Court, Nankana Sahib",
+   "phone": null
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Okara",
+   "address": "Okara",
+   "phone": "044-9200267"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Pakpattan",
+   "address": "North side Katchery, Pakpattan",
+   "phone": "0457-352301"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Rahim Yar Khan",
+   "address": "Rahim Yar Khan",
+   "phone": "068-5881188"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Rajanpur",
+   "address": "Rajanpur",
+   "phone": null
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Sahiwal",
+   "address": "Pakpattan Road, Sahiwal",
+   "phone": "040-4400658"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Sheikhupura",
+   "address": "Kiani Road, Sheikhupura",
+   "phone": "056-3614256"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Sialkot",
+   "address": "Pasroor Road, Sialkot",
+   "phone": "048-3540548"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Toba Tek Singh",
+   "address": "Toba Tek Singh",
+   "phone": "0462-514417"
+  },
+  {
+   "name": "Soil and Water Testing Lab",
+   "kind": "district",
+   "district": "Vehari",
+   "address": "Govt. Seed Farm, Vehari",
+   "phone": "067-3364944"
+  }
+ ]
+}

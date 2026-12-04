@@ -285,6 +285,30 @@ T: dict[str, dict[str, str]] = {
     "ec_normal": {"en": "normal", "ur": "معمول کے مطابق", "pa": "ٹھیک", "skr": "ٹھیک"},
     "ec_slightly saline": {"en": "slightly saline", "ur": "ہلکا شور زدہ", "pa": "تھوڑی شوری", "skr": "تھوڑی شوری"},
     "ec_saline": {"en": "saline", "ur": "شور زدہ", "pa": "شوری والی", "skr": "شوری والی"},
+    # report fields the parser can read (soil_parse.py) that had no label yet (2026-12-04)
+    "res_oc_pct": {"en": "Organic carbon", "ur": "نامیاتی کاربن", "pa": "نامیاتی کاربن", "skr": "نامیاتی کاربن"},
+    "res_n_total_pct": {"en": "Total nitrogen", "ur": "کل نائٹروجن", "pa": "کل نائٹروجن", "skr": "کل نائٹروجن"},
+    "res_sat_pct": {"en": "Saturation %", "ur": "سیچوریشن فیصد", "pa": "سیچوریشن فیصد", "skr": "سیچوریشن فیصد"},
+    "res_sar": {"en": "Soil SAR", "ur": "مٹی کا SAR", "pa": "مٹی دا SAR", "skr": "مٹی دا SAR"},
+    "res_esp": {"en": "ESP (sodium %)", "ur": "ESP (سوڈیم فیصد)", "pa": "ESP (سوڈیم فیصد)", "skr": "ESP (سوڈیم فیصد)"},
+    "res_cec": {"en": "CEC", "ur": "CEC", "pa": "CEC", "skr": "CEC"},
+    "res_gypsum_req_t_acre": {"en": "Gypsum requirement", "ur": "جپسم کی ضرورت", "pa": "جپسم دی لوڑ", "skr": "جپسم دی لوڑ"},
+    # report-parse warnings (POST /soil/report/parse)
+    "pw_two_values": {
+        "en": "{name}: the report shows more than one value. The first one, {val}, was used; please check it.",
+        "ur": "{name}: رپورٹ میں ایک سے زیادہ قیمتیں ہیں۔ پہلی قیمت {val} لی گئی ہے؛ براہ کرم اسے دیکھ لیں۔",
+        "pa": "{name}: رپورٹ وچ اک توں ودھ قیمتاں نیں۔ پہلی قیمت {val} لئی گئی اے؛ مہربانی کر کے ایہنوں ویکھ لوو۔",
+        "skr": "{name}: رپورٹ وچ ہک کنوں ودھ قیمتاں ہن۔ پہلی قیمت {val} گھدی ڳئی اے؛ مہربانی کر تے ایکوں ݙیکھ گھنو۔"},
+    "pw_two_depths": {
+        "en": "The report has values for two depths. The top layer (0-15 cm) was used; please check the numbers.",
+        "ur": "رپورٹ میں دو گہرائیوں کی قیمتیں ہیں۔ اوپر والی تہہ (0-15 سینٹی میٹر) کی قیمتیں لی گئی ہیں؛ براہ کرم نمبر دیکھ لیں۔",
+        "pa": "رپورٹ وچ دو ڈونگائیاں دیاں قیمتاں نیں۔ اتلی تہہ (0-15 سینٹی میٹر) دیاں قیمتاں لئیاں گئیاں نیں؛ مہربانی کر کے نمبر ویکھ لوو۔",
+        "skr": "رپورٹ وچ ݙو ڈونگائیاں دیاں قیمتاں ہن۔ اُتلی تہہ (0-15 سینٹی میٹر) دیاں قیمتاں گھدیاں ڳیاں ہن؛ مہربانی کر تے نمبر ݙیکھ گھنو۔"},
+    "pw_not_soil": {
+        "en": "This does not look like a soil test report. Take a clear, straight photo of the whole report, or type the values.",
+        "ur": "یہ مٹی کے ٹیسٹ کی رپورٹ نہیں لگتی۔ پوری رپورٹ کی صاف اور سیدھی تصویر لیں، یا قیمتیں خود لکھیں۔",
+        "pa": "ایہہ مٹی دے ٹیسٹ دی رپورٹ نہیں لگدی۔ پوری رپورٹ دی صاف تے سدھی فوٹو لوو، یا قیمتاں آپ لکھو۔",
+        "skr": "ایہ مٹی دے ٹیسٹ دی رپورٹ کائنی لڳدی۔ پوری رپورٹ دی صاف تے سدھی فوٹو گھنو، یا قیمتاں آپ لکھو۔"},
 }
 
 # needs_input strings the engine emits -> message keys (the engine keeps its codes; the app shows the text)
