@@ -1,6 +1,6 @@
 from typing import Optional, List
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 class UserProfileResponse(BaseModel):
@@ -55,6 +55,30 @@ class FarmPlotCreate(BaseModel):
     gps_lng: Optional[float] = None
     boundary_json: Optional[dict] = None
 
+class FarmPlotUpdate(BaseModel):
+    """PATCH: only the fields sent change; null clears an optional field."""
+    plot_name: Optional[str] = Field(None, min_length=1, max_length=255)
+    area_acres: Optional[float] = Field(None, ge=0, le=100000)
+    soil_type: Optional[str] = Field(None, max_length=100)
+    gps_lat: Optional[float] = Field(None, ge=-90, le=90)
+    gps_lng: Optional[float] = Field(None, ge=-180, le=180)
+    boundary_json: Optional[dict] = None
+
+
+class PlotActiveCrop(BaseModel):
+    crop_id: uuid.UUID
+    crop_type: str
+    variety: Optional[str] = None
+    sowing_date: date
+    growth_stage: Optional[str] = None
+
+
+class PlotLatestSoil(BaseModel):
+    analysis_id: uuid.UUID
+    created_at: datetime
+    overall: Optional[str] = None
+
+
 class FarmPlotResponse(BaseModel):
     id: uuid.UUID
     farmer_id: uuid.UUID
@@ -65,5 +89,7 @@ class FarmPlotResponse(BaseModel):
     gps_lng: Optional[float] = None
     boundary_json: Optional[dict] = None
     created_at: datetime
+    active_crop: Optional[PlotActiveCrop] = None      # the one sown crop on this plot (2026-12-04)
+    latest_soil: Optional[PlotLatestSoil] = None
 
     model_config = ConfigDict(from_attributes=True)
