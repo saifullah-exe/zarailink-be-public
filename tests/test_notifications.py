@@ -1,8 +1,13 @@
+import asyncio
 import json
+import re
 import uuid
+from types import SimpleNamespace
 
-from app.services.deal_service import _STATUS_NOTICE
-from app.services.notification_service import notify
+from app.models.user import User
+from app.services import notice_text
+from app.services.notification_service import notify, notify_t
+from app.services.zarai_agent_text import LANGS
 
 
 class FakeSession:
@@ -13,12 +18,37 @@ class FakeSession:
     def add(self, obj):
         self.added.append(obj)
 
+    async def get(self, model, id_):
+        return getattr(self, "users", {}).get(id_) if model is User else None
+
 
 def test_every_settable_deal_status_has_a_notice():
     # update_deal_status can leave a deal in any of these; a missing key would 500 the status change
     for status in ("ready_for_pickup", "picked_up", "cancelled", "completed", "completed_by_farmer", "completed_by_buyer"):
-        title, body = _STATUS_NOTICE[status]
-        assert title and body
+        for part in ("_title", "_body"):
+            assert all(notice_text.T[f"ds_{status}{part}"][lang] for lang in LANGS)
+
+
+def test_notice_texts_complete_and_placeholders_match():
+    keys = {k.rsplit("_", 1)[0] for k in notice_text.T}
+    for k in keys:
+        assert f"{k}_title" in notice_text.T and f"{k}_body" in notice_text.T
+    for k, d in notice_text.T.items():
+        want = set(re.findall(r"{(\w+)}", d["en"]))
+        for lang in LANGS:
+            assert d[lang] and set(re.findall(r"{(\w+)}", d[lang])) == want, (k, lang)
+
+
+def test_notify_t_uses_the_readers_language():
+    db, uid = FakeSession(), uuid.uuid4()
+    db.users = {uid: SimpleNamespace(preferred_language="pa")}
+    asyncio.run(notify_t(db, uid, "offer_accepted", "offer_accepted", {"offer_id": "o1"}, p=2900.0, q=50))
+    (n,) = db.added
+    assert n.title == notice_text.T["offer_accepted_title"]["pa"] and "2900" in n.body and "2900.0" not in n.body
+    assert n.data_json == {"offer_id": "o1", "lang": "pa"} and db.info["pending_push"][0][1] == n.title
+    # unknown user / language -> Urdu; crop names are translated
+    asyncio.run(notify_t(db, uuid.uuid4(), "negotiation_started", "negotiation_started", crop="Wheat"))
+    assert "گندم" in db.added[-1].body and db.added[-1].data_json["lang"] == "ur"
 
 
 def test_notify_queues_json_safe_data_on_the_session():

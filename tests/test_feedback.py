@@ -89,7 +89,7 @@ def test_resolving_notifies_the_user_once():
     out = asyncio.run(svc.admin_set_status(db, fid, "resolved"))
     assert out.status == "resolved" and out.user_phone == "+923001234567"
     (n,) = db.added
-    assert n.user_id == uid and n.type == "feedback_resolved" and n.data_json == {"feedback_id": str(fid)}
+    assert n.user_id == uid and n.type == "feedback_resolved" and n.data_json == {"feedback_id": str(fid), "lang": "ur"}
     asyncio.run(svc.admin_set_status(db, fid, "resolved"))  # no change -> no second notification
     assert len(db.added) == 1
     with pytest.raises(HTTPException) as e:

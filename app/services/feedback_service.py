@@ -12,7 +12,7 @@ from app.models.feedback import Feedback
 from app.models.user import User
 from app.schemas.feedback import FeedbackAdminOut, FeedbackCreate
 from app.services import storage_service
-from app.services.notification_service import notify
+from app.services.notification_service import notify_t
 
 DAILY_LIMIT = 10                      # per user per rolling 24 h: keeps a stuck "send" button or a script from flooding the table
 MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024
@@ -75,6 +75,6 @@ async def admin_set_status(db: AsyncSession, feedback_id: uuid.UUID, status: str
     if fb.status != status:
         fb.status = status
         if status == "resolved":
-            notify(db, fb.user_id, "feedback_resolved", "Your feedback was resolved",
-                   f"Thank you! We have resolved: {fb.title}", {"feedback_id": fb.id})
+            await notify_t(db, fb.user_id, "feedback_resolved", "feedback_resolved", {"feedback_id": fb.id},
+                           title=fb.title)
     return _admin_out(fb, await db.get(User, fb.user_id))
