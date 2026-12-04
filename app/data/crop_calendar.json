@@ -1,6 +1,6 @@
 {
   "version": "2026-11-16",
-  "note": "Crop lifecycle calendar for SDS Module 3 (Intelligent Crop LifeCycle Management & Advisory). ONE source of truth: the app's on-device advisory engine (lib/features/crop/engine), the ZaraiDost RAG knowledge base (zarai_brain) and the backend scheduled jobs (lib/frontend/module3_crop_advisory_backend.md) all read this file. Day numbers are days after day 0 (`day0` says what day 0 is: sowing, transplanting or nursery sowing). Windows are MM-DD and may wrap over the new year. Figures are general Punjab/Sindh extension guidance (Punjab Agriculture Department, AARI Faisalabad, PARC, Sindh Agriculture Department); doses are per acre and only a starting point - a soil test decides the real dose. Have an agronomist review before release.",
+  "note": "Crop lifecycle calendar for SDS Module 3 (Intelligent Crop LifeCycle Management & Advisory). ONE source of truth: the app's on-device advisory engine (lib/features/crop/engine), the ZaraiDost RAG knowledge base (zarai_brain) and the backend scheduled jobs (lib/frontend/module3_crop_advisory_backend.md) all read this file. Day numbers are days after day 0 (`day0` says what day 0 is: sowing, transplanting or nursery sowing). Windows are MM-DD and may wrap over the new year. Figures are general Punjab/Sindh extension guidance (Punjab Agriculture Department, AARI Faisalabad, PARC, Sindh Agriculture Department); doses are per acre and only a starting point - a soil test decides the real dose.",
   "weather_alerts": {
     "window_hours": 48,
     "rain_24h_mm": {"amber": 20, "red": 50},
@@ -16,6 +16,18 @@
     "due_window_days": 3,
     "missed_after_days": 10,
     "source": "SDS FR3.2: no watering within 24 h of forecast rainfall above 5 mm; Table 2.3: suppress irrigation after heavy rain"
+  },
+  "fertilizer_rules": {
+    "skip_if_rain_next24_mm": 15,
+    "skip_if_rain_last48_mm": 30,
+    "due_window_days": 3,
+    "last_dose_useful_days": 20,
+    "source": "Urea and other top-dressed fertiliser is washed away or lost by heavy rain within a day of applying, and cannot be spread on a waterlogged field. Light rain (below the limit) helps it into the soil. A dose given 'with' an irrigation follows that irrigation's date."
+  },
+  "reschedule": {
+    "max_days_ahead": 14,
+    "reasons": ["rain", "flood", "no_canal_water", "not_available", "no_money", "away", "other"],
+    "source": "The farmer can move any open step (water, fertiliser, spray, soil work) to a new date up to 14 days ahead, with a reason. Later steps of the same kind move with it."
   },
   "stale_after_days": 7,
   "crops": {

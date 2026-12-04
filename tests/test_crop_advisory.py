@@ -29,12 +29,14 @@ def spec(name="Wheat"):
 
 
 def did(typ, step, on):
-    return {"type": typ, "step_id": step, "completed_at": on}
+    return {"type": typ, "step_id": step, "completed_at": on, "at": datetime.combine(on, datetime.min.time())}
 
 
 def crop(name="Wheat", days_ago=0, actions=(), cid=CID):
-    return {"id": cid, "crop_type": name, "sowing": TODAY - timedelta(days=days_ago), "created_at": NOW_UTC,
-            "last_action": None, "actions": list(actions)}
+    """Followed in the app since sowing (like the app tests), so its past steps are not "before tracking"."""
+    sowing = TODAY - timedelta(days=days_ago)
+    return {"id": cid, "crop_type": name, "sowing": sowing, "created": sowing, "created_at": NOW_UTC,
+            "last_action": None, "actions": list(actions), "events": [], "soil": {}}
 
 
 def plan(c, wx=None):
@@ -42,15 +44,22 @@ def plan(c, wx=None):
 
 
 def reminders(c):
-    return [a for a in plan(c)["alerts"] if a["alert_type"] in ("irrigation", "fertilizer")]
+    """Water and fertiliser reminders, without the "do it with the next one" notes (the basal dose, missed at
+    sowing, has its own `_merged` note; lifecycle_progress_test.dart filters it the same way)."""
+    return [a for a in plan(c)["alerts"] if a["alert_type"] in ("irrigation", "fertilizer")
+            and not a["id"].endswith("_merged")]
 
 
-def sched(c, kind="irrigation", rain=None):
-    s = spec(c["crop_type"])
-    irr = L.schedule_for(s, c["sowing"], c["actions"], RULES, TODAY, "irrigation", rain)
-    if kind == "irrigation":
-        return irr
-    return L.schedule_for(s, c["sowing"], c["actions"], RULES, TODAY, "nutrient", anchors=L.anchors_from(irr))
+def wx(next24=0.0, last48=0.0):
+    """An outlook with rain only (the schedule reads rain_next24, rain_last48 and the per-day forecast)."""
+    return {"rain_next24": next24, "rain_last48": last48,
+            "days": [{"date": TODAY + timedelta(days=i), "rain": next24 if i == 0 else 0.0, "wind_max": 10.0}
+                     for i in range(3)]}
+
+
+def sched(c, kind="irrigation", o=None):
+    t = L.crop_tasks(c, spec(c["crop_type"]), RULES, TODAY, o)
+    return t["irrigations" if kind == "irrigation" else "nutrients"]
 
 
 def step(tasks, sid):
@@ -92,19 +101,26 @@ def test_early_irrigation_brings_the_next_forward_and_shift_is_capped():
 def test_fertiliser_with_an_irrigation_follows_it():
     late = IRR1 + timedelta(days=6)
     nut = sched(crop(days_ago=40, actions=[did("irrigation", "irr_1", late)]), "nutrient")
-    assert step(nut, "nut_2")["due"] == late and step(nut, "nut_3")["due"] == IRR2 + timedelta(days=6)
+    n2 = step(nut, "nut_2")              # planned with the late irrigation; not logged for 12 days: renewed to today
+    assert n2["planned"] == late and n2["state"] == "overdue" and n2["due"] == TODAY
+    assert step(nut, "nut_3")["due"] == IRR2 + timedelta(days=6)
 
 
-def test_nothing_logged_calendar_dates_stand():
-    t = step(sched(crop(days_ago=40)), "irr_2")
-    assert t["due"] == IRR2 and t["shift"] == 0
+def test_nothing_logged_the_missed_step_gets_today_and_the_next_moves_with_it():
+    tasks = sched(crop(days_ago=40))                     # irr_1 (day 22) 18 days late, never logged
+    assert step(tasks, "irr_1")["due"] == TODAY and step(tasks, "irr_1")["planned"] == IRR1
+    t = step(tasks, "irr_2")
+    assert t["due"] == IRR2 + timedelta(days=18) and t["shift"] == 18
+    assert step(sched(crop(days_ago=22)), "irr_2")["due"] == TODAY + timedelta(days=28)   # on time: calendar dates
 
 
-def test_states_due_overdue_missed_and_next_task():
+def test_states_due_overdue_and_next_task():
     tasks = sched(crop(days_ago=22))
     assert step(tasks, "irr_1")["state"] == "due" and L.next_task(tasks)["step"]["id"] == "irr_1"
-    assert step(sched(crop(days_ago=26)), "irr_1")["state"] == "overdue"   # 4 days late
-    assert step(sched(crop(days_ago=33)), "irr_1")["state"] == "missed"    # 11 days late
+    late = step(sched(crop(days_ago=26)), "irr_1")                         # 4 days late: past its 3-day deadline
+    assert late["state"] == "overdue" and late["due"] == TODAY             # ... so it gets a new date: today
+    very = step(sched(crop(days_ago=33)), "irr_1")                         # 11 days late: never dropped
+    assert very["state"] == "overdue" and very["due"] == TODAY
     done = sched(crop(days_ago=22, actions=[did("irrigation", "irr_1", TODAY)]))
     assert step(done, "irr_1")["state"] == "done" and L.next_task(done)["step"]["id"] == "irr_2"
 
@@ -128,7 +144,9 @@ def test_on_the_day_amber_with_the_dose():
 def test_not_logged_late_wording_and_a_nudge_every_3_days():
     two = reminders(crop(days_ago=24))[0]
     assert two["id"] == "irrigation_irr_1_aaaa1111" and "2 days late" in two["title"]["en"]
-    assert reminders(crop(days_ago=26))[0]["id"] == "irrigation_irr_1_aaaa1111_late1"
+    late1 = reminders(crop(days_ago=26))[0]                                 # past the deadline: the new date
+    assert late1["id"] == "irrigation_irr_1_aaaa1111_late1" and "missed its deadline" in late1["title"]["en"]
+    assert "New date: today" in late1["message"]["en"]
     assert reminders(crop(days_ago=29))[0]["id"] == "irrigation_irr_1_aaaa1111_late2"
 
 
@@ -140,20 +158,32 @@ def test_not_reminded_two_days_before_and_none_once_done():
     assert not [a for a in logged if "nut_2" in a["id"]]
 
 
-def test_rain_postpones_irrigation_fr32_but_not_fertiliser():
-    tasks = sched(crop(days_ago=22), rain=(12.0, 0.0))
-    t = L.next_task(tasks)
-    assert t["state"] == "postponed" and t["reason"] == "rain_next24"
+def test_rain_postpones_irrigation_fr32_and_fertiliser_only_for_heavy_rain():
+    t = L.next_task(sched(crop(days_ago=22), o=wx(12.0)))
+    assert t["state"] == "postponed" and t["reason"] == "rain_next24" and t["due"] == TODAY + timedelta(days=1)
     a = L.task_reminder(spec(), CID, t, TODAY, TODAY_START)
     assert a["id"] == "irrigation_irr_1_aaaa1111_postponed" and a["severity"] == "green" and "12 mm" in a["message"]["en"]
-    assert L.next_task(sched(crop(days_ago=22), rain=(4.0, 0.0)))["state"] == "due"      # needs > 5 mm
-    assert L.next_task(sched(crop(days_ago=22), rain=(0.0, 20.0)))["reason"] == "rain_last48"
+    assert "New date: tomorrow" in a["message"]["en"]
+    assert L.next_task(sched(crop(days_ago=22), o=wx(4.0)))["state"] == "due"            # needs > 5 mm
+    assert L.next_task(sched(crop(days_ago=22), o=wx(0.0, 20.0)))["reason"] == "rain_last48"
+    assert step(sched(crop(days_ago=30, cid=CID), "nutrient", wx(12.0)), "nut_3")["state"] != "postponed"  # <= 15 mm
 
 
 def test_logging_a_step_clears_every_reminder_id_it_can_have():
-    ids = L.reminder_ids_for("fertilizer", "nut_2", CID)
-    assert {"fertilizer_nut_2_aaaa1111", "fertilizer_nut_2_aaaa1111_soon", "fertilizer_nut_2_aaaa1111_postponed",
-            "fertilizer_nut_2_aaaa1111_late3"} <= set(ids)
+    """crop_service.upsert_action expires every alert whose id starts with <kind>_<step>_<crop key>."""
+    assert L.reminder_kind_of_action("fertilizer", "nut_2") == "fertilizer"
+    assert L.reminder_kind_of_action("pesticide", "spray_yellow-rust_20261204_1") == "spray"
+    assert L.reminder_kind_of_action("treatment", "care_x") == "care"
+    assert L.reminder_kind_of_action("disease_check", "check_x") == "check"
+    assert L.reminder_kind_of_action("note", "soil_test") == "soil"
+    assert L.reminder_kind_of_action("note", "irr_1", "reschedule:flood") == "irrigation"   # a move retires old ids
+    assert L.reminder_kind_of_action("note", "irr_1", "just a note") is None
+    assert L.reminder_kind_of_action("irrigation", None) is None
+    prefix = L.task_id("fertilizer", "nut_2", CID)
+    for i in ("fertilizer_nut_2_aaaa1111", "fertilizer_nut_2_aaaa1111_soon", "fertilizer_nut_2_aaaa1111_late3",
+              "fertilizer_nut_2_aaaa1111_merged", "fertilizer_nut_2_aaaa1111_m20261209_late1"):
+        assert i.startswith(prefix)
+    assert not "fertilizer_nut_20_aaaa1111".startswith(prefix)
 
 
 def test_harvest_window_open_once_then_weekly():

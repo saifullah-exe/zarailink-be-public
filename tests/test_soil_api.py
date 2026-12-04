@@ -104,6 +104,11 @@ def test_phone_disease_result():
     r = _phone_result("Yellow Rust", None, 0.91, json.dumps([{"label_key": "Yellow Rust", "confidence": 0.91}]),
                       "on_device", False)
     assert r["label_key"] == "Yellow Rust" and r["top3"][0]["confidence"] == 0.91
+    # what the app really sends (detect_upload.dart phoneResultFields): {label_key, p}
+    app = _phone_result("Curl_Virus", "Not sure - confirm with an expert", 0.41,
+                        json.dumps([{"label_key": "Curl_Virus", "p": 0.41}, {"label_key": "Healthy", "p": 0.3}]),
+                        "on_device", None)
+    assert app["top3"] == [{"label_key": "Curl_Virus", "confidence": 0.41}, {"label_key": "Healthy", "confidence": 0.3}]
     for bad in [("Rust", None, None, None, None, None), (None, None, 0.5, None, None, None),
                 ("Rust", None, 0.5, None, "server", None), ("Rust", None, 0.5, "not json", None, None),
                 ("Rust", None, 0.5, json.dumps([{"x": 1}]), None, None)]:

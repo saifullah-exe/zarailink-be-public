@@ -13,7 +13,7 @@ class CropActionIn(BaseModel):
     id: uuid.UUID
     crop_id: Optional[uuid.UUID] = None  # must equal the path id when sent
     action_type: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
-    step_id: Optional[str] = Field(None, max_length=40)
+    step_id: Optional[str] = Field(None, max_length=100)   # spray_<problem>_<yyyymmdd>_<n> can pass 40
     scheduled_for: Optional[date] = None
     completed_at: datetime
     notes: Optional[str] = Field(None, max_length=2000)

@@ -3,6 +3,8 @@
 For every farmer with an active crop (and farmers with a district but no crop: area-wide alerts) it fetches Open-Meteo
 once per 0.1° cell, makes weather / pest / stale / stage alerts and irrigation / fertiliser / harvest reminders
 exactly like the phone (advisory_logic.py; deterministic ids, ON CONFLICT DO NOTHING, so reruns are harmless),
+including the treatment-course (spray / field work / check) and soil steps built from the crop's scans, actions and
+its plot's latest soil analysis,
 then pushes what policy allows (one push per weather event), then purges 90-day-old chat logs.
 `plan_alerts` is pure (no DB, no network) and holds all the decisions; `run_daily` is the I/O around it.
 """
@@ -24,10 +26,13 @@ from app.models.chat_message import ChatMessage
 from app.models.crop import Crop
 from app.models.crop_action import CropAction
 from app.models.crop_alert import CropAlert, NotificationLog
+from app.models.disease_detection import DiseaseDetection
 from app.models.farm_plot import FarmPlot
 from app.models.user import User
+from app.schemas.soil import Output
 from app.services import advisory_logic as L
 from app.services import push_service
+from app.services.soil_service import latest_by_plot
 
 log = logging.getLogger(__name__)
 
@@ -36,6 +41,8 @@ OPEN_METEO = "https://api.open-meteo.com/v1/forecast"
 HOURLY = "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m"
 CHAT_KEEP_DAYS = 90
 PUSH_BUDGET_S = 240  # Hobby functions are cut at 300 s; stop sending before that, the rest goes next run
+SCAN_DAYS = 400      # the phone keeps a year of scans (ScanHistory)
+NOT_SURE = "not sure"   # every model's "Not sure - confirm with an expert" label (stored as disease_name)
 
 Fetch = Callable[[httpx.AsyncClient, float, float], Awaitable[Optional[dict]]]
 
@@ -45,8 +52,10 @@ Fetch = Callable[[httpx.AsyncClient, float, float], Awaitable[Optional[dict]]]
 def plan_alerts(crop: Optional[dict], wx: Optional[dict], now_utc: datetime, rules: dict,
                 spec: Optional[dict] = None) -> dict:
     """-> {"alerts": [dict], "stage": code|None}.
-    crop = {id, crop_type, sowing, created_at, last_action, actions: [{type, step_id, completed_at: local date}]},
-    or None for an area-wide pass (weather only, key `all`). wx = the Open-Meteo JSON, None when the fetch failed
+    crop = {id, crop_type, sowing, created_at, created: local date, last_action, actions: [{type, step_id,
+    completed_at: local date, at: local datetime, scheduled_for, notes, disease, outcome}], events: scans
+    [{at, source: "scan", label, unsure, healthy}], soil: soil_status()}, or None for an area-wide pass (weather only,
+    key `all`). wx = the Open-Meteo JSON, None when the fetch failed
     (then: no weather / pest alerts and nothing is postponed for rain, like the phone without weather)."""
     offset = timedelta(seconds=int(wx.get("utc_offset_seconds") or 0)) if wx else PKT
     wall = now_utc + offset
@@ -69,15 +78,27 @@ def plan_alerts(crop: Optional[dict], wx: Optional[dict], now_utc: datetime, rul
     if spec:
         if (a := L.stage_alert(spec, st, cid, now_utc)):
             out.append(a)
-        rain = (o["rain_next24"], o["rain_last48"]) if o else None
-        irr = L.schedule_for(spec, crop["sowing"], crop["actions"], rules, today, "irrigation", rain)
-        nut = L.schedule_for(spec, crop["sowing"], crop["actions"], rules, today, "nutrient",
-                             anchors=L.anchors_from(irr))
-        for t in (L.next_task(irr), L.next_task(nut)):
-            if (r := L.task_reminder(spec, cid, t, today, today_start)):
-                out.append(r)
+        out += L.task_reminders(spec, cid, L.crop_tasks(crop, spec, rules, today, o), today, today_start)
         out += L.harvest_reminders(spec, cid, st, today_start)
     return {"alerts": out, "stage": L.stage_code(st)}
+
+
+def scan_event(created_at: datetime, disease_name: Optional[str], meta: dict) -> dict:
+    """A stored phone scan as a problem event (problemEventsFromScans). Unsure: the phone's `is_unsure` when it sent
+    one, else its "Not sure" label; healthy: the model's class says so (disease_scan_provider.dart)."""
+    key = meta.get("label_key") or disease_name or ""
+    unsure = meta.get("is_unsure")
+    return {"at": created_at + PKT, "source": "scan", "label": key, "healthy": "healthy" in key.lower(),
+            "unsure": bool(unsure) if unsure is not None else (disease_name or "").lower().startswith(NOT_SURE)}
+
+
+def soil_status(s) -> dict:
+    """A plot's latest lab analysis as the phone's SoilStatus (cropSoilProvider): test date = sample date, else the
+    day it was saved (UTC, as the phone parses it); fixes = every advice product, in order."""
+    out = Output.model_validate(s.result_json)
+    return {"last_test": s.sample_date or s.created_at.date(), "analysis_id": str(s.id),
+            "fixes": [{"name": p.name, "bags_per_acre": p.bags_per_acre, "kg_per_acre": p.kg_per_acre,
+                       "timing": p.timing} for a in out.advice for p in a.products if p.name]}
 
 
 # ─── Weather (Open-Meteo, cached 1 h in Upstash per 0.1° cell) ───
@@ -125,12 +146,26 @@ async def run_daily(db: AsyncSession, now_utc: Optional[datetime] = None, fetch:
 
     last_action: dict = {}
     actions: dict = defaultdict(list)
+    scans: dict = defaultdict(list)     # (farmer, crop type) -> scan events
+    soil: dict = {}
     if crop_ids:
-        for cid, typ, step, done_at in await db.execute(
-                select(CropAction.crop_id, CropAction.action_type, CropAction.step_id, CropAction.completed_at)
+        for cid, typ, step, done_at, sched, notes, disease, outcome in await db.execute(
+                select(CropAction.crop_id, CropAction.action_type, CropAction.step_id, CropAction.completed_at,
+                       CropAction.scheduled_for, CropAction.notes, CropAction.disease, CropAction.outcome)
                 .where(CropAction.crop_id.in_(crop_ids)).order_by(CropAction.completed_at)):
             last_action[cid] = done_at  # ordered: the last one wins
-            actions[cid].append({"type": typ, "step_id": step, "completed_at": (done_at + PKT).date()})
+            actions[cid].append({"type": typ, "step_id": step, "completed_at": (done_at + PKT).date(),
+                                 "at": done_at + PKT, "scheduled_for": sched, "notes": notes, "disease": disease,
+                                 "outcome": outcome})
+        for fid, ctype, at, name, meta in await db.execute(
+                select(DiseaseDetection.farmer_id, DiseaseDetection.crop_type, DiseaseDetection.created_at,
+                       DiseaseDetection.disease_name, DiseaseDetection.metadata_payload)
+                .where(DiseaseDetection.farmer_id.in_(owners), DiseaseDetection.inference_mode == "on_device",
+                       DiseaseDetection.created_at > now_utc - timedelta(days=SCAN_DAYS))
+                .order_by(DiseaseDetection.created_at)):
+            scans[(fid, (ctype or "").lower())].append(scan_event(at, name, meta or {}))
+        soil = {pid: soil_status(s) for pid, s in
+                (await latest_by_plot(db, {c.farm_plot_id for c, *_ in crops if c.farm_plot_id})).items()}
 
     # targets: (farmer_id, crop-or-None, location cell)
     targets = []
@@ -164,7 +199,9 @@ async def run_daily(db: AsyncSession, now_utc: Optional[datetime] = None, fetch:
         ctx = None
         if c:
             ctx = {"id": str(c.id), "crop_type": c.crop_type, "sowing": c.sowing_date, "created_at": c.created_at,
-                   "last_action": last_action.get(c.id), "actions": actions.get(c.id, [])}
+                   "created": (c.created_at + PKT).date(), "last_action": last_action.get(c.id),
+                   "actions": actions.get(c.id, []), "events": scans.get((fid, c.crop_type.lower()), []),
+                   "soil": soil.get(c.farm_plot_id, {})}
         plan = plan_alerts(ctx, wx.get(loc), now_utc, rules, L.crop_spec(cal, c.crop_type) if c else None)
         new_alerts[fid] += [a for a in plan["alerts"] if a["id"] not in dismissed[fid]]
         if c and plan["stage"] and plan["stage"] != c.growth_stage:

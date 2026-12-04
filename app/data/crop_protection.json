@@ -1,0 +1,2131 @@
+{
+ "version": "2026-12-04",
+ "note": "Plant protection for SDS Module 3 and 4: what to do when a leaf scan, or the farmer, reports a disease or pest on a crop. ONE source for the app (lib/features/crop/engine/crop_protection.dart), the backend reminder jobs and ZaraiDost. Crop keys are the crop_calendar.json keys; problem keys are the disease model labels (assets/disease_context/disease_weather_rules.json), plus farmer-reported problems for crops without a scanner. Doses are per acre in 100-120 litres of water (Punjab/Sindh extension practice); when the product label differs, the label decides. phi_days = days to wait between the last spray and harvest or picking.",
+ "spray_rules": {
+  "due_window_days": 2,
+  "rain_max_mm": 2,
+  "wind_max_kmh": 20,
+  "rescan_if_late_days": 7,
+  "source": "Spray in calm, dry weather: no rain for about 6 hours after spraying and wind below 20 km/h (disease_weather_rules.json spray settings). A spray not done by its deadline gets a new date: the next calm, dry day."
+ },
+ "care_rules": {
+  "due_window_days": 3
+ },
+ "soil_rules": {
+  "due_window_days": 7,
+  "test_every_years": 3,
+  "test_before_sowing_days": 21
+ },
+ "safety": [
+  {
+   "en": "Wear gloves, a mask and long sleeves. Do not eat, drink or smoke while spraying.",
+   "ur": "دستانے، ماسک اور پوری آستین پہنیں۔ سپرے کے دوران نہ کھائیں، نہ پئیں، نہ سگریٹ پئیں۔"
+  },
+  {
+   "en": "Spray in the morning or evening with your back to the wind; never in strong wind or before rain.",
+   "ur": "صبح یا شام کو ہوا کی طرف پیٹھ کر کے سپرے کریں؛ تیز ہوا میں یا بارش سے پہلے کبھی نہیں۔"
+  },
+  {
+   "en": "Mix only the dose given; a stronger mix burns the crop and does not work better. If the product label says otherwise, follow the label.",
+   "ur": "صرف بتائی گئی مقدار ملائیں؛ زیادہ مقدار فصل جلا دیتی ہے اور بہتر کام نہیں کرتی۔ اگر دوا کے لیبل پر کچھ اور لکھا ہو تو لیبل پر عمل کریں۔"
+  },
+  {
+   "en": "Respect the waiting time shown with each medicine: no spraying in those last days before harvest or picking.",
+   "ur": "ہر دوا کے ساتھ لکھا انتظار کا وقت پورا کریں: کٹائی یا چنائی سے پہلے ان آخری دنوں میں سپرے نہ کریں۔"
+  },
+  {
+   "en": "For the next course use a medicine from a different group, so the disease or insect does not become resistant.",
+   "ur": "اگلی بار مختلف گروپ کی دوا استعمال کریں تاکہ بیماری یا کیڑا دوا کا عادی نہ ہو جائے۔"
+  },
+  {
+   "en": "Keep children and animals away. Rinse empty bottles three times into the spray tank, then bury them; never reuse them.",
+   "ur": "بچوں اور جانوروں کو دور رکھیں۔ خالی بوتلیں تین بار دھو کر پانی ٹینکی میں ڈالیں، پھر دبا دیں؛ کبھی دوبارہ استعمال نہ کریں۔"
+  }
+ ],
+ "products": {
+  "propiconazole": {
+   "name": {
+    "en": "Propiconazole 25 EC",
+    "ur": "پروپیکونازول 25 EC"
+   },
+   "dose": {
+    "en": "200 ml per acre in 100–120 litres of water",
+    "ur": "200 ملی لیٹر فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "FRAC 3",
+   "phi_days": 30,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "tebuconazole": {
+   "name": {
+    "en": "Tebuconazole 25 EW",
+    "ur": "ٹیبوکونازول 25 EW"
+   },
+   "dose": {
+    "en": "200 ml per acre in 100–120 litres of water",
+    "ur": "200 ملی لیٹر فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "FRAC 3",
+   "phi_days": 30,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "azoxy_difeno": {
+   "name": {
+    "en": "Azoxystrobin + Difenoconazole 32.5 SC",
+    "ur": "ایزوکسی اسٹروبن + ڈائفینوکونازول 32.5 SC"
+   },
+   "dose": {
+    "en": "200 ml per acre in 100–120 litres of water",
+    "ur": "200 ملی لیٹر فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "FRAC 11 + 3",
+   "phi_days": 14,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "tebu_trifloxy": {
+   "name": {
+    "en": "Tebuconazole + Trifloxystrobin 75 WG",
+    "ur": "ٹیبوکونازول + ٹرائی فلوکسی اسٹروبن 75 WG"
+   },
+   "dose": {
+    "en": "70 g per acre in 100–120 litres of water",
+    "ur": "70 گرام فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "FRAC 3 + 11",
+   "phi_days": 21,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "mancozeb": {
+   "name": {
+    "en": "Mancozeb 80 WP",
+    "ur": "مینکوزیب 80 WP"
+   },
+   "dose": {
+    "en": "500 g per acre in 100–120 litres of water",
+    "ur": "500 گرام فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "FRAC M3",
+   "phi_days": 7,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "metalaxyl_mancozeb": {
+   "name": {
+    "en": "Metalaxyl + Mancozeb 72 WP",
+    "ur": "میٹالیکسل + مینکوزیب 72 WP"
+   },
+   "dose": {
+    "en": "500 g per acre in 100–120 litres of water",
+    "ur": "500 گرام فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "FRAC 4 + M3",
+   "phi_days": 7,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "cymoxanil_mancozeb": {
+   "name": {
+    "en": "Cymoxanil + Mancozeb 72 WP",
+    "ur": "سائموکسانل + مینکوزیب 72 WP"
+   },
+   "dose": {
+    "en": "500 g per acre in 100–120 litres of water",
+    "ur": "500 گرام فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "FRAC 27 + M3",
+   "phi_days": 7,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "chlorothalonil": {
+   "name": {
+    "en": "Chlorothalonil 72 SC",
+    "ur": "کلوروتھالونل 72 SC"
+   },
+   "dose": {
+    "en": "400 ml per acre in 100–120 litres of water",
+    "ur": "400 ملی لیٹر فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "FRAC M5",
+   "phi_days": 7,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "copper_oxychloride": {
+   "name": {
+    "en": "Copper oxychloride 50 WP",
+    "ur": "کاپر آکسی کلورائیڈ 50 WP"
+   },
+   "dose": {
+    "en": "500 g per acre in 100–120 litres of water",
+    "ur": "500 گرام فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "FRAC M1",
+   "phi_days": 3,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "sulphur": {
+   "name": {
+    "en": "Sulphur 80 WDG",
+    "ur": "سلفر (گندھک) 80 WDG"
+   },
+   "dose": {
+    "en": "500 g per acre in 100–120 litres of water",
+    "ur": "500 گرام فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "FRAC M2",
+   "phi_days": 1,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "tricyclazole": {
+   "name": {
+    "en": "Tricyclazole 75 WP",
+    "ur": "ٹرائی سائکلازول 75 WP"
+   },
+   "dose": {
+    "en": "120 g per acre in 100–120 litres of water",
+    "ur": "120 گرام فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "FRAC 16.1",
+   "phi_days": 21,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "flonicamid": {
+   "name": {
+    "en": "Flonicamid 50 WG",
+    "ur": "فلونیکامڈ 50 WG"
+   },
+   "dose": {
+    "en": "60 g per acre in 100–120 litres of water",
+    "ur": "60 گرام فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "IRAC 29",
+   "phi_days": 14,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "thiamethoxam": {
+   "name": {
+    "en": "Thiamethoxam 25 WG",
+    "ur": "تھایامیتھوکسم 25 WG"
+   },
+   "dose": {
+    "en": "24 g per acre in 100–120 litres of water",
+    "ur": "24 گرام فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "IRAC 4A",
+   "phi_days": 21,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "emamectin": {
+   "name": {
+    "en": "Emamectin benzoate 1.9 EC",
+    "ur": "ایمامیکٹن بینزوایٹ 1.9 EC"
+   },
+   "dose": {
+    "en": "200 ml per acre in 100–120 litres of water",
+    "ur": "200 ملی لیٹر فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "IRAC 6",
+   "phi_days": 7,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "chlorantraniliprole": {
+   "name": {
+    "en": "Chlorantraniliprole 20 SC",
+    "ur": "کلورانٹرانیلی پرول 20 SC"
+   },
+   "dose": {
+    "en": "50 ml per acre in 100–120 litres of water",
+    "ur": "50 ملی لیٹر فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "IRAC 28",
+   "phi_days": 14,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "spinetoram": {
+   "name": {
+    "en": "Spinetoram 11.7 SC",
+    "ur": "اسپائنیٹورم 11.7 SC"
+   },
+   "dose": {
+    "en": "40 ml per acre in 100–120 litres of water",
+    "ur": "40 ملی لیٹر فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "IRAC 5",
+   "phi_days": 7,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "lufenuron": {
+   "name": {
+    "en": "Lufenuron 5 EC",
+    "ur": "لیوفینیوران 5 EC"
+   },
+   "dose": {
+    "en": "200 ml per acre in 100–120 litres of water",
+    "ur": "200 ملی لیٹر فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "IRAC 15",
+   "phi_days": 14,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "pyriproxyfen": {
+   "name": {
+    "en": "Pyriproxyfen 10.8 EC",
+    "ur": "پائری پروکسی فین 10.8 EC"
+   },
+   "dose": {
+    "en": "400 ml per acre in 100–120 litres of water",
+    "ur": "400 ملی لیٹر فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "IRAC 7C",
+   "phi_days": 14,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "spirotetramat": {
+   "name": {
+    "en": "Spirotetramat 24 SC",
+    "ur": "اسپائرو ٹیٹرامیٹ 24 SC"
+   },
+   "dose": {
+    "en": "125 ml per acre in 100–120 litres of water",
+    "ur": "125 ملی لیٹر فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "IRAC 23",
+   "phi_days": 7,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "nitenpyram": {
+   "name": {
+    "en": "Nitenpyram 10 SL",
+    "ur": "نائٹن پائرم 10 SL"
+   },
+   "dose": {
+    "en": "200 ml per acre in 100–120 litres of water",
+    "ur": "200 ملی لیٹر فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "IRAC 4A",
+   "phi_days": 14,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "acetamiprid": {
+   "name": {
+    "en": "Acetamiprid 20 SP",
+    "ur": "ایسیٹامی پرڈ 20 SP"
+   },
+   "dose": {
+    "en": "125 g per acre in 100–120 litres of water",
+    "ur": "125 گرام فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "IRAC 4A",
+   "phi_days": 14,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "abamectin": {
+   "name": {
+    "en": "Abamectin 1.8 EC",
+    "ur": "ایبامیکٹن 1.8 EC"
+   },
+   "dose": {
+    "en": "200 ml per acre in 100–120 litres of water",
+    "ur": "200 ملی لیٹر فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "IRAC 6",
+   "phi_days": 7,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "spiromesifen": {
+   "name": {
+    "en": "Spiromesifen 24 SC",
+    "ur": "اسپائرومیسیفن 24 SC"
+   },
+   "dose": {
+    "en": "200 ml per acre in 100–120 litres of water",
+    "ur": "200 ملی لیٹر فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "IRAC 23",
+   "phi_days": 7,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "lambda_cyhalothrin": {
+   "name": {
+    "en": "Lambda-cyhalothrin 2.5 EC",
+    "ur": "لیمبڈا سائہیلوتھرن 2.5 EC"
+   },
+   "dose": {
+    "en": "330 ml per acre in 100–120 litres of water",
+    "ur": "330 ملی لیٹر فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "IRAC 3A",
+   "phi_days": 21,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "pymetrozine": {
+   "name": {
+    "en": "Pymetrozine 50 WG",
+    "ur": "پائمیٹروزین 50 WG"
+   },
+   "dose": {
+    "en": "120 g per acre in 100–120 litres of water",
+    "ur": "120 گرام فی ایکڑ، 100 سے 120 لیٹر پانی میں"
+   },
+   "group": "IRAC 9B",
+   "phi_days": 14,
+   "method": "spray",
+   "type": "medicine"
+  },
+  "cartap_g": {
+   "name": {
+    "en": "Cartap hydrochloride 4 G (granules)",
+    "ur": "کارٹاپ ہائیڈروکلورائیڈ 4 G (دانے دار)"
+   },
+   "dose": {
+    "en": "9 kg per acre, broadcast into 2–3 inches of standing water",
+    "ur": "9 کلو فی ایکڑ، 2 سے 3 انچ کھڑے پانی میں چھٹا دیں"
+   },
+   "group": "IRAC 14",
+   "phi_days": 30,
+   "method": "granule",
+   "type": "medicine"
+  },
+  "chlorantraniliprole_g": {
+   "name": {
+    "en": "Chlorantraniliprole 0.4 G (granules)",
+    "ur": "کلورانٹرانیلی پرول 0.4 G (دانے دار)"
+   },
+   "dose": {
+    "en": "4 kg per acre, broadcast into 2–3 inches of standing water",
+    "ur": "4 کلو فی ایکڑ، 2 سے 3 انچ کھڑے پانی میں چھٹا دیں"
+   },
+   "group": "IRAC 28",
+   "phi_days": 30,
+   "method": "granule",
+   "type": "medicine"
+  },
+  "zinc_boron": {
+   "name": {
+    "en": "Zinc sulphate 33% + Boric acid (leaf spray)",
+    "ur": "زنک سلفیٹ 33% + بورک ایسڈ (پتوں پر سپرے)"
+   },
+   "dose": {
+    "en": "200 g zinc sulphate + 100 g boric acid per acre in 100 litres of water",
+    "ur": "200 گرام زنک سلفیٹ + 100 گرام بورک ایسڈ فی ایکڑ، 100 لیٹر پانی میں"
+   },
+   "group": "Nutrient",
+   "phi_days": 0,
+   "method": "spray",
+   "type": "nutrient"
+  },
+  "mg_urea": {
+   "name": {
+    "en": "Magnesium sulphate + Urea (leaf spray)",
+    "ur": "میگنیشیم سلفیٹ + یوریا (پتوں پر سپرے)"
+   },
+   "dose": {
+    "en": "1 kg magnesium sulphate + 2 kg urea per acre in 100 litres of water",
+    "ur": "1 کلو میگنیشیم سلفیٹ + 2 کلو یوریا فی ایکڑ، 100 لیٹر پانی میں"
+   },
+   "group": "Nutrient",
+   "phi_days": 0,
+   "method": "spray",
+   "type": "nutrient"
+  }
+ },
+ "crops": {
+  "wheat": {
+   "Yellow Rust": {
+    "name": {
+     "en": "Yellow (stripe) rust",
+     "ur": "پیلی کنگی"
+    },
+    "kind": "fungal",
+    "products": [
+     "propiconazole",
+     "tebuconazole",
+     "azoxy_difeno"
+    ],
+    "sprays": 2,
+    "every_days": 15,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Hold back extra urea until the disease is under control; too much nitrogen makes it spread.",
+      "ur": "بیماری قابو آنے تک اضافی یوریا نہ ڈالیں؛ زیادہ نائٹروجن سے یہ پھیلتی ہے۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Brown Rust": {
+    "name": {
+     "en": "Brown (leaf) rust",
+     "ur": "بھوری کنگی"
+    },
+    "kind": "fungal",
+    "products": [
+     "propiconazole",
+     "tebuconazole",
+     "azoxy_difeno"
+    ],
+    "sprays": 2,
+    "every_days": 15,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Hold back extra urea until the disease is under control; too much nitrogen makes it spread.",
+      "ur": "بیماری قابو آنے تک اضافی یوریا نہ ڈالیں؛ زیادہ نائٹروجن سے یہ پھیلتی ہے۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Black Rust": {
+    "name": {
+     "en": "Black (stem) rust",
+     "ur": "کالی کنگی"
+    },
+    "kind": "fungal",
+    "products": [
+     "propiconazole",
+     "tebuconazole",
+     "azoxy_difeno"
+    ],
+    "sprays": 2,
+    "every_days": 15,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Hold back extra urea until the disease is under control; too much nitrogen makes it spread.",
+      "ur": "بیماری قابو آنے تک اضافی یوریا نہ ڈالیں؛ زیادہ نائٹروجن سے یہ پھیلتی ہے۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Mildew": {
+    "name": {
+     "en": "Powdery mildew",
+     "ur": "سفوفی پھپھوندی"
+    },
+    "kind": "fungal",
+    "products": [
+     "propiconazole",
+     "tebuconazole",
+     "sulphur"
+    ],
+    "sprays": 2,
+    "every_days": 15,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Hold back extra urea until the disease is under control; too much nitrogen makes it spread.",
+      "ur": "بیماری قابو آنے تک اضافی یوریا نہ ڈالیں؛ زیادہ نائٹروجن سے یہ پھیلتی ہے۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Septoria": {
+    "name": {
+     "en": "Septoria leaf blotch",
+     "ur": "سیپٹوریا"
+    },
+    "kind": "fungal",
+    "products": [
+     "azoxy_difeno",
+     "propiconazole",
+     "tebuconazole"
+    ],
+    "sprays": 2,
+    "every_days": 15,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     },
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Tan spot": {
+    "name": {
+     "en": "Tan spot",
+     "ur": "ٹین اسپاٹ"
+    },
+    "kind": "fungal",
+    "products": [
+     "azoxy_difeno",
+     "propiconazole",
+     "tebuconazole"
+    ],
+    "sprays": 2,
+    "every_days": 15,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     },
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Leaf Blight": {
+    "name": {
+     "en": "Leaf blight",
+     "ur": "پتوں کا جھلساؤ"
+    },
+    "kind": "fungal",
+    "products": [
+     "azoxy_difeno",
+     "propiconazole",
+     "tebuconazole"
+    ],
+    "sprays": 2,
+    "every_days": 15,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     },
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Blast": {
+    "name": {
+     "en": "Wheat blast",
+     "ur": "گندم کا بلاسٹ"
+    },
+    "kind": "fungal",
+    "products": [
+     "tebu_trifloxy",
+     "azoxy_difeno"
+    ],
+    "sprays": 2,
+    "every_days": 10,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Spray as the ears come out and again after 10 days.",
+      "ur": "سٹے نکلتے وقت سپرے کریں اور 10 دن بعد دوبارہ۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, treat the seed with a fungicide (for example carboxin + thiram, 2–2.5 g per kg of seed) before sowing.",
+      "ur": "اگلے سیزن بوائی سے پہلے بیج کو پھپھوندی کش دوا لگائیں (مثلاً کاربوکسن + تھائرم، 2 سے 2.5 گرام فی کلو بیج)۔"
+     },
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Fusarium Head Blight": {
+    "name": {
+     "en": "Head blight (scab)",
+     "ur": "سٹے کا جھلساؤ"
+    },
+    "kind": "fungal",
+    "products": [
+     "tebuconazole",
+     "propiconazole"
+    ],
+    "sprays": 1,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Spray at the start of flowering; spraying later does not help.",
+      "ur": "سپرے پھول نکلنے کے شروع میں کریں؛ بعد کا سپرے فائدہ نہیں دیتا۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     },
+     {
+      "en": "Next season, treat the seed with a fungicide (for example carboxin + thiram, 2–2.5 g per kg of seed) before sowing.",
+      "ur": "اگلے سیزن بوائی سے پہلے بیج کو پھپھوندی کش دوا لگائیں (مثلاً کاربوکسن + تھائرم، 2 سے 2.5 گرام فی کلو بیج)۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Smut": {
+    "name": {
+     "en": "Smut",
+     "ur": "کانگیاری"
+    },
+    "kind": "seed_borne",
+    "products": [],
+    "sprays": 0,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Cut the smutted ears into a bag early in the morning, before the black powder blows, and burn them.",
+      "ur": "کانگیاری والے سٹے صبح سویرے، کالا سفوف اڑنے سے پہلے، تھیلے میں کاٹ کر جلا دیں۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, treat the seed with a fungicide (for example carboxin + thiram, 2–2.5 g per kg of seed) before sowing.",
+      "ur": "اگلے سیزن بوائی سے پہلے بیج کو پھپھوندی کش دوا لگائیں (مثلاً کاربوکسن + تھائرم، 2 سے 2.5 گرام فی کلو بیج)۔"
+     },
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Common Root Rot": {
+    "name": {
+     "en": "Root rot",
+     "ur": "جڑ کا گلاؤ"
+    },
+    "kind": "soil_borne",
+    "products": [],
+    "sprays": 0,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Root rot lives in the soil; no spray cures it. Avoid water stress, give balanced fertiliser, and rotate crops.",
+      "ur": "جڑ کی سڑن مٹی میں رہتی ہے؛ کوئی سپرے اسے ٹھیک نہیں کرتا۔ پانی کی کمی نہ ہونے دیں، متوازن کھاد دیں، اور فصل بدلیں۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, treat the seed with a fungicide (for example carboxin + thiram, 2–2.5 g per kg of seed) before sowing.",
+      "ur": "اگلے سیزن بوائی سے پہلے بیج کو پھپھوندی کش دوا لگائیں (مثلاً کاربوکسن + تھائرم، 2 سے 2.5 گرام فی کلو بیج)۔"
+     },
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Aphid": {
+    "name": {
+     "en": "Aphids",
+     "ur": "سست تیلا"
+    },
+    "kind": "pest",
+    "products": [
+     "thiamethoxam",
+     "flonicamid"
+    ],
+    "sprays": 1,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Check 10 plants. Spray only when most have aphid colonies (about 10–15 per tiller in wheat); ladybird beetles eat aphids, so spare them when numbers are low.",
+      "ur": "10 پودے دیکھیں۔ سپرے تب کریں جب زیادہ تر پر سست تیلے کی کالونیاں ہوں (گندم میں فی شاخ تقریباً 10 سے 15)؛ لیڈی برڈ بیٹل تیلا کھاتے ہیں، تعداد کم ہو تو انہیں بچائیں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": true
+   },
+   "Mite": {
+    "name": {
+     "en": "Mites",
+     "ur": "جوئیں"
+    },
+    "kind": "pest",
+    "products": [
+     "abamectin",
+     "spiromesifen"
+    ],
+    "sprays": 1,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Mites grow fast in dry, dusty weather: irrigate on time and spray the underside of the leaves.",
+      "ur": "جوئیں خشک اور گرد آلود موسم میں تیزی سے بڑھتی ہیں: وقت پر پانی دیں اور پتوں کے نچلے حصے پر سپرے کریں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": true
+   },
+   "Stem fly": {
+    "name": {
+     "en": "Stem fly",
+     "ur": "تنے کی مکھی"
+    },
+    "kind": "pest",
+    "products": [
+     "lambda_cyhalothrin",
+     "thiamethoxam"
+    ],
+    "sprays": 1,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Pull out dead hearts and white ears and destroy them; after harvest, plough the stubble in.",
+      "ur": "سوکھی گوبھ اور سفید سٹے اکھاڑ کر تلف کریں؛ کٹائی کے بعد مڈھ ہل چلا کر دبا دیں۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, treat the seed with a fungicide (for example carboxin + thiram, 2–2.5 g per kg of seed) before sowing.",
+      "ur": "اگلے سیزن بوائی سے پہلے بیج کو پھپھوندی کش دوا لگائیں (مثلاً کاربوکسن + تھائرم، 2 سے 2.5 گرام فی کلو بیج)۔"
+     }
+    ],
+    "can_report": true
+   }
+  },
+  "maize": {
+   "Common_Rust": {
+    "name": {
+     "en": "Common rust",
+     "ur": "کنگی"
+    },
+    "kind": "fungal",
+    "products": [
+     "azoxy_difeno",
+     "propiconazole",
+     "tebuconazole"
+    ],
+    "sprays": 2,
+    "every_days": 14,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     },
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Gray_Leaf_Spot": {
+    "name": {
+     "en": "Gray leaf spot",
+     "ur": "سرمئی دھبے"
+    },
+    "kind": "fungal",
+    "products": [
+     "azoxy_difeno",
+     "propiconazole",
+     "tebuconazole"
+    ],
+    "sprays": 2,
+    "every_days": 14,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     },
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Northern_Leaf_Blight": {
+    "name": {
+     "en": "Northern leaf blight",
+     "ur": "پتوں کا جھلساؤ (این ایل بی)"
+    },
+    "kind": "fungal",
+    "products": [
+     "azoxy_difeno",
+     "propiconazole",
+     "tebuconazole"
+    ],
+    "sprays": 2,
+    "every_days": 14,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     },
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Fall_Armyworm": {
+    "name": {
+     "en": "Fall armyworm",
+     "ur": "لشکری سنڈی"
+    },
+    "kind": "pest",
+    "products": [
+     "emamectin",
+     "chlorantraniliprole",
+     "spinetoram"
+    ],
+    "sprays": 2,
+    "every_days": 10,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Spray into the leaf funnel (whorl) in the early morning or evening, when the caterpillars feed.",
+      "ur": "سپرے پتوں کی گوبھ میں صبح سویرے یا شام کو کریں، جب سنڈیاں کھاتی ہیں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": true
+   }
+  },
+  "cotton": {
+   "Alternaria_Leaf_Spot": {
+    "name": {
+     "en": "Alternaria leaf spot",
+     "ur": "الٹرنیریا پتوں کے دھبے"
+    },
+    "kind": "fungal",
+    "products": [
+     "azoxy_difeno",
+     "mancozeb"
+    ],
+    "sprays": 2,
+    "every_days": 14,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Red leaves usually mean too little magnesium or nitrogen, or water stress late in the season.",
+      "ur": "سرخ پتے عموماً میگنیشیم یا نائٹروجن کی کمی، یا آخری دنوں میں پانی کی کمی کی نشانی ہیں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": true
+   },
+   "Bacterial_Blight": {
+    "name": {
+     "en": "Bacterial blight",
+     "ur": "بیکٹیریائی جھلساؤ"
+    },
+    "kind": "bacterial",
+    "products": [
+     "copper_oxychloride"
+    ],
+    "sprays": 2,
+    "every_days": 10,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Drain standing water and do not over-irrigate while the disease is active.",
+      "ur": "بیماری کے دوران کھڑا پانی نکال دیں اور زیادہ پانی نہ دیں۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, treat the seed with a fungicide (for example carboxin + thiram, 2–2.5 g per kg of seed) before sowing.",
+      "ur": "اگلے سیزن بوائی سے پہلے بیج کو پھپھوندی کش دوا لگائیں (مثلاً کاربوکسن + تھائرم، 2 سے 2.5 گرام فی کلو بیج)۔"
+     },
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Target_Spot": {
+    "name": {
+     "en": "Target spot",
+     "ur": "ٹارگٹ اسپاٹ"
+    },
+    "kind": "fungal",
+    "products": [
+     "azoxy_difeno",
+     "mancozeb"
+    ],
+    "sprays": 2,
+    "every_days": 14,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [],
+    "can_report": true
+   },
+   "Powdery_Mildew": {
+    "name": {
+     "en": "Powdery mildew",
+     "ur": "سفوفی پھپھوندی"
+    },
+    "kind": "fungal",
+    "products": [
+     "sulphur",
+     "azoxy_difeno"
+    ],
+    "sprays": 2,
+    "every_days": 14,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [],
+    "can_report": true
+   },
+   "Curl_Virus": {
+    "name": {
+     "en": "Cotton leaf curl virus",
+     "ur": "پتا مروڑ وائرس"
+    },
+    "kind": "viral",
+    "products": [
+     "pyriproxyfen",
+     "spirotetramat",
+     "flonicamid"
+    ],
+    "sprays": 1,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "A virus has no medicine. The spray is only for the insect that spreads it; pull out sick plants early.",
+      "ur": "وائرس کی کوئی دوا نہیں۔ سپرے صرف اس کیڑے کے لیے ہے جو اسے پھیلاتا ہے؛ بیمار پودے جلد اکھاڑ دیں۔"
+     },
+     {
+      "en": "Pull out the infected plants, carry them out of the field in a bag, and bury or burn them.",
+      "ur": "متاثرہ پودے اکھاڑ کر تھیلے میں کھیت سے باہر لے جائیں اور دبا دیں یا جلا دیں۔"
+     },
+     {
+      "en": "Hang yellow sticky traps (8–10 per acre) and keep the field and its borders free of weeds that carry whitefly.",
+      "ur": "پیلے چپکنے والے کارڈ (8 سے 10 فی ایکڑ) لگائیں اور کھیت اور کناروں کو ان جڑی بوٹیوں سے صاف رکھیں جن پر سفید مکھی پلتی ہے۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Aphids": {
+    "name": {
+     "en": "Aphids",
+     "ur": "سست تیلا"
+    },
+    "kind": "pest",
+    "products": [
+     "flonicamid",
+     "thiamethoxam"
+    ],
+    "sprays": 1,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Check 10 plants. Spray only when most have aphid colonies (about 10–15 per tiller in wheat); ladybird beetles eat aphids, so spare them when numbers are low.",
+      "ur": "10 پودے دیکھیں۔ سپرے تب کریں جب زیادہ تر پر سست تیلے کی کالونیاں ہوں (گندم میں فی شاخ تقریباً 10 سے 15)؛ لیڈی برڈ بیٹل تیلا کھاتے ہیں، تعداد کم ہو تو انہیں بچائیں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": true
+   },
+   "Army_Worm": {
+    "name": {
+     "en": "Armyworm",
+     "ur": "لشکری سنڈی"
+    },
+    "kind": "pest",
+    "products": [
+     "emamectin",
+     "chlorantraniliprole",
+     "lufenuron"
+    ],
+    "sprays": 1,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [],
+    "can_report": true
+   },
+   "Leaf_Hopper": {
+    "name": {
+     "en": "Leaf hopper (jassid)",
+     "ur": "سبز تیلا"
+    },
+    "kind": "pest",
+    "products": [
+     "nitenpyram",
+     "acetamiprid",
+     "flonicamid"
+    ],
+    "sprays": 1,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [],
+    "can_report": true
+   },
+   "Herbicide_Damage": {
+    "name": {
+     "en": "Herbicide damage",
+     "ur": "جڑی بوٹی مار دوا کا نقصان"
+    },
+    "kind": "abiotic",
+    "products": [],
+    "sprays": 0,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "This is weedkiller damage, not a disease: no medicine helps. Give a light irrigation; new leaves grow normally. Wash the sprayer well before using it on crops.",
+      "ur": "یہ جڑی بوٹی مار دوا کا نقصان ہے، بیماری نہیں: کوئی دوا فائدہ نہیں دیتی۔ ہلکا پانی دیں؛ نئے پتے ٹھیک نکلیں گے۔ فصل پر استعمال سے پہلے سپرے مشین اچھی طرح دھوئیں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": true
+   },
+   "Leaf_Reddening": {
+    "name": {
+     "en": "Leaf reddening",
+     "ur": "پتوں کی سرخی"
+    },
+    "kind": "deficiency",
+    "products": [
+     "mg_urea"
+    ],
+    "sprays": 2,
+    "every_days": 10,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Red leaves usually mean too little magnesium or nitrogen, or water stress late in the season.",
+      "ur": "سرخ پتے عموماً میگنیشیم یا نائٹروجن کی کمی، یا آخری دنوں میں پانی کی کمی کی نشانی ہیں۔"
+     },
+     {
+      "en": "Get a soil test to find which nutrient is short; meanwhile give the leaf spray below.",
+      "ur": "مٹی کا ٹیسٹ کروائیں تاکہ پتہ چلے کون سی خوراک کم ہے؛ تب تک نیچے دیا گیا پتوں کا سپرے کریں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": true
+   },
+   "Leaf_Variegation": {
+    "name": {
+     "en": "Leaf variegation",
+     "ur": "پتوں کی دو رنگی"
+    },
+    "kind": "abiotic",
+    "products": [],
+    "sprays": 0,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Mixed light and dark patches are usually genetic or a nutrient imbalance and do not spread. No spray is needed; get a soil test.",
+      "ur": "ہلکے اور گہرے دھبے عموماً موروثی یا خوراک کے عدم توازن سے ہوتے ہیں اور پھیلتے نہیں۔ سپرے کی ضرورت نہیں؛ مٹی کا ٹیسٹ کروائیں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": true
+   },
+   "Wilt": {
+    "name": {
+     "en": "Wilt",
+     "ur": "مرجھاؤ"
+    },
+    "kind": "soil_borne",
+    "products": [],
+    "sprays": 0,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Wilt lives in the soil and no spray cures it. Pull out wilted plants, avoid water stress, and sow a resistant variety next time.",
+      "ur": "مرجھاؤ مٹی میں رہتا ہے اور کوئی سپرے اسے ٹھیک نہیں کرتا۔ مرجھائے پودے اکھاڑ دیں، پانی کی کمی نہ ہونے دیں، اور اگلی بار قوت مدافعت والی قسم کاشت کریں۔"
+     },
+     {
+      "en": "Pull out the infected plants, carry them out of the field in a bag, and bury or burn them.",
+      "ur": "متاثرہ پودے اکھاڑ کر تھیلے میں کھیت سے باہر لے جائیں اور دبا دیں یا جلا دیں۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     },
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   }
+  },
+  "sugarcane": {
+   "Rust": {
+    "name": {
+     "en": "Brown rust",
+     "ur": "کنگی"
+    },
+    "kind": "fungal",
+    "products": [
+     "propiconazole",
+     "azoxy_difeno"
+    ],
+    "sprays": 2,
+    "every_days": 15,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Mites": {
+    "name": {
+     "en": "Mites",
+     "ur": "جوئیں"
+    },
+    "kind": "pest",
+    "products": [
+     "abamectin",
+     "spiromesifen"
+    ],
+    "sprays": 2,
+    "every_days": 10,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Mites grow fast in dry, dusty weather: irrigate on time and spray the underside of the leaves.",
+      "ur": "جوئیں خشک اور گرد آلود موسم میں تیزی سے بڑھتی ہیں: وقت پر پانی دیں اور پتوں کے نچلے حصے پر سپرے کریں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": true
+   },
+   "Red_Rot": {
+    "name": {
+     "en": "Red rot",
+     "ur": "سرخ سڑن (رتا روگ)"
+    },
+    "kind": "soil_borne",
+    "products": [],
+    "sprays": 0,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Dig out the affected clumps and burn them. Do not keep this field for a ratoon crop, and do not let its water run into other fields.",
+      "ur": "متاثرہ مڈھ کھود کر جلا دیں۔ اس کھیت کو مونڈھی فصل کے لیے نہ رکھیں، اور اس کا پانی دوسرے کھیتوں میں نہ جانے دیں۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     },
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Yellow_Leaf": {
+    "name": {
+     "en": "Yellow leaf",
+     "ur": "زرد پتا بیماری"
+    },
+    "kind": "viral",
+    "products": [],
+    "sprays": 0,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Yellow leaf is a virus carried by aphids and by infected seed cane: no spray cures it. Use healthy, virus-free seed sets next time.",
+      "ur": "پیلا پتہ ایک وائرس ہے جو تیلے اور بیمار سیٹ سے پھیلتا ہے: کوئی سپرے اسے ٹھیک نہیں کرتا۔ اگلی بار صحت مند، وائرس سے پاک سیٹ لگائیں۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Other": {
+    "name": {
+     "en": "Other problem",
+     "ur": "دیگر مسئلہ"
+    },
+    "kind": "unknown",
+    "products": [],
+    "sprays": 0,
+    "every_days": 0,
+    "recheck_after_days": 3,
+    "care": [
+     {
+      "en": "The result is not clear. Take a clear photo of one leaf in daylight and scan again, or ask ZaraiDost.",
+      "ur": "نتیجہ واضح نہیں۔ دن کی روشنی میں ایک پتے کی صاف تصویر لے کر دوبارہ اسکین کریں، یا زرعی دوست سے پوچھیں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": false
+   }
+  },
+  "potato": {
+   "Late_Blight": {
+    "name": {
+     "en": "Late blight",
+     "ur": "پچھیتا جھلساؤ"
+    },
+    "kind": "fungal",
+    "products": [
+     "metalaxyl_mancozeb",
+     "cymoxanil_mancozeb",
+     "mancozeb"
+    ],
+    "sprays": 3,
+    "every_days": 7,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Drain standing water and do not over-irrigate while the disease is active.",
+      "ur": "بیماری کے دوران کھڑا پانی نکال دیں اور زیادہ پانی نہ دیں۔"
+     },
+     {
+      "en": "Pull out the infected plants, carry them out of the field in a bag, and bury or burn them.",
+      "ur": "متاثرہ پودے اکھاڑ کر تھیلے میں کھیت سے باہر لے جائیں اور دبا دیں یا جلا دیں۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Early_Blight": {
+    "name": {
+     "en": "Early blight",
+     "ur": "اگیتا جھلساؤ"
+    },
+    "kind": "fungal",
+    "products": [
+     "mancozeb",
+     "azoxy_difeno",
+     "chlorothalonil"
+    ],
+    "sprays": 2,
+    "every_days": 10,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Pick off the worst lower leaves and destroy them; water at the base so the leaves stay dry.",
+      "ur": "سب سے زیادہ متاثرہ نچلے پتے توڑ کر تلف کریں؛ پانی جڑ میں دیں تاکہ پتے خشک رہیں۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     }
+    ],
+    "can_report": true
+   }
+  },
+  "tomato": {
+   "Late_blight": {
+    "name": {
+     "en": "Late blight",
+     "ur": "پچھیتا جھلساؤ"
+    },
+    "kind": "fungal",
+    "products": [
+     "metalaxyl_mancozeb",
+     "cymoxanil_mancozeb",
+     "mancozeb"
+    ],
+    "sprays": 3,
+    "every_days": 7,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Drain standing water and do not over-irrigate while the disease is active.",
+      "ur": "بیماری کے دوران کھڑا پانی نکال دیں اور زیادہ پانی نہ دیں۔"
+     },
+     {
+      "en": "Pull out the infected plants, carry them out of the field in a bag, and bury or burn them.",
+      "ur": "متاثرہ پودے اکھاڑ کر تھیلے میں کھیت سے باہر لے جائیں اور دبا دیں یا جلا دیں۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Early_blight": {
+    "name": {
+     "en": "Early blight",
+     "ur": "اگیتا جھلساؤ"
+    },
+    "kind": "fungal",
+    "products": [
+     "mancozeb",
+     "chlorothalonil",
+     "azoxy_difeno"
+    ],
+    "sprays": 2,
+    "every_days": 10,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Pick off the worst lower leaves and destroy them; water at the base so the leaves stay dry.",
+      "ur": "سب سے زیادہ متاثرہ نچلے پتے توڑ کر تلف کریں؛ پانی جڑ میں دیں تاکہ پتے خشک رہیں۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Septoria_leaf_spot": {
+    "name": {
+     "en": "Septoria leaf spot",
+     "ur": "سیپٹوریا پتوں کے دھبے"
+    },
+    "kind": "fungal",
+    "products": [
+     "chlorothalonil",
+     "mancozeb"
+    ],
+    "sprays": 2,
+    "every_days": 10,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Pick off the worst lower leaves and destroy them; water at the base so the leaves stay dry.",
+      "ur": "سب سے زیادہ متاثرہ نچلے پتے توڑ کر تلف کریں؛ پانی جڑ میں دیں تاکہ پتے خشک رہیں۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Leaf_Mold": {
+    "name": {
+     "en": "Leaf mold",
+     "ur": "پتوں کی پھپھوندی (لیف مولڈ)"
+    },
+    "kind": "fungal",
+    "products": [
+     "chlorothalonil",
+     "azoxy_difeno"
+    ],
+    "sprays": 2,
+    "every_days": 10,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Pick off the worst lower leaves and destroy them; water at the base so the leaves stay dry.",
+      "ur": "سب سے زیادہ متاثرہ نچلے پتے توڑ کر تلف کریں؛ پانی جڑ میں دیں تاکہ پتے خشک رہیں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": true
+   },
+   "Bacterial_spot": {
+    "name": {
+     "en": "Bacterial spot",
+     "ur": "بیکٹیریائی دھبے"
+    },
+    "kind": "bacterial",
+    "products": [
+     "copper_oxychloride"
+    ],
+    "sprays": 2,
+    "every_days": 7,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Pick off the worst lower leaves and destroy them; water at the base so the leaves stay dry.",
+      "ur": "سب سے زیادہ متاثرہ نچلے پتے توڑ کر تلف کریں؛ پانی جڑ میں دیں تاکہ پتے خشک رہیں۔"
+     },
+     {
+      "en": "Wash hands and tools after touching sick plants, do not smoke in the field, and pull out sick plants.",
+      "ur": "بیمار پودوں کو چھونے کے بعد ہاتھ اور اوزار دھوئیں، کھیت میں سگریٹ نہ پئیں، اور بیمار پودے اکھاڑ دیں۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     },
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Target_Spot": {
+    "name": {
+     "en": "Target spot",
+     "ur": "ٹارگٹ اسپاٹ"
+    },
+    "kind": "fungal",
+    "products": [
+     "chlorothalonil",
+     "azoxy_difeno"
+    ],
+    "sprays": 2,
+    "every_days": 10,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Pick off the worst lower leaves and destroy them; water at the base so the leaves stay dry.",
+      "ur": "سب سے زیادہ متاثرہ نچلے پتے توڑ کر تلف کریں؛ پانی جڑ میں دیں تاکہ پتے خشک رہیں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": true
+   },
+   "Powdery_mildew": {
+    "name": {
+     "en": "Powdery mildew",
+     "ur": "سفوفی پھپھوندی"
+    },
+    "kind": "fungal",
+    "products": [
+     "sulphur",
+     "azoxy_difeno"
+    ],
+    "sprays": 2,
+    "every_days": 10,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [],
+    "can_report": true
+   },
+   "Spider_mites": {
+    "name": {
+     "en": "Spider mites",
+     "ur": "سرخ مکڑی (جوئیں)"
+    },
+    "kind": "pest",
+    "products": [
+     "abamectin",
+     "spiromesifen"
+    ],
+    "sprays": 2,
+    "every_days": 7,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Mites grow fast in dry, dusty weather: irrigate on time and spray the underside of the leaves.",
+      "ur": "جوئیں خشک اور گرد آلود موسم میں تیزی سے بڑھتی ہیں: وقت پر پانی دیں اور پتوں کے نچلے حصے پر سپرے کریں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": true
+   },
+   "Tomato_Yellow_Leaf_Curl_Virus": {
+    "name": {
+     "en": "Yellow leaf curl virus",
+     "ur": "پتا مروڑ وائرس"
+    },
+    "kind": "viral",
+    "products": [
+     "pyriproxyfen",
+     "spirotetramat"
+    ],
+    "sprays": 1,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "A virus has no medicine. The spray is only for the insect that spreads it; pull out sick plants early.",
+      "ur": "وائرس کی کوئی دوا نہیں۔ سپرے صرف اس کیڑے کے لیے ہے جو اسے پھیلاتا ہے؛ بیمار پودے جلد اکھاڑ دیں۔"
+     },
+     {
+      "en": "Pull out the infected plants, carry them out of the field in a bag, and bury or burn them.",
+      "ur": "متاثرہ پودے اکھاڑ کر تھیلے میں کھیت سے باہر لے جائیں اور دبا دیں یا جلا دیں۔"
+     },
+     {
+      "en": "Hang yellow sticky traps (8–10 per acre) and keep the field and its borders free of weeds that carry whitefly.",
+      "ur": "پیلے چپکنے والے کارڈ (8 سے 10 فی ایکڑ) لگائیں اور کھیت اور کناروں کو ان جڑی بوٹیوں سے صاف رکھیں جن پر سفید مکھی پلتی ہے۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Tomato_mosaic_virus": {
+    "name": {
+     "en": "Mosaic virus",
+     "ur": "موزیک وائرس"
+    },
+    "kind": "viral",
+    "products": [],
+    "sprays": 0,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "A virus has no medicine. The spray is only for the insect that spreads it; pull out sick plants early.",
+      "ur": "وائرس کی کوئی دوا نہیں۔ سپرے صرف اس کیڑے کے لیے ہے جو اسے پھیلاتا ہے؛ بیمار پودے جلد اکھاڑ دیں۔"
+     },
+     {
+      "en": "Wash hands and tools after touching sick plants, do not smoke in the field, and pull out sick plants.",
+      "ur": "بیمار پودوں کو چھونے کے بعد ہاتھ اور اوزار دھوئیں، کھیت میں سگریٹ نہ پئیں، اور بیمار پودے اکھاڑ دیں۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   }
+  },
+  "chilli": {
+   "Leaf_Spot": {
+    "name": {
+     "en": "Leaf spot",
+     "ur": "پتوں کے دھبے"
+    },
+    "kind": "fungal",
+    "products": [
+     "copper_oxychloride",
+     "azoxy_difeno"
+    ],
+    "sprays": 2,
+    "every_days": 10,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Pick off the worst lower leaves and destroy them; water at the base so the leaves stay dry.",
+      "ur": "سب سے زیادہ متاثرہ نچلے پتے توڑ کر تلف کریں؛ پانی جڑ میں دیں تاکہ پتے خشک رہیں۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Powdery_Mildew": {
+    "name": {
+     "en": "Powdery mildew",
+     "ur": "سفوفی پھپھوندی"
+    },
+    "kind": "fungal",
+    "products": [
+     "sulphur",
+     "azoxy_difeno"
+    ],
+    "sprays": 2,
+    "every_days": 10,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [],
+    "can_report": true
+   },
+   "Leaf_Curl": {
+    "name": {
+     "en": "Leaf curl",
+     "ur": "پتا مروڑ"
+    },
+    "kind": "viral",
+    "products": [
+     "spirotetramat",
+     "abamectin"
+    ],
+    "sprays": 1,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "A virus has no medicine. The spray is only for the insect that spreads it; pull out sick plants early.",
+      "ur": "وائرس کی کوئی دوا نہیں۔ سپرے صرف اس کیڑے کے لیے ہے جو اسے پھیلاتا ہے؛ بیمار پودے جلد اکھاڑ دیں۔"
+     },
+     {
+      "en": "Pull out the infected plants, carry them out of the field in a bag, and bury or burn them.",
+      "ur": "متاثرہ پودے اکھاڑ کر تھیلے میں کھیت سے باہر لے جائیں اور دبا دیں یا جلا دیں۔"
+     },
+     {
+      "en": "Hang yellow sticky traps (8–10 per acre) and keep the field and its borders free of weeds that carry whitefly.",
+      "ur": "پیلے چپکنے والے کارڈ (8 سے 10 فی ایکڑ) لگائیں اور کھیت اور کناروں کو ان جڑی بوٹیوں سے صاف رکھیں جن پر سفید مکھی پلتی ہے۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Nutrient_Deficiency": {
+    "name": {
+     "en": "Nutrient deficiency",
+     "ur": "غذائی کمی"
+    },
+    "kind": "deficiency",
+    "products": [
+     "zinc_boron"
+    ],
+    "sprays": 2,
+    "every_days": 10,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Get a soil test to find which nutrient is short; meanwhile give the leaf spray below.",
+      "ur": "مٹی کا ٹیسٹ کروائیں تاکہ پتہ چلے کون سی خوراک کم ہے؛ تب تک نیچے دیا گیا پتوں کا سپرے کریں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": true
+   }
+  },
+  "rice": {
+   "Blast": {
+    "name": {
+     "en": "Rice blast",
+     "ur": "دھان کا بلاسٹ (جھلساؤ)"
+    },
+    "kind": "fungal",
+    "products": [
+     "tricyclazole",
+     "tebu_trifloxy"
+    ],
+    "sprays": 2,
+    "every_days": 10,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Hold back extra urea until the disease is under control; too much nitrogen makes it spread.",
+      "ur": "بیماری قابو آنے تک اضافی یوریا نہ ڈالیں؛ زیادہ نائٹروجن سے یہ پھیلتی ہے۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Bacterial_Leaf_Blight": {
+    "name": {
+     "en": "Bacterial leaf blight",
+     "ur": "بیکٹیریائی پتوں کا جھلساؤ"
+    },
+    "kind": "bacterial",
+    "products": [],
+    "sprays": 0,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Drain the field for a few days, hold back urea, and do not let water flow from sick to healthy fields. No spray cures bacterial blight well.",
+      "ur": "کچھ دن کھیت سے پانی نکال دیں، یوریا روک دیں، اور بیمار کھیت کا پانی صحت مند کھیت میں نہ جانے دیں۔ بیکٹیریائی جھلساؤ کا کوئی سپرے اچھا علاج نہیں۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Brown_Spot": {
+    "name": {
+     "en": "Brown spot",
+     "ur": "بھورے دھبے"
+    },
+    "kind": "fungal",
+    "products": [
+     "mancozeb",
+     "propiconazole"
+    ],
+    "sprays": 2,
+    "every_days": 14,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [
+     {
+      "en": "Next season, treat the seed with a fungicide (for example carboxin + thiram, 2–2.5 g per kg of seed) before sowing.",
+      "ur": "اگلے سیزن بوائی سے پہلے بیج کو پھپھوندی کش دوا لگائیں (مثلاً کاربوکسن + تھائرم، 2 سے 2.5 گرام فی کلو بیج)۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Stem_Borer": {
+    "name": {
+     "en": "Stem borer",
+     "ur": "تنے کی سنڈی"
+    },
+    "kind": "pest",
+    "products": [
+     "cartap_g",
+     "chlorantraniliprole_g"
+    ],
+    "sprays": 1,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Pull out dead hearts and white ears and destroy them; after harvest, plough the stubble in.",
+      "ur": "سوکھی گوبھ اور سفید سٹے اکھاڑ کر تلف کریں؛ کٹائی کے بعد مڈھ ہل چلا کر دبا دیں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": true
+   },
+   "Leaf_Folder": {
+    "name": {
+     "en": "Leaf folder",
+     "ur": "پتا لپیٹ سنڈی"
+    },
+    "kind": "pest",
+    "products": [
+     "chlorantraniliprole",
+     "emamectin"
+    ],
+    "sprays": 1,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [],
+    "can_report": true
+   },
+   "Planthopper": {
+    "name": {
+     "en": "Planthopper",
+     "ur": "سفید پشت والا تیلا"
+    },
+    "kind": "pest",
+    "products": [
+     "pymetrozine",
+     "nitenpyram"
+    ],
+    "sprays": 1,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Spray at the base of the plants, where the hoppers sit; do not over-use urea.",
+      "ur": "سپرے پودوں کے نچلے حصے پر کریں جہاں تیلا بیٹھتا ہے؛ یوریا زیادہ نہ ڈالیں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": true
+   }
+  },
+  "onion": {
+   "Purple_Blotch": {
+    "name": {
+     "en": "Purple blotch",
+     "ur": "جامنی دھبے"
+    },
+    "kind": "fungal",
+    "products": [
+     "mancozeb",
+     "azoxy_difeno"
+    ],
+    "sprays": 2,
+    "every_days": 10,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Downy_Mildew": {
+    "name": {
+     "en": "Downy mildew",
+     "ur": "روئیں دار پھپھوندی"
+    },
+    "kind": "fungal",
+    "products": [
+     "metalaxyl_mancozeb",
+     "mancozeb"
+    ],
+    "sprays": 2,
+    "every_days": 10,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Drain standing water and do not over-irrigate while the disease is active.",
+      "ur": "بیماری کے دوران کھڑا پانی نکال دیں اور زیادہ پانی نہ دیں۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Thrips": {
+    "name": {
+     "en": "Thrips",
+     "ur": "تھرپس"
+    },
+    "kind": "pest",
+    "products": [
+     "spinetoram",
+     "abamectin"
+    ],
+    "sprays": 2,
+    "every_days": 7,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Thrips hide inside the leaf folds: add a little sticker to the spray and cover the whole plant.",
+      "ur": "تھرپس پتوں کی تہوں میں چھپتے ہیں: تھوڑا اسٹیکر ملا کر پورے پودے پر سپرے کریں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": true
+   }
+  },
+  "gram": {
+   "Ascochyta_Blight": {
+    "name": {
+     "en": "Ascochyta blight",
+     "ur": "چنے کا جھلساؤ"
+    },
+    "kind": "fungal",
+    "products": [
+     "chlorothalonil",
+     "mancozeb"
+    ],
+    "sprays": 2,
+    "every_days": 10,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [
+     {
+      "en": "Next season, treat the seed with a fungicide (for example carboxin + thiram, 2–2.5 g per kg of seed) before sowing.",
+      "ur": "اگلے سیزن بوائی سے پہلے بیج کو پھپھوندی کش دوا لگائیں (مثلاً کاربوکسن + تھائرم، 2 سے 2.5 گرام فی کلو بیج)۔"
+     },
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     }
+    ],
+    "can_report": true
+   },
+   "Pod_Borer": {
+    "name": {
+     "en": "Pod borer",
+     "ur": "ٹینڈے کی سنڈی"
+    },
+    "kind": "pest",
+    "products": [
+     "emamectin",
+     "chlorantraniliprole"
+    ],
+    "sprays": 1,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Check the pods for caterpillars; spray when you find about 1 caterpillar per plant.",
+      "ur": "پھلیوں پر سنڈیاں دیکھیں؛ فی پودا تقریباً 1 سنڈی ملے تو سپرے کریں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": true
+   },
+   "Wilt": {
+    "name": {
+     "en": "Wilt",
+     "ur": "مرجھاؤ"
+    },
+    "kind": "soil_borne",
+    "products": [],
+    "sprays": 0,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Wilt lives in the soil and no spray cures it. Pull out wilted plants, avoid water stress, and sow a resistant variety next time.",
+      "ur": "مرجھاؤ مٹی میں رہتا ہے اور کوئی سپرے اسے ٹھیک نہیں کرتا۔ مرجھائے پودے اکھاڑ دیں، پانی کی کمی نہ ہونے دیں، اور اگلی بار قوت مدافعت والی قسم کاشت کریں۔"
+     },
+     {
+      "en": "Pull out the infected plants, carry them out of the field in a bag, and bury or burn them.",
+      "ur": "متاثرہ پودے اکھاڑ کر تھیلے میں کھیت سے باہر لے جائیں اور دبا دیں یا جلا دیں۔"
+     }
+    ],
+    "prevent": [
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     },
+     {
+      "en": "Next season, use certified treated seed (or healthy seed cane) of a resistant variety.",
+      "ur": "اگلے سیزن تصدیق شدہ، دوا لگا بیج (یا صحت مند سیٹ) اور قوت مدافعت والی قسم استعمال کریں۔"
+     }
+    ],
+    "can_report": true
+   }
+  },
+  "mustard": {
+   "Aphid": {
+    "name": {
+     "en": "Aphid",
+     "ur": "سست تیلا"
+    },
+    "kind": "pest",
+    "products": [
+     "thiamethoxam",
+     "flonicamid"
+    ],
+    "sprays": 1,
+    "every_days": 0,
+    "recheck_after_days": 7,
+    "care": [
+     {
+      "en": "Check 10 plants. Spray only when most have aphid colonies (about 10–15 per tiller in wheat); ladybird beetles eat aphids, so spare them when numbers are low.",
+      "ur": "10 پودے دیکھیں۔ سپرے تب کریں جب زیادہ تر پر سست تیلے کی کالونیاں ہوں (گندم میں فی شاخ تقریباً 10 سے 15)؛ لیڈی برڈ بیٹل تیلا کھاتے ہیں، تعداد کم ہو تو انہیں بچائیں۔"
+     }
+    ],
+    "prevent": [],
+    "can_report": true
+   },
+   "Alternaria_Blight": {
+    "name": {
+     "en": "Alternaria blight",
+     "ur": "الٹرنیریا جھلساؤ"
+    },
+    "kind": "fungal",
+    "products": [
+     "mancozeb",
+     "azoxy_difeno"
+    ],
+    "sprays": 2,
+    "every_days": 14,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [
+     {
+      "en": "Next season, treat the seed with a fungicide (for example carboxin + thiram, 2–2.5 g per kg of seed) before sowing.",
+      "ur": "اگلے سیزن بوائی سے پہلے بیج کو پھپھوندی کش دوا لگائیں (مثلاً کاربوکسن + تھائرم، 2 سے 2.5 گرام فی کلو بیج)۔"
+     }
+    ],
+    "can_report": true
+   },
+   "White_Rust": {
+    "name": {
+     "en": "White rust",
+     "ur": "سفید کنگی"
+    },
+    "kind": "fungal",
+    "products": [
+     "metalaxyl_mancozeb",
+     "mancozeb"
+    ],
+    "sprays": 2,
+    "every_days": 14,
+    "recheck_after_days": 7,
+    "care": [],
+    "prevent": [
+     {
+      "en": "Do not grow the same crop in this field next season; rotate with another crop.",
+      "ur": "اگلے سیزن اس کھیت میں یہی فصل نہ لگائیں؛ فصل بدل کر کاشت کریں۔"
+     }
+    ],
+    "can_report": true
+   }
+  }
+ }
+}
