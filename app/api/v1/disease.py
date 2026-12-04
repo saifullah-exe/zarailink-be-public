@@ -1,4 +1,5 @@
 from typing import Optional
+import json
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query, status, UploadFile, File, Form
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,9 +17,17 @@ async def detect_disease(
     crop_type: str = Form(...),
     farm_plot_id: Optional[uuid.UUID] = Form(None),
     days_since_sowing: Optional[int] = Form(None),
+    # the phone's own on-device result (2026-12-04, api §19.3); without these the server's placeholder is stored
+    label_key: Optional[str] = Form(None, max_length=60),
+    display_label: Optional[str] = Form(None, max_length=100),
+    confidence: Optional[float] = Form(None, ge=0, le=1),
+    top3: Optional[str] = Form(None, max_length=2000),
+    inference_mode: Optional[str] = Form(None, max_length=20),
+    is_unsure: Optional[bool] = Form(None),
     current_farmer: User = Depends(get_current_farmer),
     db: AsyncSession = Depends(get_db)
 ):
+    phone_result = _phone_result(label_key, display_label, confidence, top3, inference_mode, is_unsure)
     if image.content_type not in ["image/jpeg", "image/png"]:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Only JPEG and PNG images accepted.")
         
@@ -32,12 +41,34 @@ async def detect_disease(
             crop_type=crop_type,
             days_since_sowing=days_since_sowing,
             image_file=image,
-            db=db
+            db=db,
+            phone_result=phone_result,
         )
     except RuntimeError as e:
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(e))
     
     return DiseaseDetectionResponse.model_validate(result)
+
+def _phone_result(label_key, display_label, confidence, top3, inference_mode, is_unsure) -> Optional[dict]:
+    if label_key is None and confidence is None and inference_mode is None:
+        return None
+    if inference_mode not in (None, "on_device"):
+        raise HTTPException(422, "inference_mode must be on_device")
+    if not label_key or confidence is None:
+        raise HTTPException(422, "label_key and confidence are both needed for an on-device result")
+    top = None
+    if top3:
+        try:
+            top = json.loads(top3)
+        except ValueError:
+            raise HTTPException(422, "top3 must be a JSON list")
+        if not (isinstance(top, list) and len(top) <= 5 and all(
+                isinstance(t, dict) and isinstance(t.get("label_key"), str)
+                and isinstance(t.get("confidence"), (int, float)) for t in top)):
+            raise HTTPException(422, "top3 must be a list of {label_key, confidence}")
+    return {"label_key": label_key, "display_label": display_label, "confidence": confidence, "top3": top,
+            "is_unsure": is_unsure}
+
 
 @router.get("/history", response_model=DiseaseHistoryResponse)
 async def get_history(

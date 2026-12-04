@@ -1,0 +1,10 @@
+{
+ "rows": 680,
+ "cols": 660,
+ "west": 69.0,
+ "north": 34.3,
+ "step": 0.01,
+ "dtype": "uint8",
+ "order": "row-major",
+ "zero": "outside Punjab / no tehsil"
+}

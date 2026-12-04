@@ -5,6 +5,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from fastapi import HTTPException
 from sqlalchemy import and_, case, delete, or_, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import func
 
@@ -53,16 +54,23 @@ async def upsert_crop(db: AsyncSession, user: User, body: CropIn) -> tuple[CropO
         raise HTTPException(409, "Crop id belongs to another user")
     if row and row.deleted_at:
         raise HTTPException(410, "Crop was deleted")
+    created = row is None
+    if created or row.sowing_date != body.sowing_date:
+        _check_sowing(body.sowing_date)
     plot_name = None
     if body.farm_plot_id:
         plot_name = (await db.execute(select(FarmPlot.plot_name).where(
             FarmPlot.id == body.farm_plot_id, FarmPlot.farmer_id == user.id))).scalar_one_or_none()
         if plot_name is None:
             raise HTTPException(422, "farm_plot_id is not one of your plots")
+        if body.status == "active":
+            # one sown crop per plot (Saif, 2026-12-03): harvest / fail / delete the old one first
+            other = (await db.execute(select(Crop.id).where(
+                Crop.farm_plot_id == body.farm_plot_id, Crop.status == "active", Crop.deleted_at.is_(None),
+                Crop.id != body.id).limit(1))).first()
+            if other:
+                raise HTTPException(409, "plot_has_active_crop")
     values = body.model_dump(exclude={"id"})
-    created = row is None
-    if created or row.sowing_date != body.sowing_date:
-        _check_sowing(body.sowing_date)
     if created:
         # ponytail: two simultaneous first syncs of one id -> IntegrityError 500; the phone's retry then updates
         row = Crop(id=body.id, farmer_id=user.id, **values)
@@ -70,7 +78,12 @@ async def upsert_crop(db: AsyncSession, user: User, body: CropIn) -> tuple[CropO
     else:
         for k, v in values.items():
             setattr(row, k, v)
-    await db.flush()
+    try:
+        await db.flush()
+    except IntegrityError as e:     # a second active crop on the plot synced at the same moment
+        if "uq_crops_one_active_per_plot" in str(e.orig):
+            raise HTTPException(409, "plot_has_active_crop")
+        raise
     await db.refresh(row)
     return _crop_out(row, plot_name), created
 

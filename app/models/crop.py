@@ -12,6 +12,9 @@ class Crop(Base):
     __table_args__ = (
         Index("ix_crops_farmer_live", "farmer_id", postgresql_where=text("deleted_at IS NULL")),
         Index("ix_crops_status_sowing_live", "status", "sowing_date", postgresql_where=text("deleted_at IS NULL")),
+        # one sown crop per plot (migration a8d2c6e4f1b9); crop_service answers 409 first, this stops races
+        Index("uq_crops_one_active_per_plot", "farm_plot_id", unique=True,
+              postgresql_where=text("status = 'active' AND deleted_at IS NULL AND farm_plot_id IS NOT NULL")),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))

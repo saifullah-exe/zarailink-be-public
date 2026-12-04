@@ -1,0 +1,43 @@
+{
+ "om_poor_pct": 90,
+ "p_poor_pct": 74,
+ "k_poor_pct": 24,
+ "n_districts": {
+  "om": 12,
+  "p": 12,
+  "k": 7
+ },
+ "ph_7.5_8.5_range_pct": [
+  89.76,
+  98.0
+ ],
+ "sodic_range_pct": [
+  0.0,
+  52.1
+ ],
+ "sodic_districts_over_20pct": [
+  "Muzaffargarh",
+  "Nankana Sahib",
+  "Sahiwal"
+ ],
+ "n_sodic_surveys": 12,
+ "micro_low_pct": {
+  "b": {
+   "min": 41.0,
+   "max": 92.0,
+   "districts": [
+    "Khanewal",
+    "Mandi Bahauddin",
+    "Sargodha"
+   ]
+  },
+  "zn": {
+   "min": 5.0,
+   "max": 13.0,
+   "districts": [
+    "Mandi Bahauddin",
+    "Sargodha"
+   ]
+  }
+ }
+}
