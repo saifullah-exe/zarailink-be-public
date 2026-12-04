@@ -38,7 +38,8 @@ async def run_disease_detection(
     crop_type: str,
     days_since_sowing: Optional[int],
     image_file: UploadFile,
-    db: AsyncSession
+    db: AsyncSession,
+    phone_result: Optional[dict] = None,
 ) -> DiseaseDetection:
     # Check the plot before uploading: an unknown id used to 500 on the FK and orphan the Cloudinary image
     if farm_plot_id:
@@ -57,9 +58,15 @@ async def run_disease_detection(
         "farm_plot_id": str(farm_plot_id) if farm_plot_id else None,
     }
     
-    result = _run_inference(image_bytes, metadata)
-    
-    inference_mode = "server_multimodal"
+    if phone_result:
+        # the phone's on-device model decided; store its result, not the placeholder (api §19.3)
+        metadata.update({k: phone_result[k] for k in ("label_key", "top3", "is_unsure")})
+        result = {"disease_name": phone_result["display_label"] or phone_result["label_key"].replace("_", " "),
+                  "confidence_score": phone_result["confidence"], "visual_only_score": phone_result["confidence"]}
+        inference_mode = "on_device"
+    else:
+        result = _run_inference(image_bytes, metadata)
+        inference_mode = "server_multimodal"
     
     detection = DiseaseDetection(
         farmer_id=farmer_id,
