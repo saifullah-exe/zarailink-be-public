@@ -1,0 +1,2072 @@
+{
+ "districts": {
+  "Attock": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 7.79,
+      "n": 42,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.28,
+      "n": 42,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.54,
+      "n": 42,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 4.69,
+      "n": 42,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 98.0,
+      "n": 42,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "om_poor": {
+     "pct": 96.0,
+     "class": "poor(<0.86)",
+     "source": "S08",
+     "n": "11231",
+     "period": "2012-2017",
+     "evidence": "abstract"
+    },
+    "p_poor": {
+     "pct": 99.0,
+     "class": "poor(<7)",
+     "source": "S08",
+     "n": "11231",
+     "period": "2012-2017",
+     "evidence": "abstract"
+    },
+    "k_poor": {
+     "pct": 31.0,
+     "class": "poor(<80)",
+     "source": "S08",
+     "n": "1362",
+     "period": "2012-2017",
+     "evidence": "abstract"
+    },
+    "ph_classes": [
+     {
+      "class": "7.5-8.5",
+      "pct": 98.0,
+      "method": "unknown",
+      "source": "S08"
+     }
+    ],
+    "sodic": {
+     "pct": 3.0,
+     "rule": "not normal (saline or sodic) - upper bound",
+     "source": "S08"
+    },
+    "texture": {
+     "class": "light",
+     "source": "S08"
+    }
+   },
+   "cotton_zone": null,
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Bahawalnagar": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.34,
+      "n": 9527,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.84,
+      "n": 9527,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.61,
+      "n": 9512,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 5.89,
+      "n": 9527,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 157.0,
+      "n": 9416,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "om_poor": {
+     "pct": 99.0,
+     "class": "poor(<0.86)",
+     "source": "S04",
+     "n": "3624",
+     "period": "2011-2013",
+     "evidence": "fulltext"
+    },
+    "p_poor": {
+     "pct": 68.0,
+     "class": "poor(<7)",
+     "source": "S04",
+     "n": "3624",
+     "period": "2011-2013",
+     "evidence": "fulltext"
+    },
+    "ph_gt85": {
+     "pct": 5.0,
+     "class": ">8.5",
+     "source": "S04",
+     "n": "3624",
+     "period": "2011-2013",
+     "evidence": "fulltext"
+    },
+    "ph_classes": [
+     {
+      "class": "7.5-8.5",
+      "pct": 94.0,
+      "method": "unknown",
+      "source": "S04"
+     },
+     {
+      "class": ">8.5",
+      "pct": 5.0,
+      "method": "unknown",
+      "source": "S04"
+     }
+    ],
+    "ph_mean": {
+     "value": 8.03,
+     "source": "S04",
+     "method": "unknown"
+    },
+    "sodic": {
+     "pct": 5.0,
+     "rule": "pH > 8.5",
+     "source": "S04"
+    },
+    "texture": {
+     "class": "light/medium",
+     "source": "S04"
+    }
+   },
+   "cotton_zone": "markazi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Bahawalpur": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.3,
+      "n": 8175,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.74,
+      "n": 8174,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.5,
+      "n": 8143,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 5.24,
+      "n": 8169,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 159.0,
+      "n": 8004,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "om_poor": {
+     "pct": 96.0,
+     "class": "poor(<0.86)",
+     "source": "S11",
+     "n": "2600",
+     "period": "2011-2013",
+     "evidence": "abstract"
+    },
+    "p_poor": {
+     "pct": 63.0,
+     "class": "poor(<7)",
+     "source": "S11",
+     "n": "2600",
+     "period": "2011-2013",
+     "evidence": "abstract"
+    },
+    "k_poor": {
+     "pct": 14.0,
+     "class": "poor(<80)",
+     "source": "S11",
+     "n": "2600",
+     "period": "2011-2013",
+     "evidence": "abstract"
+    },
+    "ph_gt85": {
+     "pct": 5.0,
+     "class": ">8.5",
+     "source": "S11",
+     "n": "2600",
+     "period": "2011-2013",
+     "evidence": "abstract"
+    },
+    "ph_classes": [
+     {
+      "class": ">8.5",
+      "pct": 5.0,
+      "method": "unknown",
+      "source": "S11"
+     }
+    ],
+    "ph_mean": {
+     "value": 8.09,
+     "source": "S11",
+     "method": "unknown"
+    },
+    "sodic": {
+     "pct": 5.0,
+     "rule": "pH > 8.5",
+     "source": "S11"
+    },
+    "texture": {
+     "class": "light",
+     "source": "S20"
+    }
+   },
+   "cotton_zone": "markazi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Bhakkar": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.01,
+      "n": 179,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.24,
+      "n": 179,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.75,
+      "n": 179,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 4.15,
+      "n": 179,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 107.0,
+      "n": 179,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "texture": {
+     "class": "light",
+     "source": "S20"
+    }
+   },
+   "cotton_zone": "sanvi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Chakwal": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.01,
+      "n": 55,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.21,
+      "n": 55,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.75,
+      "n": 55,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 4.4,
+      "n": 55,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 117.0,
+      "n": 55,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "om_poor": {
+     "pct": 67.26,
+     "class": "poor(<0.86)",
+     "source": "S07",
+     "n": "1689",
+     "period": "unknown (FAO GSOIL4N)",
+     "evidence": "fulltext"
+    },
+    "p_poor": {
+     "pct": 68.09,
+     "class": "poor(<7)",
+     "source": "S07",
+     "n": "1689",
+     "period": "unknown (FAO GSOIL4N)",
+     "evidence": "fulltext"
+    },
+    "k_poor": {
+     "pct": 43.69,
+     "class": "poor(<80)",
+     "source": "S07",
+     "n": "1689",
+     "period": "unknown (FAO GSOIL4N)",
+     "evidence": "fulltext"
+    },
+    "ph_gt85": {
+     "pct": 0.65,
+     "class": ">8.5",
+     "source": "S07",
+     "n": "1689",
+     "period": "unknown (FAO GSOIL4N)",
+     "evidence": "fulltext"
+    },
+    "ph_classes": [
+     {
+      "class": "<7.5",
+      "pct": 2.07,
+      "method": "saturated paste",
+      "source": "S07"
+     },
+     {
+      "class": "7.5-8.5",
+      "pct": 97.28,
+      "method": "saturated paste",
+      "source": "S07"
+     },
+     {
+      "class": ">8.5",
+      "pct": 0.65,
+      "method": "saturated paste",
+      "source": "S07"
+     },
+     {
+      "class": ">8.5",
+      "pct": 6.0,
+      "method": "unknown",
+      "source": "S10"
+     }
+    ],
+    "ph_mean": {
+     "value": 7.89,
+     "source": "S07",
+     "method": "saturated paste"
+    },
+    "sodic": {
+     "pct": 6.0,
+     "rule": "pH > 8.5",
+     "source": "S10"
+    },
+    "texture": {
+     "class": "light/medium",
+     "source": "S07"
+    }
+   },
+   "cotton_zone": null,
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Chiniot": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.06,
+      "n": 519,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.43,
+      "n": 519,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.61,
+      "n": 519,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 6.4,
+      "n": 518,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 141.0,
+      "n": 516,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "texture": {
+     "class": "medium",
+     "source": "S20"
+    }
+   },
+   "cotton_zone": "sanvi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Dera Ghazi Khan": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.31,
+      "n": 9269,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.92,
+      "n": 9271,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.54,
+      "n": 9220,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 5.2,
+      "n": 9260,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 174.0,
+      "n": 8583,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    }
+   },
+   "cotton_zone": "markazi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Faisalabad": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.26,
+      "n": 2617,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.55,
+      "n": 2616,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.57,
+      "n": 2614,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 5.82,
+      "n": 2617,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 153.0,
+      "n": 2511,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    }
+   },
+   "cotton_zone": "sanvi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Gujranwala": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.12,
+      "n": 5040,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.28,
+      "n": 5040,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.55,
+      "n": 5037,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 5.85,
+      "n": 5040,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 156.0,
+      "n": 4933,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "texture": {
+     "class": "heavy",
+     "source": "S20"
+    }
+   },
+   "cotton_zone": null,
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Gujrat": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 7.99,
+      "n": 278,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.31,
+      "n": 278,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.72,
+      "n": 278,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 6.24,
+      "n": 278,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 147.0,
+      "n": 277,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    }
+   },
+   "cotton_zone": null,
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Hafizabad": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.32,
+      "n": 827,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.43,
+      "n": 827,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.57,
+      "n": 826,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 6.07,
+      "n": 827,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 148.0,
+      "n": 804,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "texture": {
+     "class": "heavy",
+     "source": "S20"
+    }
+   },
+   "cotton_zone": null,
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Jhang": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.35,
+      "n": 278,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.54,
+      "n": 278,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.62,
+      "n": 277,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 5.85,
+      "n": 271,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 138.0,
+      "n": 271,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "texture": {
+     "class": "medium",
+     "source": "S20"
+    }
+   },
+   "cotton_zone": "sanvi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Jhelum": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.52,
+      "n": 193,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.88,
+      "n": 193,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.61,
+      "n": 193,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 4.33,
+      "n": 193,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 118.0,
+      "n": 191,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "om_poor": {
+     "pct": 88.493,
+     "class": "deficient",
+     "source": "S22",
+     "n": "4658",
+     "period": "2020-2022",
+     "evidence": "fulltext"
+    },
+    "p_poor": {
+     "pct": 99.012,
+     "class": "deficient(<7)",
+     "source": "S22",
+     "n": "4658",
+     "period": "2020-2022",
+     "evidence": "fulltext"
+    },
+    "k_poor": {
+     "pct": 1.0,
+     "class": "poor(<80)",
+     "source": "S22",
+     "n": "4658",
+     "period": "2020-2022",
+     "evidence": "fulltext"
+    },
+    "ph_gt85": {
+     "pct": 0.988,
+     "class": ">8.5",
+     "source": "S22",
+     "n": "4658",
+     "period": "2020-2022",
+     "evidence": "fulltext"
+    },
+    "ph_classes": [
+     {
+      "class": "<7.5",
+      "pct": 9.253,
+      "method": "unknown",
+      "source": "S22"
+     },
+     {
+      "class": "7.5-8.5",
+      "pct": 89.76,
+      "method": "unknown",
+      "source": "S22"
+     },
+     {
+      "class": ">8.5",
+      "pct": 0.988,
+      "method": "unknown",
+      "source": "S22"
+     }
+    ],
+    "ph_mean": {
+     "value": 7.88,
+     "source": "S17",
+     "method": "unknown"
+    },
+    "sodic": {
+     "pct": 0.988,
+     "rule": "pH > 8.5",
+     "source": "S22"
+    },
+    "texture": {
+     "class": "medium",
+     "source": "S22"
+    }
+   },
+   "cotton_zone": null,
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Kasur": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.14,
+      "n": 5000,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.76,
+      "n": 5000,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.79,
+      "n": 4983,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 8.02,
+      "n": 4990,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 150.0,
+      "n": 4831,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    }
+   },
+   "cotton_zone": null,
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Khanewal": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.41,
+      "n": 5220,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.62,
+      "n": 5220,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.75,
+      "n": 5217,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 5.92,
+      "n": 5211,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 155.0,
+      "n": 5067,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "om_poor": {
+     "pct": 95.0,
+     "class": "low",
+     "source": "S05",
+     "n": "",
+     "period": "unknown",
+     "evidence": "abstract"
+    },
+    "p_poor": {
+     "pct": 100.0,
+     "class": "low",
+     "source": "S05",
+     "n": "",
+     "period": "unknown",
+     "evidence": "abstract"
+    },
+    "k_poor": {
+     "pct": 33.3,
+     "class": "low",
+     "source": "S05",
+     "n": "",
+     "period": "unknown",
+     "evidence": "abstract"
+    }
+   },
+   "cotton_zone": "markazi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Khushab": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.06,
+      "n": 119,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.54,
+      "n": 119,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.85,
+      "n": 119,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 4.86,
+      "n": 119,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 154.0,
+      "n": 109,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    }
+   },
+   "cotton_zone": null,
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Kot Addu": {
+   "facts": {
+    "om_poor": {
+     "pct": 92.0,
+     "class": "<0.80",
+     "source": "S01",
+     "n": "3325",
+     "period": "2012-2014",
+     "evidence": "fulltext"
+    },
+    "p_poor": {
+     "pct": 95.0,
+     "class": "<15",
+     "source": "S01",
+     "n": "3325",
+     "period": "2012-2014",
+     "evidence": "fulltext"
+    },
+    "ph_classes": [
+     {
+      "class": "8.5-9.0",
+      "pct": 75.0,
+      "method": "1:10 water",
+      "source": "S01"
+     }
+    ],
+    "sodic": {
+     "pct": 26.0,
+     "rule": "SAR >= 15",
+     "source": "S01"
+    }
+   },
+   "cotton_zone": "markazi",
+   "via_parent": "Muzaffargarh",
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Lahore": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.33,
+      "n": 1743,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.69,
+      "n": 1743,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.8,
+      "n": 1717,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 6.66,
+      "n": 1738,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 152.0,
+      "n": 1662,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "texture": {
+     "class": "medium",
+     "source": "S20"
+    }
+   },
+   "cotton_zone": null,
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Layyah": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.23,
+      "n": 1124,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.43,
+      "n": 1124,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.48,
+      "n": 1116,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 4.44,
+      "n": 1124,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 110.0,
+      "n": 1117,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "om_poor": {
+     "pct": 94.2,
+     "class": "poor",
+     "source": "S06",
+     "n": "31032",
+     "period": "2008/09-2012/13",
+     "evidence": "abstract"
+    },
+    "p_poor": {
+     "pct": 67.75,
+     "class": "poor",
+     "source": "S06",
+     "n": "31032",
+     "period": "2008/09-2012/13",
+     "evidence": "abstract"
+    },
+    "ph_gt85": {
+     "pct": 11.57,
+     "class": ">8.5",
+     "source": "S06",
+     "n": "31032",
+     "period": "2008/09-2012/13",
+     "evidence": "abstract"
+    },
+    "ph_classes": [
+     {
+      "class": ">8.5",
+      "pct": 11.57,
+      "method": "unknown",
+      "source": "S06"
+     }
+    ],
+    "sodic": {
+     "pct": 11.57,
+     "rule": "pH > 8.5",
+     "source": "S06"
+    },
+    "texture": {
+     "class": "light",
+     "source": "S20"
+    }
+   },
+   "cotton_zone": "markazi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Lodhran": {
+   "facts": {},
+   "cotton_zone": "markazi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": false
+  },
+  "Mandi Bahauddin": {
+   "facts": {
+    "ph_gt85": {
+     "pct": 0.0,
+     "class": ">8.5",
+     "source": "S24",
+     "n": "1194",
+     "period": "unknown (PJAR)",
+     "evidence": "abstract"
+    },
+    "ph_classes": [
+     {
+      "class": ">8.5",
+      "pct": 0.0,
+      "method": "unknown",
+      "source": "S24"
+     }
+    ],
+    "sodic": {
+     "pct": 0.0,
+     "rule": "pH > 8.5",
+     "source": "S24"
+    }
+   },
+   "cotton_zone": null,
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Mianwali": {
+   "facts": {
+    "texture": {
+     "class": "light",
+     "source": "S20"
+    }
+   },
+   "cotton_zone": "sanvi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": false
+  },
+  "Multan": {
+   "facts": {
+    "texture": {
+     "class": "medium",
+     "source": "S20"
+    }
+   },
+   "cotton_zone": "markazi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": false
+  },
+  "Murree": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 7.81,
+      "n": 101,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.26,
+      "n": 101,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.55,
+      "n": 101,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 5.04,
+      "n": 101,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 118.0,
+      "n": 101,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    }
+   },
+   "cotton_zone": null,
+   "via_parent": "Rawalpindi",
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Muzaffargarh": {
+   "facts": {
+    "om_poor": {
+     "pct": 92.0,
+     "class": "<0.80",
+     "source": "S01",
+     "n": "3325",
+     "period": "2012-2014",
+     "evidence": "fulltext"
+    },
+    "p_poor": {
+     "pct": 95.0,
+     "class": "<15",
+     "source": "S01",
+     "n": "3325",
+     "period": "2012-2014",
+     "evidence": "fulltext"
+    },
+    "ph_classes": [
+     {
+      "class": "8.5-9.0",
+      "pct": 75.0,
+      "method": "1:10 water",
+      "source": "S01"
+     }
+    ],
+    "sodic": {
+     "pct": 26.0,
+     "rule": "SAR >= 15",
+     "source": "S01"
+    }
+   },
+   "cotton_zone": "markazi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Nankana Sahib": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.31,
+      "n": 897,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.54,
+      "n": 897,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.58,
+      "n": 897,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 7.23,
+      "n": 897,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 149.0,
+      "n": 856,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "om_poor": {
+     "pct": 60.1,
+     "class": "poor",
+     "source": "S03",
+     "n": "2030",
+     "period": "2018-2021",
+     "evidence": "abstract"
+    },
+    "p_poor": {
+     "pct": 26.1,
+     "class": "poor",
+     "source": "S03",
+     "n": "2030",
+     "period": "2018-2021",
+     "evidence": "abstract"
+    },
+    "sodic": {
+     "pct": 52.1,
+     "rule": "sodic + saline-sodic classes",
+     "source": "S03"
+    },
+    "texture": {
+     "class": "medium",
+     "source": "S20"
+    }
+   },
+   "cotton_zone": null,
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Narowal": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 7.58,
+      "n": 7,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.4,
+      "n": 7,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.63,
+      "n": 7,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 6.57,
+      "n": 7,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 117.0,
+      "n": 7,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "texture": {
+     "class": "heavy",
+     "source": "S20"
+    }
+   },
+   "cotton_zone": null,
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Okara": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.15,
+      "n": 488,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.42,
+      "n": 488,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.92,
+      "n": 488,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 5.33,
+      "n": 488,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 137.0,
+      "n": 484,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    }
+   },
+   "cotton_zone": "sanvi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Pakpattan": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.2,
+      "n": 291,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.35,
+      "n": 291,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.89,
+      "n": 291,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 5.42,
+      "n": 291,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 152.0,
+      "n": 285,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    }
+   },
+   "cotton_zone": "sanvi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Rahim Yar Khan": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.21,
+      "n": 783,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.85,
+      "n": 782,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.36,
+      "n": 779,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 5.23,
+      "n": 783,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 161.0,
+      "n": 783,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "om_poor": {
+     "pct": 93.0,
+     "class": "poor(<0.86)",
+     "source": "S12",
+     "n": "3198",
+     "period": "2011-2013",
+     "evidence": "abstract"
+    },
+    "p_poor": {
+     "pct": 47.0,
+     "class": "poor(<7)",
+     "source": "S12",
+     "n": "3198",
+     "period": "2011-2013",
+     "evidence": "abstract"
+    },
+    "k_poor": {
+     "pct": 7.0,
+     "class": "poor(<80)",
+     "source": "S12",
+     "n": "3198",
+     "period": "2011-2013",
+     "evidence": "abstract"
+    },
+    "ph_gt85": {
+     "pct": 7.0,
+     "class": ">8.5",
+     "source": "S12",
+     "n": "3198",
+     "period": "2011-2013",
+     "evidence": "abstract"
+    },
+    "ph_classes": [
+     {
+      "class": ">8.5",
+      "pct": 7.0,
+      "method": "unknown",
+      "source": "S12"
+     }
+    ],
+    "ph_mean": {
+     "value": 8.06,
+     "source": "S12",
+     "method": "unknown"
+    },
+    "sodic": {
+     "pct": 7.0,
+     "rule": "pH > 8.5",
+     "source": "S12"
+    },
+    "texture": {
+     "class": "light/medium",
+     "source": "S12"
+    }
+   },
+   "cotton_zone": "markazi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Rajanpur": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.44,
+      "n": 211,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 1.57,
+      "n": 211,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.57,
+      "n": 211,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 3.9,
+      "n": 211,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 155.0,
+      "n": 202,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    }
+   },
+   "cotton_zone": "markazi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Rawalpindi": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 7.81,
+      "n": 101,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.26,
+      "n": 101,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.55,
+      "n": 101,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 5.04,
+      "n": 101,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 118.0,
+      "n": 101,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    }
+   },
+   "cotton_zone": null,
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Sahiwal": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.22,
+      "n": 874,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.49,
+      "n": 874,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.78,
+      "n": 874,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 5.12,
+      "n": 874,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 138.0,
+      "n": 862,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "om_poor": {
+     "pct": 90.0,
+     "class": "deficient(<1)",
+     "source": "S09",
+     "n": "14490",
+     "period": "unknown (Soil & Env 40(1) 2021)",
+     "evidence": "abstract"
+    },
+    "p_poor": {
+     "pct": 45.0,
+     "class": "poor(<=7)",
+     "source": "S09",
+     "n": "14490",
+     "period": "unknown (Soil & Env 40(1) 2021)",
+     "evidence": "abstract"
+    },
+    "ph_gt85": {
+     "pct": 26.0,
+     "class": ">8.5",
+     "source": "S09",
+     "n": "14490",
+     "period": "unknown (Soil & Env 40(1) 2021)",
+     "evidence": "abstract"
+    },
+    "ph_classes": [
+     {
+      "class": ">8.5",
+      "pct": 26.0,
+      "method": "unknown",
+      "source": "S09"
+     }
+    ],
+    "sodic": {
+     "pct": 26.0,
+     "rule": "pH > 8.5",
+     "source": "S09"
+    }
+   },
+   "cotton_zone": "sanvi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Sargodha": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.02,
+      "n": 456,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.46,
+      "n": 456,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.77,
+      "n": 456,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 5.11,
+      "n": 456,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 167.0,
+      "n": 446,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    }
+   },
+   "cotton_zone": "sanvi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Sheikhupura": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.28,
+      "n": 143,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.53,
+      "n": 143,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.72,
+      "n": 143,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 6.34,
+      "n": 143,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 163.0,
+      "n": 142,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "texture": {
+     "class": "heavy",
+     "source": "S20"
+    }
+   },
+   "cotton_zone": null,
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Sialkot": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 7.7,
+      "n": 85,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.46,
+      "n": 85,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.9,
+      "n": 85,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 7.84,
+      "n": 85,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 130.0,
+      "n": 85,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "texture": {
+     "class": "heavy",
+     "source": "S20"
+    }
+   },
+   "cotton_zone": null,
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Talagang": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.01,
+      "n": 55,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.21,
+      "n": 55,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.75,
+      "n": 55,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 4.4,
+      "n": 55,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 117.0,
+      "n": 55,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "om_poor": {
+     "pct": 67.26,
+     "class": "poor(<0.86)",
+     "source": "S07",
+     "n": "1689",
+     "period": "unknown (FAO GSOIL4N)",
+     "evidence": "fulltext"
+    },
+    "p_poor": {
+     "pct": 68.09,
+     "class": "poor(<7)",
+     "source": "S07",
+     "n": "1689",
+     "period": "unknown (FAO GSOIL4N)",
+     "evidence": "fulltext"
+    },
+    "k_poor": {
+     "pct": 43.69,
+     "class": "poor(<80)",
+     "source": "S07",
+     "n": "1689",
+     "period": "unknown (FAO GSOIL4N)",
+     "evidence": "fulltext"
+    },
+    "ph_gt85": {
+     "pct": 0.65,
+     "class": ">8.5",
+     "source": "S07",
+     "n": "1689",
+     "period": "unknown (FAO GSOIL4N)",
+     "evidence": "fulltext"
+    },
+    "ph_classes": [
+     {
+      "class": "<7.5",
+      "pct": 2.07,
+      "method": "saturated paste",
+      "source": "S07"
+     },
+     {
+      "class": "7.5-8.5",
+      "pct": 97.28,
+      "method": "saturated paste",
+      "source": "S07"
+     },
+     {
+      "class": ">8.5",
+      "pct": 0.65,
+      "method": "saturated paste",
+      "source": "S07"
+     },
+     {
+      "class": ">8.5",
+      "pct": 6.0,
+      "method": "unknown",
+      "source": "S10"
+     }
+    ],
+    "ph_mean": {
+     "value": 7.89,
+     "source": "S07",
+     "method": "saturated paste"
+    },
+    "sodic": {
+     "pct": 6.0,
+     "rule": "pH > 8.5",
+     "source": "S10"
+    },
+    "texture": {
+     "class": "light/medium",
+     "source": "S07"
+    }
+   },
+   "cotton_zone": null,
+   "via_parent": "Chakwal",
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Taunsa": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.31,
+      "n": 9269,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.92,
+      "n": 9271,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.54,
+      "n": 9220,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 5.2,
+      "n": 9260,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 174.0,
+      "n": 8583,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    }
+   },
+   "cotton_zone": "markazi",
+   "via_parent": "Dera Ghazi Khan",
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Toba Tek Singh": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 7.96,
+      "n": 161,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.41,
+      "n": 161,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.59,
+      "n": 161,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 5.95,
+      "n": 161,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 140.0,
+      "n": 160,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    }
+   },
+   "cotton_zone": "sanvi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Vehari": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.28,
+      "n": 297,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.71,
+      "n": 297,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.64,
+      "n": 297,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 4.85,
+      "n": 297,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 127.0,
+      "n": 297,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "texture": {
+     "class": "medium",
+     "source": "S20"
+    }
+   },
+   "cotton_zone": "markazi",
+   "via_parent": null,
+   "ffc_min_n": 30,
+   "has_survey": true
+  },
+  "Wazirabad": {
+   "facts": {
+    "ffc": {
+     "ph": {
+      "value": 8.12,
+      "n": 5040,
+      "method": "1:2.5 water"
+     },
+     "ec": {
+      "value": 0.28,
+      "n": 5040,
+      "method": "EC 1:2.5"
+     },
+     "om": {
+      "value": 0.55,
+      "n": 5037,
+      "method": "walkley-black"
+     },
+     "p": {
+      "value": 5.85,
+      "n": 5040,
+      "method": "olsen"
+     },
+     "k": {
+      "value": 156.0,
+      "n": 4933,
+      "method": "nh4oac"
+     },
+     "source": "S25"
+    },
+    "texture": {
+     "class": "heavy",
+     "source": "S20"
+    }
+   },
+   "cotton_zone": null,
+   "via_parent": "Gujranwala",
+   "ffc_min_n": 30,
+   "has_survey": true
+  }
+ },
+ "sources": {
+  "S01": {
+   "n": "3325",
+   "period": "2012-2014",
+   "notes": "abstract p.242; pH1:10 reads higher than paste/1:2.5"
+  },
+  "S02": {
+   "n": "3002",
+   "period": "2012-2017",
+   "notes": "Table 3; range 7.0-8.6"
+  },
+  "S03": {
+   "n": "2030",
+   "period": "2018-2021",
+   "notes": "union-council level sampling"
+  },
+  "S04": {
+   "n": "3624",
+   "period": "2011-2013",
+   "notes": ""
+  },
+  "S05": {
+   "n": "",
+   "period": "unknown",
+   "notes": "GIS study PJBT 21(2) 2024; pH and EC 'normal'"
+  },
+  "S06": {
+   "n": "31032",
+   "period": "2008/09-2012/13",
+   "notes": ""
+  },
+  "S07": {
+   "n": "1689",
+   "period": "unknown (FAO GSOIL4N)",
+   "notes": "FAO GSOIL4N presentation (S&WTL Chakwal)"
+  },
+  "S08": {
+   "n": "11231",
+   "period": "2012-2017",
+   "notes": "Soil & Environment 2019 short communication (Yunas et al.); verify n (11231?); abstract verified via DOAJ (Yunas et al. 2019): EC 1:10"
+  },
+  "S09": {
+   "n": "14490",
+   "period": "unknown (Soil & Env 40(1) 2021)",
+   "notes": "Jamil et al. 2021 Soil & Environment 40(1):95-101; abstract via tehqeeqat.org listing; OM cut <1%"
+  },
+  "S10": {
+   "n": "",
+   "period": "unknown (2012 paper)",
+   "notes": "Soil & Environment 31(2) 2012 (Khalid et al.); abstract via DOAJ"
+  },
+  "S11": {
+   "n": "2600",
+   "period": "2011-2013",
+   "notes": "Aamer et al. 2015 IISTE JBAH 5(21); K poor = 100-63-23 (derived)"
+  },
+  "S12": {
+   "n": "3198",
+   "period": "2011-2013",
+   "notes": "IISTE JEES 2015; K poor = 100-50-43 (derived); summary-table ranges garbled (D-14)"
+  },
+  "S17": {
+   "n": "",
+   "period": "unknown (IJIST 2025)",
+   "notes": "0-15 cm, range 6.69-8.69; brief said 7.44 (discrepancy D-11)"
+  },
+  "S20": {
+   "n": null,
+   "period": "pre-2019 (SFRI GPS survey)",
+   "notes": ""
+  },
+  "S22": {
+   "n": "4658",
+   "period": "2020-2022",
+   "notes": "Afzal et al. 2024 PJMLS 7(2):169-176; SFRI methods; 0-15 and 16-30 cm"
+  },
+  "S23": {
+   "n": "40000",
+   "period": "unknown (Pak J Sci 2021)",
+   "notes": "Shafique 2021 Pak J Sci; 0-15 cm; marginal 63, adequate 24"
+  },
+  "S24": {
+   "n": "1194",
+   "period": "unknown (PJAR)",
+   "notes": "Tarar et al. PJAR; NARC critical limits; 10-acre grid"
+  },
+  "S25": {
+   "n": null,
+   "period": "pre-2017 (FFC, atlas 2017)",
+   "notes": ""
+  }
+ }
+}

@@ -1,0 +1,138 @@
+unit_id,tehsil,district,crop_cells,rain_mm,barani_rain_class,a1c_class,a1c_conf,clay_med,sand_med,lmh_dominant,hwsd_lmh_dominant
+1,Attock,Attock,4977,575,medium,medium,0.533,25.2,21.4,medium,light
+2,Fateh Jang,Attock,13096,624,high,light,0.887,26.2,23.2,medium,light
+3,Hassanabdal,Attock,3170,757,high,medium,0.705,23.3,13.9,medium,light
+4,Hazro,Attock,4366,629,high,medium,0.832,25.1,20.4,medium,light
+5,Jand,Attock,12658,500,medium,light,0.849,25.6,29.1,medium,light
+6,Pindi Gheb,Attock,11389,494,medium,light,0.897,25.9,30.8,medium,light
+7,Bahawalnagar,Bahawalnagar,30653,206,low,light,0.649,24.1,46.2,medium,light
+8,Chishtian,Bahawalnagar,24381,187,low,light,0.528,23.2,46.6,medium,light
+9,Fort Abbas,Bahawalnagar,11281,187,low,light,0.844,22.6,50.6,heavy,light
+10,Haroonabad,Bahawalnagar,16029,199,low,light,0.81,22.9,49.5,heavy,light
+11,Minchinabad,Bahawalnagar,22484,249,low,light,0.562,23.9,45.1,medium,light
+12,Ahmadpur East,Bahawalpur,23071,156,low,medium,0.655,24.3,43.4,medium,light
+13,Bahawalpur,Bahawalpur,15573,139,low,light,0.823,23.8,48.1,medium,light
+14,Bahawalpur City,Bahawalpur,3333,134,low,light,0.722,23.3,49.9,heavy,medium
+15,Hasilpur,Bahawalpur,12413,168,low,light,0.716,23.4,46.7,medium,light
+16,Khairpur Tamewali,Bahawalpur,10198,148,low,light,0.697,23.6,47.4,medium,medium
+17,Yazman,Bahawalpur,44155,162,low,light,0.913,23.5,49.6,heavy,light
+18,Bhakkar,Bhakkar,22155,216,low,medium,0.518,23,32.6,medium,light
+19,Darya Khan,Bhakkar,8139,244,low,light,0.702,25.3,29.4,medium,light
+20,Kalur Kot,Bhakkar,14514,287,low,light,0.867,27.1,30.1,heavy,light
+21,Mankera,Bhakkar,9405,202,low,light,0.634,23.6,38,medium,light
+22,Chakwal,Chakwal,19633,547,medium,light,0.882,26,34.8,medium,light
+23,Choa Saidan Shah,Chakwal,1575,590,medium,light,0.923,26,36.5,medium,light
+24,Kallar Kahar,Chakwal,3681,510,medium,light,0.845,25.9,35.5,medium,light
+25,Tala Gang,Talagang,22281,452,medium,light,0.919,26.9,33.7,medium,light
+26,Bhawana,Chiniot,15125,341,low,medium,0.916,21.7,28.4,medium,light
+27,Chiniot,Chiniot,10890,374,medium,medium,0.881,22.6,29.2,medium,light
+28,Lalian,Chiniot,13970,362,medium,medium,0.685,24,26.2,medium,medium
+29,De-Excluded Area D.G.Khan,Dera Ghazi Khan,1129,266,low,light,0.69,22.4,45.6,medium,light
+30,Dera Ghazi Khan,Dera Ghazi Khan,37592,206,low,medium,0.601,23.7,40.9,medium,light
+31,Taunsa,Taunsa,31617,212,low,medium,0.681,22.4,42.1,medium,medium
+32,Chak Jhumra,Faisalabad,6956,383,medium,medium,0.814,22.2,33.6,medium,medium
+33,Faisalabad City,Faisalabad,480,362,medium,medium,0.959,18.6,34,medium,medium
+34,Faisalabad Saddar,Faisalabad,17129,360,medium,medium,0.938,19.5,31.1,medium,medium
+35,Jaranwala,Faisalabad,26073,368,medium,medium,0.977,17.9,33.1,medium,light
+36,Samundari,Faisalabad,12389,362,medium,medium,0.797,22.6,34.8,medium,medium
+37,Tandlianwala,Faisalabad,21245,343,low,medium,0.663,23.6,38.6,medium,medium
+38,Gujranwala,Gujranwala,11334,582,medium,heavy,0.964,27.9,31.8,heavy,medium
+39,Gujranwala City,Gujranwala,164,582,medium,heavy,1,32.5,25.3,heavy,medium
+40,Kamoke,Gujranwala,11445,581,medium,heavy,0.987,29,31.4,heavy,medium
+41,Nowshera Virkhan,Gujranwala,15126,508,medium,heavy,0.953,27.2,27.8,heavy,medium
+42,Wazirabad,Wazirabad,17448,590,medium,heavy,0.983,28.1,32.2,heavy,medium
+43,Gujrat,Gujrat,20950,854,high,heavy,0.536,26.2,33.6,medium,light
+44,Kharian,Gujrat,16554,832,high,heavy,0.611,26.7,33.9,medium,light
+45,Sarai Alamgir,Gujrat,4058,910,high,medium,0.533,25.9,32.3,medium,light
+46,Hafizabad,Hafizabad,17390,475,medium,heavy,0.951,28.1,26.7,heavy,medium
+47,Pindi Bhattian,Hafizabad,19888,423,medium,medium,0.758,24.1,28.5,medium,medium
+48,18-Hazari,Jhang,12798,220,low,medium,0.814,22.6,37,medium,light
+49,Ahmedpur Sial,Jhang,12880,183,low,medium,0.664,23.3,43.4,medium,medium
+50,Jhang,Jhang,41056,279,low,medium,0.871,22.6,25.6,medium,light
+51,Shorkot,Jhang,18000,207,low,medium,0.727,23.6,41.8,medium,light
+52,Dina,Jhelum,3117,832,high,medium,0.863,25.7,32.3,medium,light
+53,Jhelum,Jhelum,5213,772,high,heavy,0.733,27.1,32.3,heavy,light
+54,Pind Dadan Khan,Jhelum,12807,467,medium,medium,0.562,25.7,33.6,medium,light
+55,Sohawa,Jhelum,3195,735,high,light,0.944,26.2,34.3,medium,light
+56,Chunian,Kasur,16923,356,medium,medium,0.638,23.3,41.4,medium,medium
+57,Kasur,Kasur,22465,430,medium,medium,0.545,24.4,36,medium,medium
+58,Kot Radha Kishan,Kasur,6285,402,medium,medium,0.829,21.8,32.4,medium,medium
+59,Pattoki,Kasur,12370,367,medium,medium,0.929,20,34.2,medium,medium
+60,Jahanian,Khanewal,7887,151,low,light,0.803,24.1,47.8,heavy,light
+61,Kabirwala,Khanewal,23457,172,low,medium,0.739,22.8,44.4,medium,light
+62,Khanewal,Khanewal,18403,168,low,medium,0.518,23.4,46.6,medium,light
+63,Khushab,Khushab,22388,394,medium,light,0.825,27.2,31.5,heavy,light
+64,Noorpur,Khushab,6815,296,low,light,0.904,28,28.8,heavy,light
+65,Qaidabad,Khushab,14645,346,low,light,0.866,27.7,32.1,heavy,light
+66,Lahore Cantt,Lahore,9624,533,medium,heavy,0.56,24,28.1,medium,medium
+67,Lahore City,Lahore,4766,444,medium,medium,0.816,21.4,26.8,medium,medium
+68,Chaubara,Layyah,18886,180,low,light,0.597,23.2,42.2,medium,light
+69,Karor Lal Esan,Layyah,20576,201,low,medium,0.564,22.4,34,medium,light
+70,Layyah,Layyah,28314,191,low,light,0.507,22.5,38.2,medium,light
+71,Dunya Pur,Lodhran,13341,140,low,light,0.899,25,47.8,heavy,light
+72,Karorpacca,Lodhran,11914,137,low,light,0.877,25.1,47.6,heavy,light
+73,Lodhran,Lodhran,18592,134,low,light,0.842,24.9,47.1,heavy,light
+74,Malakwal,Mandi Bahauddin,11251,476,medium,medium,0.721,24.5,28.4,medium,medium
+75,Mandi Bahauddin,Mandi Bahauddin,13063,586,medium,heavy,0.806,26.9,28.2,medium,medium
+76,Phalia,Mandi Bahauddin,17195,533,medium,heavy,0.492,27.3,28.4,heavy,medium
+77,Isakhel,Mianwali,12482,386,medium,light,0.769,28.6,32.1,heavy,light
+78,Mianwali,Mianwali,28468,378,medium,light,0.887,28.2,32.4,heavy,light
+79,Piplan,Mianwali,13012,318,low,light,0.766,27.3,31.6,heavy,light
+80,Jalalpur Pirwala,Multan,12419,143,low,medium,0.694,23.6,43.7,medium,light
+81,Multan City,Multan,1012,152,low,medium,0.747,23.7,42.8,medium,light
+82,Multan Saddar,Multan,20681,150,low,medium,0.684,23.5,44.8,medium,light
+83,Shujabad,Multan,12621,143,low,medium,0.636,23.8,43.5,medium,light
+84,Alipur,Muzaffargarh,15473,200,low,medium,0.574,24.6,41.2,medium,light
+85,Jatoi,Muzaffargarh,13337,176,low,medium,0.761,23.6,39.5,medium,light
+86,Kot Addu,Kot Addu,40028,176,low,light,0.69,23.9,42.2,medium,light
+87,Muzaffargarh,Muzaffargarh,21060,165,low,medium,0.709,23.1,41.2,medium,light
+88,Nankana Sahab,Nankana Sahib,25800,388,medium,medium,0.884,19.2,33.5,medium,medium
+89,Safdarabad,Sheikhupura,10262,424,medium,medium,0.842,22.8,32.6,medium,light
+90,Shah Kot,Nankana Sahib,3724,398,medium,medium,0.926,20,36.7,medium,light
+91,Shangla Hill,Nankana Sahib,4785,402,medium,medium,0.909,22.8,32.7,medium,light
+92,Narowal,Narowal,12190,691,high,heavy,0.996,28.8,32.3,heavy,medium
+93,Shakargarh,Narowal,15620,919,high,heavy,0.678,25.4,35.2,medium,medium
+94,Zafarwal,Narowal,10759,927,high,medium,0.618,24.8,36.4,medium,medium
+95,Depalpur,Okara,41865,303,low,medium,0.68,23.8,41.5,medium,light
+96,Okara,Okara,19534,313,low,medium,0.781,23.6,39.5,medium,light
+97,Renala Khurd,Okara,9759,330,low,medium,0.832,22.3,39.4,medium,medium
+98,Arifwala,Pakpattan,18856,226,low,medium,0.823,22.4,43.8,medium,light
+99,Pak Pattan,Pakpattan,25167,245,low,medium,0.747,22.7,43.1,medium,light
+100,Khan Pur,Rahim Yar Khan,24768,217,low,medium,0.56,24.2,41.2,medium,light
+101,Liaqat Pur,Rahim Yar Khan,29377,213,low,medium,0.599,24,43,medium,light
+102,Rahim Yar Khan,Rahim Yar Khan,29292,155,low,medium,0.571,24.3,43.1,medium,light
+103,Sadiqabad,Rahim Yar Khan,28442,107,low,light,0.628,23.2,47.4,medium,light
+104,De-Excluded Area Rajanpur,Rajanpur,3338,126,low,light,0.9,23.3,52.7,heavy,light
+105,Jampur,Rajanpur,24226,236,low,medium,0.653,24.2,41,medium,light
+106,Rajanpur,Rajanpur,29446,237,low,medium,0.557,24.6,40.6,medium,light
+107,Rojhan,Rajanpur,23412,143,low,medium,0.521,22.9,46.1,medium,light
+108,Gujar Khan,Rawalpindi,15160,768,high,heavy,0.44,25.8,26.2,medium,light
+109,Kahuta,Rawalpindi,1263,986,high,medium,0.531,23.6,22.8,medium,medium
+110,Kallar Sayyedan,Rawalpindi,3481,923,high,medium,0.913,22.4,16.6,medium,medium
+111,Kotli Sattian,Murree,19,929,high,heavy,0.906,29.2,30.8,heavy,medium
+112,Murree,Murree,9,1.02e+03,high,heavy,0.937,30.5,27.7,heavy,medium
+113,Rawalpindi,Rawalpindi,11190,720,high,light,0.526,25.6,22.9,medium,light
+114,Taxila,Rawalpindi,1854,806,high,medium,0.851,20.6,11,medium,light
+115,Chichawatni,Sahiwal,24830,230,low,medium,0.859,22.8,43,medium,medium
+116,Sahiwal,Sahiwal,25422,289,low,medium,0.745,23.3,41.4,medium,medium
+117,Bhalwal,Sargodha,18599,418,medium,heavy,0.498,24.7,27.8,medium,medium
+118,Kot Momin,Sargodha,11151,415,medium,medium,0.397,24.9,27.1,medium,medium
+119,Sahiwal,Sargodha,11463,339,low,heavy,0.722,27.7,25.4,heavy,light
+120,Sargodha,Sargodha,18286,393,medium,heavy,0.809,26.1,25.8,medium,medium
+121,Shahpur,Sargodha,11994,384,medium,medium,0.757,24.8,26.8,medium,light
+122,Sillanwali,Sargodha,8780,345,low,heavy,0.717,27.7,24.6,heavy,light
+123,Ferozewala,Sheikhupura,5916,524,medium,heavy,0.84,27.2,21.9,heavy,medium
+124,Muridke,Sheikhupura,15177,569,medium,heavy,0.995,29.6,25,heavy,medium
+125,Sharak Pur,Sheikhupura,5333,449,medium,medium,0.613,22.7,31,medium,medium
+126,Sheikhupura,Sheikhupura,19394,453,medium,medium,0.52,23.8,28.1,medium,medium
+127,Daska,Sialkot,12305,700,high,heavy,0.998,30.6,30.4,heavy,medium
+128,Pasrur,Sialkot,17175,809,high,heavy,0.843,25.6,36.4,medium,medium
+129,Sambrial,Sialkot,5785,804,high,heavy,0.911,26.5,31.4,medium,medium
+130,Sialkot,Sialkot,13798,1.02e+03,high,heavy,0.53,25.2,35.5,medium,medium
+131,Gojra,Toba Tek Singh,10362,329,low,medium,0.725,23.1,30.3,medium,medium
+132,Toba Tek Singh,Toba Tek Singh,19157,275,low,medium,0.64,23.9,34.7,medium,medium
+133,Burewala,Vehari,24315,201,low,medium,0.721,23.8,44.8,medium,light
+134,Mailsi,Vehari,26066,150,low,light,0.577,24.6,45.9,medium,light
+135,Vehari,Vehari,22241,173,low,medium,0.72,23.9,45.1,medium,light
+136,Kamalia,Toba Tek Singh,16710,238,low,medium,0.732,23,41.9,medium,light
+137,Mian Channu,Khanewal,16304,191,low,medium,0.822,23.4,43.2,medium,medium
