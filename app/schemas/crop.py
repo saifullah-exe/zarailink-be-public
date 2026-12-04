@@ -1,5 +1,5 @@
 # Module 3 crop sync + alert schemas. Shapes follow the app team's contract
-# (.dev/frontend-handoffs/module3-crop-advisory-backend-contract.md §3).
+# (.dev/frontend-comms/RECEIVED/module3-crop-advisory-backend-contract.md §3).
 import uuid
 from datetime import date, datetime, timezone
 from typing import Annotated, Literal, Optional, Union
