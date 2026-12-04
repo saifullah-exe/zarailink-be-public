@@ -1,11 +1,16 @@
-# ZaraiDost chat proxy: auth/limits happen in the route; this enriches, forwards to zarai_brain, logs.
+# ZaraiDost chat: auth/limits happen in the route; this enriches, asks zarai_brain (in-process with Gemini, or the
+# self-hosted one behind ZARAI_BRAIN_URL), logs.
+import asyncio
 import logging
 import time
 import uuid
+from functools import lru_cache
+from pathlib import Path
 from typing import Optional
 
 import httpx
 from fastapi import HTTPException
+from pydantic import ValidationError
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import func
@@ -150,8 +155,38 @@ async def crop_memory(db: AsyncSession, user: User, focus) -> dict:
         return {}
 
 
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+APP = Path(__file__).resolve().parents[1]
+
+
+@lru_cache(maxsize=1)
+def brain():
+    """zarai_brain (copy of the app repo's, app/zarai_brain) with Gemini, built once per warm instance.
+    Data files: the backend's own copies of the app's crop calendar and disease rules (same files)."""
+    from app.zarai_brain.brain.config import Settings as BrainSettings
+    from app.zarai_brain.brain.pipeline import Brain
+    s = get_settings()
+    return Brain(BrainSettings(
+        llm_base_url=GEMINI_URL, llm_model=s.zarai_llm_model, llm_api_key=s.gemini_api_keys,
+        llm_timeout_s=21.0,   # inside the phone's 30 s and this route's 25 s contract
+        knowledge_dir=APP / "zarai_brain" / "knowledge", calendar_path=APP / "data" / "crop_calendar.json",
+        disease_rules_path=APP / "data" / "disease_weather_rules.json", cache_dir=Path("/tmp/zarai_brain")))
+
+
+async def ask_brain_here(payload: dict) -> dict:
+    from app.zarai_brain.brain.schemas import ChatRequest
+    try:
+        req = ChatRequest.model_validate(payload)
+    except ValidationError as e:
+        raise HTTPException(422, e.errors(include_url=False, include_context=False))
+    # sync (httpx.Client inside): off the event loop. Never raises for a model failure: it answers from retrieval.
+    return (await asyncio.to_thread(brain().answer, req)).model_dump(mode="json")
+
+
 async def call_brain(payload: dict, transport: Optional[httpx.AsyncBaseTransport] = None) -> dict:
     s = get_settings()
+    if getattr(s, "gemini_api_keys", None):
+        return await ask_brain_here(payload)
     if not s.zarai_brain_url:
         raise unavailable()
     # ngrok-skip-browser-warning: the free ngrok tier can answer HTML interstitials instead of the API

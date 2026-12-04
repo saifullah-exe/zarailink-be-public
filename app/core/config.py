@@ -36,6 +36,12 @@ class Settings(BaseSettings):
     # Vercel Cron bearer secret for /market-insights/cron/* (optional — those routes return 503 when unset)
     cron_secret: Optional[str] = None
 
+    # ZaraiDost model (2026-12-04): Google Gemini free tier through its OpenAI-compatible API, the brain
+    # (app/zarai_brain) runs in-process. Comma-separated keys: one out of quota / busy is skipped.
+    # Unset -> the older proxy to a self-hosted brain below.
+    gemini_api_keys: Optional[str] = None
+    zarai_llm_model: str = "gemini-3.1-flash-lite"
+
     # ZaraiDost brain (self-hosted zarai_brain behind a tunnel; optional — /advisory/chat returns 503 when unset)
     zarai_brain_url: Optional[str] = None
     zarai_brain_key: Optional[str] = None

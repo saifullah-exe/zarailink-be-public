@@ -422,3 +422,49 @@ def test_enrich_overwrites_profile():
     assert out["context"]["user"] == {"province": "Punjab", "x": 1, "name": "Real", "roles": ["farmer"],
                                       "district": "Multan"}
     assert out["context"]["server"]["profile"]["preferred_language"] == "ur"
+
+
+# ─── ZaraiDost in-process with Gemini (2026-12-04) ───
+
+def _gemini(monkeypatch, keys="g1,g2"):
+    monkeypatch.setattr(zarai_bot, "get_settings", lambda: SimpleNamespace(
+        gemini_api_keys=keys, zarai_llm_model="gemini-3.1-flash-lite", zarai_brain_url=None))
+    zarai_bot.brain.cache_clear()
+
+
+def test_with_gemini_keys_the_brain_runs_here_with_the_backends_data(monkeypatch):
+    _gemini(monkeypatch)
+    b = zarai_bot.brain()
+    assert b.llm.keys == ["g1", "g2"] and b.llm.name == "gemini-3.1-flash-lite"
+    assert b.llm.base_url == zarai_bot.GEMINI_URL and b.s.llm_timeout_s == 21.0
+    assert b.s.calendar_path.is_file() and b.s.disease_rules_path.is_file() and b.s.knowledge_dir.is_dir()
+    zarai_bot.brain.cache_clear()
+
+
+def test_gemini_path_answers_without_the_proxy(monkeypatch):
+    from app.zarai_brain.brain.llm import LLMReply
+    from app.zarai_brain.brain.pipeline import Brain
+    _gemini(monkeypatch)
+    seen = {}
+
+    class Fake:
+        name = "gemini-3.1-flash-lite"
+
+        def chat(self, messages, *, json_mode=True, timeout=None):
+            seen["prompt"] = str(messages)
+            return LLMReply(text='{"answer": "Give the first irrigation at the crown root stage.", "key_points": [], '
+                                 '"actions": [], "follow_ups": [], "used_sources": [], "confidence": "high"}',
+                            model=self.name, latency_ms=5)
+
+        def health(self):
+            return {}
+
+    real = zarai_bot.brain()
+    monkeypatch.setattr(zarai_bot, "brain", lambda: Brain(real.s, llm=Fake()))
+    out = asyncio.run(zarai_bot.call_brain({"message": "When is the first irrigation of wheat?", "lang": "en",
+                                            "context": {"user": {"name": "Ahmad Ali"}}}))
+    assert out["source"] == "llm", out["flags"]
+    assert "crown root" in out["answer"] and "Ahmad" not in seen["prompt"]
+    with pytest.raises(HTTPException) as e:
+        asyncio.run(zarai_bot.call_brain({"message": "", "lang": "en"}))
+    assert e.value.status_code == 422
