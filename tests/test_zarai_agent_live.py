@@ -7,6 +7,7 @@ import asyncio
 import math
 import os
 from datetime import timedelta
+from unittest.mock import patch
 
 import pytest
 from sqlalchemy import func, select, update
@@ -202,6 +203,18 @@ async def test_stale_mandate_is_not_sold_below_todays_market(db):
 
 @live
 async def test_bidding_war_between_two_buyers_on_potato(db):
+    # The numbers below assume no market signal (linear concession: day 5 of 10 asks 2800). With today's live
+    # potato forecast the agent concedes sooner or later (4 Dec 2026: -4.7 % -> it asks 2741 and takes B's 2790
+    # at once), which is right but not what this scenario tests. Market signals: the wheat tests above.
+    with patch.object(za, "_market", no_market):
+        await _bidding_war(db)
+
+
+async def no_market(db, crop):
+    return None, None
+
+
+async def _bidding_war(db):
     farmer, (a, b, _) = await people(db)
     listing, _ = await agent_listing(db, farmer, crop="Potato", category="vegetables", res=2600, pref=3000)
     tha, _ = await offer(db, listing, a, 2700, 50)
