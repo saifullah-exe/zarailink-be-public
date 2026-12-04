@@ -62,10 +62,13 @@ def _phone_result(label_key, display_label, confidence, top3, inference_mode, is
             top = json.loads(top3)
         except ValueError:
             raise HTTPException(422, "top3 must be a JSON list")
+        if isinstance(top, list):   # the app sends {label_key, p}; the contract says {label_key, confidence}
+            top = [{"label_key": t.get("label_key"), "confidence": t.get("confidence", t.get("p"))}
+                   if isinstance(t, dict) else t for t in top]
         if not (isinstance(top, list) and len(top) <= 5 and all(
                 isinstance(t, dict) and isinstance(t.get("label_key"), str)
                 and isinstance(t.get("confidence"), (int, float)) for t in top)):
-            raise HTTPException(422, "top3 must be a list of {label_key, confidence}")
+            raise HTTPException(422, "top3 must be a list of {label_key, confidence} (or {label_key, p})")
     return {"label_key": label_key, "display_label": display_label, "confidence": confidence, "top3": top,
             "is_unsure": is_unsure}
 
