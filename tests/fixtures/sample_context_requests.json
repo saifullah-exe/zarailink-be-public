@@ -1,0 +1,279 @@
+{
+  "disease": {
+    "crop": "potato",
+    "label_key": "Late_Blight",
+    "display_label": "Late Blight",
+    "confidence": 0.9,
+    "top3": [
+      {
+        "label_key": "Late_Blight",
+        "p": 0.9
+      },
+      {
+        "label_key": "Healthy",
+        "p": 0.05
+      }
+    ],
+    "is_unsure": false,
+    "is_healthy": false,
+    "diagnosis_name": {
+      "en": "Late blight",
+      "ur": "پچھیتا جھلساؤ"
+    },
+    "verdict": {
+      "fit": "neutral",
+      "why": {
+        "en": null,
+        "ur": null
+      }
+    },
+    "other_verdicts": [],
+    "risk_watch": [],
+    "spray": {
+      "status": "later",
+      "best_hour": "2026-10-15T16:00",
+      "blocker": null,
+      "hours_to_rain": null
+    },
+    "weather": {
+      "temp_mean_7d": 25.1,
+      "temp_min_7d": 18.7,
+      "temp_max_7d": 32.5,
+      "rh_mean_7d": 75.3,
+      "rh90_hours_7d": 41.0,
+      "rh85_hours_7d": 57.0,
+      "wet_hours_7d": 51.0,
+      "rain_mm_7d": 19.1,
+      "rain_mm_14d": 29.7,
+      "wind_max_7d": 17.3,
+      "tmin_daily_mean_7d": 20.8,
+      "tmax_daily_mean_7d": 29.9,
+      "rain_days_7d": 4.0,
+      "humid_days_7d": 4.0,
+      "hutton_days_7d": 4.0,
+      "next24_rain_mm": 1.3,
+      "next24_wind_max_kmh": 15.3,
+      "next24_temp_max_c": 25.4,
+      "hours_to_first_rain": 2.0
+    },
+    "weather_age_hours": 0.0,
+    "templates": {
+      "en": {
+        "weather_summary": "Last 7 days: average 25°C (nights 21°C, days 30°C), very humid for 41 hours, rain on 4 day(s) (19 mm).",
+        "fit_text": "Last week's weather neither favours nor rules out Late blight.",
+        "risk_text": null,
+        "spray_text": "Best time to spray: today 4 pm (low wind, no rain for 6 hours after). Follow the product label."
+      },
+      "ur": {
+        "weather_summary": "پچھلے 7 دن: اوسط درجہ حرارت 25°C (راتیں 21°C، دن 30°C)، 41 گھنٹے بہت زیادہ نمی، 4 دن بارش (19 ملی میٹر)۔",
+        "fit_text": "پچھلے ہفتے کا موسم پچھیتا جھلساؤ کے نہ حق میں ہے نہ خلاف۔",
+        "risk_text": null,
+        "spray_text": "اسپرے کا بہترین وقت: آج شام 4 بجے (ہوا کم، اس کے بعد 6 گھنٹے بارش نہیں)۔ دوا کے لیبل پر عمل کریں۔"
+      }
+    },
+    "forbidden_names": {
+      "en": [
+        "Early blight"
+      ],
+      "ur": [
+        "اگیتا جھلساؤ"
+      ]
+    },
+    "rules_version": "2026-10-15"
+  },
+  "unsure": {
+    "crop": "chilli",
+    "label_key": "Leaf_Curl",
+    "display_label": "Not sure - confirm with an expert",
+    "confidence": 0.9,
+    "top3": [
+      {
+        "label_key": "Leaf_Curl",
+        "p": 0.9
+      },
+      {
+        "label_key": "Healthy",
+        "p": 0.05
+      }
+    ],
+    "is_unsure": true,
+    "is_healthy": false,
+    "diagnosis_name": null,
+    "verdict": null,
+    "other_verdicts": [],
+    "risk_watch": [
+      {
+        "label_key": "Leaf_Spot",
+        "name": {
+          "en": "Leaf spot",
+          "ur": "پتوں کے دھبے"
+        }
+      },
+      {
+        "label_key": "Powdery_Mildew",
+        "name": {
+          "en": "Powdery mildew",
+          "ur": "سفوفی پھپھوندی"
+        }
+      }
+    ],
+    "spray": null,
+    "weather": {
+      "temp_mean_7d": 25.1,
+      "temp_min_7d": 18.7,
+      "temp_max_7d": 32.5,
+      "rh_mean_7d": 75.3,
+      "rh90_hours_7d": 41.0,
+      "rh85_hours_7d": 57.0,
+      "wet_hours_7d": 51.0,
+      "rain_mm_7d": 19.1,
+      "rain_mm_14d": 29.7,
+      "wind_max_7d": 17.3,
+      "tmin_daily_mean_7d": 20.8,
+      "tmax_daily_mean_7d": 29.9,
+      "rain_days_7d": 4.0,
+      "humid_days_7d": 4.0,
+      "hutton_days_7d": 4.0,
+      "next24_rain_mm": 1.3,
+      "next24_wind_max_kmh": 15.3,
+      "next24_temp_max_c": 25.4,
+      "hours_to_first_rain": 2.0
+    },
+    "weather_age_hours": 0.0,
+    "templates": {
+      "en": {
+        "weather_summary": "Last 7 days: average 25°C (nights 21°C, days 30°C), very humid for 41 hours, rain on 4 day(s) (19 mm).",
+        "fit_text": null,
+        "risk_text": "The photo was not clear enough to name a disease, so the weather is not matched to one. Watch out: this week's weather favours Leaf spot, Powdery mildew. Check your crop again in 3-4 days.",
+        "spray_text": null
+      },
+      "ur": {
+        "weather_summary": "پچھلے 7 دن: اوسط درجہ حرارت 25°C (راتیں 21°C، دن 30°C)، 41 گھنٹے بہت زیادہ نمی، 4 دن بارش (19 ملی میٹر)۔",
+        "fit_text": null,
+        "risk_text": "تصویر سے بیماری کا نام واضح نہیں ہوا، اس لیے موسم کو کسی بیماری سے نہیں ملایا گیا۔ خبردار: اس ہفتے کا موسم پتوں کے دھبے، سفوفی پھپھوندی کے لیے سازگار ہے۔ 3-4 دن بعد فصل دوبارہ دیکھیں۔",
+        "spray_text": null
+      }
+    },
+    "forbidden_names": {
+      "en": [
+        "Leaf curl",
+        "Nutrient deficiency"
+      ],
+      "ur": [
+        "پتا مروڑ",
+        "غذائی کمی"
+      ]
+    },
+    "rules_version": "2026-10-15"
+  },
+  "healthy": {
+    "crop": "wheat",
+    "label_key": "Healthy",
+    "display_label": "Healthy",
+    "confidence": 0.9,
+    "top3": [
+      {
+        "label_key": "Healthy",
+        "p": 0.9
+      },
+      {
+        "label_key": "Healthy",
+        "p": 0.05
+      }
+    ],
+    "is_unsure": false,
+    "is_healthy": true,
+    "diagnosis_name": null,
+    "verdict": null,
+    "other_verdicts": [],
+    "risk_watch": [
+      {
+        "label_key": "Brown Rust",
+        "name": {
+          "en": "Brown (leaf) rust",
+          "ur": "بھوری کنگی"
+        }
+      },
+      {
+        "label_key": "Tan spot",
+        "name": {
+          "en": "Tan spot",
+          "ur": "ٹین اسپاٹ"
+        }
+      },
+      {
+        "label_key": "Fusarium Head Blight",
+        "name": {
+          "en": "Head blight (scab)",
+          "ur": "سٹے کا جھلساؤ"
+        }
+      }
+    ],
+    "spray": null,
+    "weather": {
+      "temp_mean_7d": 25.1,
+      "temp_min_7d": 18.7,
+      "temp_max_7d": 32.5,
+      "rh_mean_7d": 75.3,
+      "rh90_hours_7d": 41.0,
+      "rh85_hours_7d": 57.0,
+      "wet_hours_7d": 51.0,
+      "rain_mm_7d": 19.1,
+      "rain_mm_14d": 29.7,
+      "wind_max_7d": 17.3,
+      "tmin_daily_mean_7d": 20.8,
+      "tmax_daily_mean_7d": 29.9,
+      "rain_days_7d": 4.0,
+      "humid_days_7d": 4.0,
+      "hutton_days_7d": 4.0,
+      "next24_rain_mm": 1.3,
+      "next24_wind_max_kmh": 15.3,
+      "next24_temp_max_c": 25.4,
+      "hours_to_first_rain": 2.0
+    },
+    "weather_age_hours": 0.0,
+    "templates": {
+      "en": {
+        "weather_summary": "Last 7 days: average 25°C (nights 21°C, days 30°C), very humid for 41 hours, rain on 4 day(s) (19 mm).",
+        "fit_text": null,
+        "risk_text": "Watch out: this week's weather favours Brown (leaf) rust, Tan spot, Head blight (scab). Check your crop again in 3-4 days.",
+        "spray_text": null
+      },
+      "ur": {
+        "weather_summary": "پچھلے 7 دن: اوسط درجہ حرارت 25°C (راتیں 21°C، دن 30°C)، 41 گھنٹے بہت زیادہ نمی، 4 دن بارش (19 ملی میٹر)۔",
+        "fit_text": null,
+        "risk_text": "خبردار: اس ہفتے کا موسم بھوری کنگی، ٹین اسپاٹ، سٹے کا جھلساؤ کے لیے سازگار ہے۔ 3-4 دن بعد فصل دوبارہ دیکھیں۔",
+        "spray_text": null
+      }
+    },
+    "forbidden_names": {
+      "en": [
+        "Yellow (stripe) rust",
+        "Black (stem) rust",
+        "Powdery mildew",
+        "Septoria leaf blotch",
+        "Wheat blast",
+        "Leaf blight",
+        "Smut",
+        "Root rot",
+        "Aphids",
+        "Mites",
+        "Stem fly"
+      ],
+      "ur": [
+        "پیلی کنگی",
+        "کالی کنگی",
+        "سفوفی پھپھوندی",
+        "سیپٹوریا",
+        "گندم کا بلاسٹ",
+        "پتوں کا جھلساؤ",
+        "کانگیاری",
+        "جڑ کا گلاؤ",
+        "سست تیلا",
+        "جوئیں",
+        "تنے کی مکھی"
+      ]
+    },
+    "rules_version": "2026-10-15"
+  }
+}

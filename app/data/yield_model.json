@@ -1,0 +1,142 @@
+{
+  "version": "1",
+  "note": "Rule-based yield estimate (not a trained model: no per-farm harvest data exists yet). Baselines are kg per acre of the thing a farmer sells (grain, paddy, seed cotton, cane, tubers...). 'baseline' = a typical yield when every calendar step is done on time; 'best' = progressive-farmer level, the cap; 'avg' = the provincial mean (for context). Loss rates are project assumptions grounded in the cited trials and are meant to be re-fitted when farmers log real harvests (action_type 'harvest', quantity + unit). 1 maund = 40 kg.",
+  "maund_kg": 40,
+  "gates": {
+    "late_grace_days": 3,
+    "late_full_days": 15,
+    "fert_grace_days": 5,
+    "fert_full_days": 21,
+    "unlogged_weight": 0.4,
+    "min_retained": 0.12,
+    "rain_cover_factor": 0.25,
+    "spread": {"high": 0.10, "medium": 0.16, "low": 0.24},
+    "unknown_future_pct": 12
+  },
+  "water_weights": {"critical": 3, "normal": 1},
+  "disease": {
+    "untreated_loss_pct": {"fungal": 22, "bacterial": 25, "viral": 30, "pest": 18, "soil_borne": 25, "seed_borne": 18, "deficiency": 8, "abiotic": 4, "unknown": 3},
+    "by_problem_pct": {
+      "Yellow Rust": 35, "Brown Rust": 25, "Black Rust": 40, "Blast": 30,
+      "Curl_Virus": 35, "Bacterial_Leaf_Blight": 30, "Stem_Borer": 22, "Bacterial_Blight": 20, "Wilt": 25
+    },
+    "stage_multiplier": {"sowing": 0.5, "germination": 0.8, "tillering": 1.0, "heading": 1.0, "maturity": 0.45, "harvest": 0.1},
+    "treated_keeps_pct": 15,
+    "first_spray_full_days": 3,
+    "first_spray_zero_days": 14,
+    "health_status_pct": {"attention": 3, "critical": 10},
+    "unclear_course_pct": 2
+  },
+  "soil": {
+    "p_low_pct": 10, "p_medium_pct": 3,
+    "k_low_pct": 6, "k_medium_pct": 2,
+    "om_low_pct": 4,
+    "ph_high_pct": 5, "ph_very_high_pct": 10,
+    "sodic_esp": 15, "sodic_pct": 12,
+    "fix_recovers": 0.7,
+    "max_pct": 45
+  },
+  "frost": {"loss_per_day_pct": 6, "hard_loss_per_day_pct": 12, "cap_pct": 40, "from_day": 7},
+  "crops": {
+    "wheat": {
+      "product": "grain", "baseline_kg_acre": 1600, "best_kg_acre": 2400, "avg_kg_acre": 1275, "confidence": "high",
+      "sowing": {"loss_pct_per_day": 1.0, "cap_pct": 45},
+      "water": {"max_loss_pct": 50, "rain_cover_mm": 25},
+      "nutrient": {"max_loss_pct": 30},
+      "salinity": {"threshold": 6.0, "slope": 7.1},
+      "heat": {"stages": ["heading", "maturity"], "threshold_c": 33, "loss_pct_per_day": 0.1, "per_deg_pct": 0.05, "cap_pct": 3},
+      "source": "Punjab CRS / API 2023-24: 1,240 kg/acre average; varieties 60-75 maund potential; late sowing about 1%/day after mid-Nov (Tanveer 2009, Ejaz 2003, Aziz 2017)"
+    },
+    "rice": {
+      "product": "paddy", "baseline_kg_acre": 1500, "best_kg_acre": 2100, "avg_kg_acre": 1350, "confidence": "medium",
+      "variety_mult": {"irri": 1.4, "coarse": 1.4, "hybrid": 1.5},
+      "sowing": {"loss_pct_per_day": 1.0, "cap_pct": 40},
+      "water": {"max_loss_pct": 55, "rain_cover_mm": 60},
+      "nutrient": {"max_loss_pct": 30},
+      "salinity": {"threshold": 3.0, "slope": 12.0},
+      "heat": {"stages": ["heading"], "threshold_c": 35, "loss_pct_per_day": 0.1, "per_deg_pct": 0.05, "cap_pct": 3},
+      "source": "Punjab CRS rice (cleaned) 2,214 kg/ha 2020-21; fine rice trials 3.5-4 t/ha paddy; transplanting after mid-July loses yield (Safdar 2008, Akram 2007)"
+    },
+    "cotton": {
+      "product": "seed cotton", "baseline_kg_acre": 800, "best_kg_acre": 1150, "avg_kg_acre": 630, "confidence": "medium",
+      "sowing": {"loss_pct_per_day": 1.0, "cap_pct": 45},
+      "water": {"max_loss_pct": 45, "rain_cover_mm": 25},
+      "nutrient": {"max_loss_pct": 25},
+      "salinity": {"threshold": 7.7, "slope": 5.2},
+      "heat": {"stages": ["heading"], "threshold_c": 38, "loss_pct_per_day": 0.1, "per_deg_pct": 0.05, "cap_pct": 3},
+      "source": "PBS lint 555-717 kg/ha (about 2.8 x for seed cotton); trials 2.6-2.8 t/ha when sown mid-April and about half of that sown mid-June (CCRI Multan; leaf curl virus rises with delay)"
+    },
+    "sugarcane": {
+      "product": "cane", "baseline_kg_acre": 32000, "best_kg_acre": 44000, "avg_kg_acre": 29000, "confidence": "high",
+      "variety_mult": {"ratoon": 0.85},
+      "sowing": {"loss_pct_per_day": 0.4, "cap_pct": 30},
+      "water": {"max_loss_pct": 45, "rain_cover_mm": 25},
+      "nutrient": {"max_loss_pct": 25},
+      "salinity": {"threshold": 1.7, "slope": 5.9},
+      "source": "Punjab CRS 73.3 t/ha 2020-21 (29.7 t/acre); PBS 2023-24 74.3 t/ha; progressive farmers about 1,100 maund/acre"
+    },
+    "maize": {
+      "product": "grain", "baseline_kg_acre": 3300, "best_kg_acre": 4600, "avg_kg_acre": 3000, "confidence": "medium",
+      "variety_mult": {"opv": 0.75},
+      "sowing": {"loss_pct_per_day": 0.8, "cap_pct": 40},
+      "water": {"max_loss_pct": 65, "rain_cover_mm": 25},
+      "nutrient": {"max_loss_pct": 35},
+      "salinity": {"threshold": 1.7, "slope": 12.0},
+      "heat": {"stages": ["heading"], "threshold_c": 35, "loss_pct_per_day": 0.1, "per_deg_pct": 0.05, "cap_pct": 3},
+      "source": "PBS maize 6.0 t/ha 2023-24; water stress at silking can cut yield about 50% (Garcia y Garcia 2014), 25% before and 21% after silking"
+    },
+    "potato": {
+      "product": "tubers", "baseline_kg_acre": 10500, "best_kg_acre": 16000, "avg_kg_acre": 10400, "confidence": "medium",
+      "sowing": {"loss_pct_per_day": 0.7, "cap_pct": 35},
+      "water": {"max_loss_pct": 50, "rain_cover_mm": 20},
+      "nutrient": {"max_loss_pct": 30},
+      "salinity": {"threshold": 1.7, "slope": 12.0},
+      "heat": {"stages": ["heading"], "threshold_c": 30, "loss_pct_per_day": 0.1, "per_deg_pct": 0.05, "cap_pct": 3},
+      "source": "Punjab CRS potato 56,820 t on 2,206 hundred-ha 2020-21 (about 10.4 t/acre); PBS 2023-24 8,441 kt on 339 kha"
+    },
+    "tomato": {
+      "product": "fruit", "baseline_kg_acre": 8000, "best_kg_acre": 14000, "avg_kg_acre": 7800, "confidence": "low",
+      "sowing": {"loss_pct_per_day": 0.6, "cap_pct": 35},
+      "water": {"max_loss_pct": 50, "rain_cover_mm": 20},
+      "nutrient": {"max_loss_pct": 30},
+      "salinity": {"threshold": 2.5, "slope": 9.9},
+      "heat": {"stages": ["heading"], "threshold_c": 35, "loss_pct_per_day": 0.1, "per_deg_pct": 0.05, "cap_pct": 3},
+      "source": "Punjab CRS average about 190 maund/acre (7.6 t); open-field hybrids and tunnels give far more, so the best figure is a conservative cap"
+    },
+    "chilli": {
+      "product": "dry chilli", "baseline_kg_acre": 1400, "best_kg_acre": 2600, "avg_kg_acre": 1300, "confidence": "low",
+      "sowing": {"loss_pct_per_day": 0.6, "cap_pct": 35},
+      "water": {"max_loss_pct": 45, "rain_cover_mm": 20},
+      "nutrient": {"max_loss_pct": 30},
+      "salinity": {"threshold": 1.5, "slope": 14.0},
+      "heat": {"stages": ["heading"], "threshold_c": 35, "loss_pct_per_day": 0.1, "per_deg_pct": 0.05, "cap_pct": 3},
+      "source": "PBS 2023-24 chillies 92.8 kt on 49 kha (about 1.9 t/ha dry)"
+    },
+    "onion": {
+      "product": "bulbs", "baseline_kg_acre": 6000, "best_kg_acre": 8500, "avg_kg_acre": 5400, "confidence": "medium",
+      "sowing": {"loss_pct_per_day": 0.6, "cap_pct": 35},
+      "water": {"max_loss_pct": 45, "rain_cover_mm": 20},
+      "nutrient": {"max_loss_pct": 30},
+      "salinity": {"threshold": 1.2, "slope": 16.0},
+      "source": "Punjab average 142.6 maund/acre; PBS 2023-24 2,220 kt on 142 kha (15.6 t/ha); progressive 222 maund/acre (Sargodha plan, CRS)"
+    },
+    "gram": {
+      "product": "grain", "baseline_kg_acre": 300, "best_kg_acre": 700, "avg_kg_acre": 120, "confidence": "low",
+      "sowing": {"loss_pct_per_day": 0.7, "cap_pct": 35},
+      "water": {"max_loss_pct": 35, "rain_cover_mm": 20},
+      "nutrient": {"max_loss_pct": 20},
+      "salinity": {"threshold": 1.7, "slope": 12.0},
+      "heat": {"stages": ["heading", "maturity"], "threshold_c": 35, "loss_pct_per_day": 0.1, "per_deg_pct": 0.05, "cap_pct": 3},
+      "source": "Punjab irrigated gram about 676 kg/ha (CRS 2020-21) but mostly rainfed (all-area average 290 kg/ha); a good desi crop gives 15-25 maund/acre. Salt figures for gram are an estimate (rated sensitive)"
+    },
+    "mustard": {
+      "product": "seed", "baseline_kg_acre": 650, "best_kg_acre": 1100, "avg_kg_acre": 607, "confidence": "medium",
+      "sowing": {"loss_pct_per_day": 0.8, "cap_pct": 40},
+      "water": {"max_loss_pct": 35, "rain_cover_mm": 20},
+      "nutrient": {"max_loss_pct": 25},
+      "salinity": {"threshold": 9.7, "slope": 14.0},
+      "heat": {"stages": ["maturity"], "threshold_c": 30, "loss_pct_per_day": 0.1, "per_deg_pct": 0.05, "cap_pct": 3},
+      "source": "Punjab rape and mustard 1,490 kg/ha 2020-21 (irrigated 1,634); canola potential about 27 maund/acre. Salt figures are an estimate"
+    }
+  }
+}

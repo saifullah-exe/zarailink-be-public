@@ -1,0 +1,14 @@
+.git
+.gitignore
+.dev
+venv
+env
+.env
+.env.example
+.env.local
+tests
+__pycache__
+.pytest_cache
+alembic
+alembic.ini
+README.md
